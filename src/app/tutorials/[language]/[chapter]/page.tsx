@@ -1,0 +1,183 @@
+import React from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import Sidebar from "@/components/Sidebar";
+import CodePlayground from "@/components/CodePlayground";
+import QuizExercise from "@/components/QuizExercise";
+import { PYTHON_CHAPTERS } from "@/data/tutorials/python";
+import { AVAILABLE_LANGUAGES } from "@/data/languages";
+import { ChevronLeft, ChevronRight, Home, Lightbulb, AlertTriangle, BookOpen } from "lucide-react";
+
+interface PageProps {
+  params: Promise<{
+    language: string;
+    chapter: string;
+  }>;
+}
+
+export default async function TutorialChapterPage({ params }: PageProps) {
+  const { language, chapter } = await params;
+
+  // Retrieve language metadata
+  const currentLang = AVAILABLE_LANGUAGES.find((l) => l.slug === language);
+  if (!currentLang) {
+    notFound();
+  }
+
+  // Load chapters for language
+  let chapters = PYTHON_CHAPTERS;
+  if (language !== "python") {
+    // Other languages queued
+    notFound();
+  }
+
+  const currentChapterIndex = chapters.findIndex((c) => c.slug === chapter);
+  if (currentChapterIndex === -1) {
+    notFound();
+  }
+
+  const currentChapter = chapters[currentChapterIndex];
+  const prevChapter = currentChapterIndex > 0 ? chapters[currentChapterIndex - 1] : null;
+  const nextChapter = currentChapterIndex < chapters.length - 1 ? chapters[currentChapterIndex + 1] : null;
+
+  return (
+    <div className="flex flex-col md:flex-row min-h-[calc(100vh-88px)] bg-white">
+      {/* Sidebar Navigation */}
+      <Sidebar languageSlug={language} chapters={chapters} />
+
+      {/* Main Content Area */}
+      <article className="flex-1 max-w-4xl px-4 sm:px-8 py-8 overflow-x-hidden">
+        {/* Breadcrumb Navigation */}
+        <nav className="flex items-center space-x-2 text-xs text-gray-500 mb-6 font-medium">
+          <Link href="/" className="hover:text-[#04AA6D] flex items-center space-x-1">
+            <Home className="w-3.5 h-3.5" />
+            <span>Home</span>
+          </Link>
+          <span>/</span>
+          <span className="capitalize">{currentLang.name}</span>
+          <span>/</span>
+          <span className="text-gray-900 font-semibold">{currentChapter.title}</span>
+        </nav>
+
+        {/* Top Prev / Next Navigation Bar */}
+        <div className="flex items-center justify-between py-2 border-b border-gray-200 mb-8">
+          {prevChapter ? (
+            <Link
+              href={`/tutorials/${language}/${prevChapter.slug}`}
+              className="bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-bold px-4 py-2 rounded flex items-center space-x-1 transition shadow-sm"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span>❮ Previous</span>
+            </Link>
+          ) : (
+            <div />
+          )}
+
+          {nextChapter && (
+            <Link
+              href={`/tutorials/${language}/${nextChapter.slug}`}
+              className="bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-bold px-4 py-2 rounded flex items-center space-x-1 transition shadow-sm ml-auto"
+            >
+              <span>Next ❯</span>
+              <ChevronRight className="w-4 h-4" />
+            </Link>
+          )}
+        </div>
+
+        {/* Chapter Title & Summary */}
+        <div className="mb-8">
+          <h1 className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight mb-3">
+            {currentChapter.title}
+          </h1>
+          <p className="text-gray-700 text-base leading-relaxed bg-[#D9EEE1] p-4 rounded-lg border-l-4 border-[#04AA6D]">
+            {currentChapter.summary}
+          </p>
+        </div>
+
+        {/* Chapter Sections */}
+        <div className="space-y-10">
+          {currentChapter.content.map((section, idx) => (
+            <section key={idx} className="space-y-4">
+              <h2 className="text-2xl font-bold text-gray-900 pb-2 border-b border-gray-200">
+                {section.heading}
+              </h2>
+
+              <div className="space-y-3 text-gray-800 text-sm sm:text-base leading-relaxed">
+                {section.description.map((desc, dIdx) => (
+                  <p key={dIdx}>{desc}</p>
+                ))}
+              </div>
+
+              {/* Notes Box */}
+              {section.notes && section.notes.length > 0 && (
+                <div className="bg-[#FFF4A3] p-4 rounded-lg border-l-4 border-yellow-400 space-y-1 my-4">
+                  <div className="flex items-center space-x-2 font-bold text-xs uppercase tracking-wider text-yellow-900 mb-1">
+                    <Lightbulb className="w-4 h-4 text-yellow-700" />
+                    <span>Good to Know</span>
+                  </div>
+                  {section.notes.map((note, nIdx) => (
+                    <p key={nIdx} className="text-xs sm:text-sm text-yellow-950 leading-relaxed">
+                      {note}
+                    </p>
+                  ))}
+                </div>
+              )}
+
+              {/* Interactive Code Example */}
+              {section.example && (
+                <div className="my-6">
+                  {section.example.description && (
+                    <p className="text-sm text-gray-600 mb-2 font-medium">
+                      {section.example.description}
+                    </p>
+                  )}
+                  <CodePlayground
+                    title={section.example.title}
+                    initialCode={section.example.code}
+                    expectedOutput={section.example.output}
+                    language={language}
+                  />
+                </div>
+              )}
+
+              {/* Interactive Exercise */}
+              {section.exercise && (
+                <QuizExercise
+                  question={section.exercise.question}
+                  codeSnippet={section.exercise.codeSnippet}
+                  correctAnswer={section.exercise.correctAnswer}
+                  hint={section.exercise.hint}
+                />
+              )}
+            </section>
+          ))}
+        </div>
+
+        {/* Bottom Prev / Next Navigation Bar */}
+        <div className="flex items-center justify-between py-6 border-t border-gray-200 mt-12">
+          {prevChapter ? (
+            <Link
+              href={`/tutorials/${language}/${prevChapter.slug}`}
+              className="bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-bold px-4 py-2 rounded flex items-center space-x-1 transition shadow-sm"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span>❮ Previous</span>
+            </Link>
+          ) : (
+            <div />
+          )}
+
+          {nextChapter && (
+            <Link
+              href={`/tutorials/${language}/${nextChapter.slug}`}
+              className="bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-bold px-4 py-2 rounded flex items-center space-x-1 transition shadow-sm ml-auto"
+            >
+              <span>Next ❯</span>
+              <ChevronRight className="w-4 h-4" />
+            </Link>
+          )}
+        </div>
+      </article>
+    </div>
+  );
+}

@@ -1,0 +1,377 @@
+import { Chapter } from "@/types/tutorial";
+
+export const PYTHON_CHAPTERS: Chapter[] = [
+  {
+    id: "python-intro",
+    slug: "python-intro",
+    title: "Python Introduction",
+    section: "Python Tutorial",
+    summary: "Learn what Python is, what it can do, and why it is one of the most popular programming languages in the world.",
+    content: [
+      {
+        heading: "What is Python?",
+        description: [
+          "Python is a popular, high-level, interpreted programming language created by Guido van Rossum and released in 1991.",
+          "It is designed with an emphasis on code readability, and its syntax allows programmers to express concepts in fewer lines of code than languages like C++ or Java.",
+          "Python works on different platforms (Windows, Mac, Linux, Raspberry Pi, etc.)."
+        ],
+        notes: [
+          "Python runs on an interpreter system, meaning that code can be executed as soon as it is written.",
+          "Python can be treated in a procedural way, an object-oriented way, or a functional way."
+        ],
+        example: {
+          title: "My First Python Program",
+          description: "Print a message to the screen using the print() function:",
+          code: `# My first Python script\nprint("Hello, World!")\nprint("Welcome to W3Schools Python Tutorial!")`,
+          output: "Hello, World!\nWelcome to W3Schools Python Tutorial!"
+        },
+        exercise: {
+          question: "Insert the missing part of the code below to output 'Hello World'.",
+          codeSnippet: "___(\"Hello World\")",
+          correctAnswer: "print",
+          hint: "The built-in function to display text to the console is print."
+        }
+      },
+      {
+        heading: "What can Python do?",
+        description: [
+          "Python can be used on a server to create web applications (e.g. Django, Flask, FastAPI).",
+          "Python can be used alongside software to create workflows and automate repetitive computer tasks.",
+          "Python can connect to database systems. It can also read and modify files.",
+          "Python can be used to handle big data and perform complex mathematical analysis (NumPy, Pandas, SciPy).",
+          "Python is the industry-standard language for Artificial Intelligence, Machine Learning, and Data Science."
+        ]
+      }
+    ]
+  },
+  {
+    id: "python-syntax",
+    slug: "python-syntax",
+    title: "Python Syntax",
+    section: "Python Tutorial",
+    summary: "Learn about Python indentation rules, variable naming conventions, and basic code structure.",
+    content: [
+      {
+        heading: "Python Indentation",
+        description: [
+          "Indentation refers to the spaces at the beginning of a code line.",
+          "Where in other programming languages the indentation in code is for readability only, the indentation in Python is very important.",
+          "Python uses indentation to indicate a block of code (instead of curly brackets {} like in C, Java, or JavaScript)."
+        ],
+        example: {
+          title: "Example: Correct Indentation",
+          description: "Python will throw an error if you skip the indentation inside an if statement:",
+          code: `if 5 > 2:\n    print("Five is greater than two!")\n    print("Indentation block works!")`,
+          output: "Five is greater than two!\nIndentation block works!"
+        },
+        notes: [
+          "The number of spaces is up to you as a programmer (the most common use is four spaces), but it must be at least one space.",
+          "You have to use the same number of spaces in the same block of code, otherwise Python will throw an IndentationError."
+        ],
+        exercise: {
+          question: "Fix the syntax so the print statement executes inside the if block:",
+          codeSnippet: "if 10 > 5:\n___print(\"Ten is greater\")",
+          correctAnswer: "    ",
+          hint: "Python requires at least one space of indentation inside an if block (four spaces recommended)."
+        }
+      }
+    ]
+  },
+  {
+    id: "python-comments",
+    slug: "python-comments",
+    title: "Python Comments",
+    section: "Python Tutorial",
+    summary: "Comments can be used to explain Python code, make it more readable, and prevent code execution when testing.",
+    content: [
+      {
+        heading: "Creating a Comment",
+        description: [
+          "Comments start with a hash symbol (#), and Python will ignore them.",
+          "Comments can be placed at the end of a line, and Python will ignore the rest of the line.",
+          "For multiline comments, you can use consecutive # symbols or multiline string literals (\"\"\" ... \"\"\")."
+        ],
+        example: {
+          title: "Comment Examples",
+          code: `# This is a comment\nprint("Comments are ignored!") # Inline comment\n\n"""\nThis is a multiline comment\nwritten in more than one line.\n"""\nprint("W3Schools Python Guide")`,
+          output: "Comments are ignored!\nW3Schools Python Guide"
+        },
+        exercise: {
+          question: "Comments in Python are written with a special character, which one?",
+          codeSnippet: "___ This is a comment",
+          correctAnswer: "#",
+          hint: "The hash or pound sign."
+        }
+      }
+    ]
+  },
+  {
+    id: "python-variables",
+    slug: "python-variables",
+    title: "Python Variables",
+    section: "Python Tutorial",
+    summary: "Variables are containers for storing data values. In Python, variables are created the moment you first assign a value to them.",
+    content: [
+      {
+        heading: "Creating Variables",
+        description: [
+          "Python has no command for declaring a variable.",
+          "A variable is created the moment you first assign a value to it using the assignment operator (=).",
+          "Variables do not need to be declared with any particular type, and can even change type after they have been set."
+        ],
+        example: {
+          title: "Variable Declaration",
+          code: `x = 5\ny = "John"\nprice = 19.99\n\nprint(x)\nprint(y)\nprint(price)`,
+          output: "5\nJohn\n19.99"
+        },
+        exercise: {
+          question: "Create a variable named carname and assign the value Volvo to it.",
+          codeSnippet: "___ = \"Volvo\"",
+          correctAnswer: "carname",
+          hint: "Variable names are case-sensitive."
+        }
+      },
+      {
+        heading: "Variable Names Rules",
+        description: [
+          "A variable name must start with a letter or the underscore character.",
+          "A variable name cannot start with a number.",
+          "A variable name can only contain alpha-numeric characters and underscores (A-z, 0-9, and _ ).",
+          "Variable names are case-sensitive (age, Age and AGE are three different variables).",
+          "A variable name cannot be any of the Python keywords."
+        ],
+        example: {
+          title: "Legal Variable Names",
+          code: `myvar = "John"\nmy_var = "John"\n_my_var = "John"\nmyVar = "John"\nMYVAR = "John"\nmyvar2 = "John"\n\nprint("All variable names are legal!")`,
+          output: "All variable names are legal!"
+        }
+      }
+    ]
+  },
+  {
+    id: "python-data-types",
+    slug: "python-data-types",
+    title: "Python Data Types",
+    section: "Python Tutorial",
+    summary: "Variables can store data of different types, and different types can do different things.",
+    content: [
+      {
+        heading: "Built-in Data Types",
+        description: [
+          "In programming, data type is an important concept. Python has the following data types built-in by default:",
+          "Text Type: str ('Hello World')",
+          "Numeric Types: int (20), float (20.5), complex (1j)",
+          "Sequence Types: list (['apple', 'banana']), tuple (('apple', 'banana')), range",
+          "Mapping Type: dict ({'name': 'John', 'age': 36})",
+          "Set Types: set ({'apple', 'banana'}), frozenset",
+          "Boolean Type: bool (True or False)",
+          "Binary Types: bytes, bytearray, memoryview",
+          "None Type: NoneType (None)"
+        ],
+        example: {
+          title: "Getting the Data Type with type()",
+          code: `x = 5\ny = "Hello"\nz = [1, 2, 3]\n\nprint(type(x))\nprint(type(y))\nprint(type(z))`,
+          output: "<class 'int'>\n<class 'str'>\n<class 'list'>"
+        },
+        exercise: {
+          question: "The following code example would print the data type of x, what function is used?",
+          codeSnippet: "x = 5\nprint(___(x))",
+          correctAnswer: "type",
+          hint: "Use type() to inspect a variable's data type."
+        }
+      }
+    ]
+  },
+  {
+    id: "python-strings",
+    slug: "python-strings",
+    title: "Python Strings",
+    section: "Python Tutorial",
+    summary: "Strings in python are surrounded by either single quotation marks, or double quotation marks.",
+    content: [
+      {
+        heading: "String Slicing and Methods",
+        description: [
+          "You can return a range of characters by using the slice syntax [start:end].",
+          "Python has a set of built-in methods that you can use on strings, such as upper(), lower(), replace(), and split()."
+        ],
+        example: {
+          title: "String Operations",
+          code: `a = "Hello, World!"\nprint(a.upper())\nprint(a.lower())\nprint(a.replace("H", "J"))\nprint(a.split(","))`,
+          output: "HELLO, WORLD!\nhello, world!\nJello, World!\n['Hello', ' World!']"
+        },
+        exercise: {
+          question: "Use the correct method to return the string without any whitespace at the beginning or the end.",
+          codeSnippet: "txt = \" Hello World \"\nx = txt.___()",
+          correctAnswer: "strip",
+          hint: "The strip() method removes any leading and trailing whitespaces."
+        }
+      }
+    ]
+  },
+  {
+    id: "python-lists",
+    slug: "python-lists",
+    title: "Python Lists",
+    section: "Python Tutorial",
+    summary: "Lists are used to store multiple items in a single variable. Lists are ordered, changeable, and allow duplicate values.",
+    content: [
+      {
+        heading: "List Operations",
+        description: [
+          "Lists are created using square brackets [].",
+          "List items are indexed: the first item has index [0], the second item has index [1], etc.",
+          "Negative indexing means start from the end: [-1] refers to the last item."
+        ],
+        example: {
+          title: "List Manipulation",
+          code: `fruits = ["apple", "banana", "cherry"]\nfruits.append("orange")\nfruits.insert(1, "blueberry")\n\nprint("List length:", len(fruits))\nprint("First item:", fruits[0])\nprint("All fruits:", fruits)`,
+          output: "List length: 5\nFirst item: apple\nAll fruits: ['apple', 'blueberry', 'banana', 'cherry', 'orange']"
+        },
+        exercise: {
+          question: "Print the second item in the fruits list.",
+          codeSnippet: "fruits = [\"apple\", \"banana\", \"cherry\"]\nprint(fruits[___])",
+          correctAnswer: "1",
+          hint: "Remember list indexing starts from 0."
+        }
+      }
+    ]
+  },
+  {
+    id: "python-dictionaries",
+    slug: "python-dictionaries",
+    title: "Python Dictionaries",
+    section: "Python Tutorial",
+    summary: "Dictionaries are used to store data values in key:value pairs. A dictionary is a collection which is ordered, changeable and does not allow duplicates.",
+    content: [
+      {
+        heading: "Dictionary Example",
+        description: [
+          "Dictionaries are written with curly brackets {}, and have keys and values.",
+          "Dictionary items can be referred to by using the key name."
+        ],
+        example: {
+          title: "Dictionary Access & Modification",
+          code: `thisdict = {\n    "brand": "Ford",\n    "model": "Mustang",\n    "year": 1964\n}\nprint(thisdict["brand"])\n\n# Adding a new key-value pair\nthisdict["color"] = "red"\nprint(thisdict)`,
+          output: "Ford\n{'brand': 'Ford', 'model': 'Mustang', 'year': 1964, 'color': 'red'}"
+        },
+        exercise: {
+          question: "Use the get method to print the value of the 'model' key of the car dictionary.",
+          codeSnippet: "car = {\"brand\": \"Ford\", \"model\": \"Mustang\"}\nprint(car.___(\"model\"))",
+          correctAnswer: "get",
+          hint: "The get() method retrieves the value for a given key."
+        }
+      }
+    ]
+  },
+  {
+    id: "python-ifelse",
+    slug: "python-ifelse",
+    title: "Python If...Else",
+    section: "Python Tutorial",
+    summary: "Python supports the usual logical conditions from mathematics. These conditions can be used in several ways, most commonly in 'if statements' and loops.",
+    content: [
+      {
+        heading: "If, Elif, and Else",
+        description: [
+          "The elif keyword is Python's way of saying 'if the previous conditions were not true, then try this condition'.",
+          "The else keyword catches anything which isn't caught by the preceding conditions."
+        ],
+        example: {
+          title: "Grade Evaluator",
+          code: `score = 85\n\nif score >= 90:\n    print("Grade: A")\nelif score >= 80:\n    print("Grade: B")\nelif score >= 70:\n    print("Grade: C")\nelse:\n    print("Grade: F")`,
+          output: "Grade: B"
+        },
+        exercise: {
+          question: "Print 'Hello World' if a is greater than b.",
+          codeSnippet: "a = 50\nb = 10\n___ a > b:\n    print(\"Hello World\")",
+          correctAnswer: "if",
+          hint: "The fundamental conditional keyword."
+        }
+      }
+    ]
+  },
+  {
+    id: "python-for-loops",
+    slug: "python-for-loops",
+    title: "Python For Loops",
+    section: "Python Tutorial",
+    summary: "A for loop is used for iterating over a sequence (that is either a list, a tuple, a dictionary, a set, or a string).",
+    content: [
+      {
+        heading: "Looping through Sequences & range()",
+        description: [
+          "With the for loop we can execute a set of statements, once for each item in a list, tuple, set etc.",
+          "To loop through a set of code a specified number of times, we can use the range() function."
+        ],
+        example: {
+          title: "For Loop with range()",
+          code: `for i in range(1, 6):\n    print(f"Step {i}: Progressing through Python!")`,
+          output: "Step 1: Progressing through Python!\nStep 2: Progressing through Python!\nStep 3: Progressing through Python!\nStep 4: Progressing through Python!\nStep 5: Progressing through Python!"
+        },
+        exercise: {
+          question: "Loop through the items in the fruits list.",
+          codeSnippet: "fruits = [\"apple\", \"banana\", \"cherry\"]\n___ x in fruits:\n    print(x)",
+          correctAnswer: "for",
+          hint: "The iteration keyword."
+        }
+      }
+    ]
+  },
+  {
+    id: "python-functions",
+    slug: "python-functions",
+    title: "Python Functions",
+    section: "Python Tutorial",
+    summary: "A function is a block of code which only runs when it is called. You can pass data, known as parameters, into a function. A function can return data as a result.",
+    content: [
+      {
+        heading: "Creating and Calling a Function",
+        description: [
+          "In Python a function is defined using the def keyword.",
+          "Information can be passed into functions as arguments.",
+          "To let a function return a value, use the return statement."
+        ],
+        example: {
+          title: "Custom Function",
+          code: `def calculate_area(width, height):\n    \"\"\"Calculates rectangle area\"\"\"\n    return width * height\n\nresult = calculate_area(5, 8)\nprint("Area:", result)`,
+          output: "Area: 40"
+        },
+        exercise: {
+          question: "Create a function named my_function in Python.",
+          codeSnippet: "___ my_function():\n    print(\"Hello from a function\")",
+          correctAnswer: "def",
+          hint: "Use def to define a function."
+        }
+      }
+    ]
+  },
+  {
+    id: "python-classes",
+    slug: "python-classes",
+    title: "Python Classes & Objects",
+    section: "Python Tutorial",
+    summary: "Python is an object oriented programming language. Almost everything in Python is an object, with its properties and methods.",
+    content: [
+      {
+        heading: "Classes and the __init__() Function",
+        description: [
+          "A Class is like an object constructor, or a 'blueprint' for creating objects.",
+          "All classes have a function called __init__(), which is always executed when the class is being initiated.",
+          "The self parameter is a reference to the current instance of the class, and is used to access variables that belong to the class."
+        ],
+        example: {
+          title: "Class Blueprint & Object Instance",
+          code: `class Student:\n    def __init__(self, name, major):\n        self.name = name\n        self.major = major\n\n    def introduce(self):\n        return f"Hi, I am {self.name} studying {self.major}!"\n\ns1 = Student("Faizan", "Computer Science")\nprint(s1.introduce())`,
+          output: "Hi, I am Faizan studying Computer Science!"
+        },
+        exercise: {
+          question: "Create a class named MyClass.",
+          codeSnippet: "___ MyClass:\n    x = 5",
+          correctAnswer: "class",
+          hint: "The keyword used to define a class."
+        }
+      }
+    ]
+  }
+];
