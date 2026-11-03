@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import Sidebar from "@/components/Sidebar";
 import CodePlayground from "@/components/CodePlayground";
 import QuizExercise from "@/components/QuizExercise";
-import { PYTHON_CHAPTERS } from "@/data/tutorials/python";
+import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { ChevronLeft, ChevronRight, Home, Lightbulb, AlertTriangle, BookOpen } from "lucide-react";
 
@@ -25,9 +25,8 @@ export default async function TutorialChapterPage({ params }: PageProps) {
   }
 
   // Load chapters for language
-  let chapters = PYTHON_CHAPTERS;
-  if (language !== "python") {
-    // Other languages queued
+  const chapters = TUTORIALS_BY_LANGUAGE[language];
+  if (!chapters || chapters.length === 0) {
     notFound();
   }
 

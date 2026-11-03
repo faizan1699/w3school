@@ -1,0 +1,31 @@
+import { Chapter } from "@/types/tutorial";
+import { PYTHON_CHAPTERS } from "./python";
+import { JAVASCRIPT_CHAPTERS } from "./javascript";
+import { HTML_CHAPTERS } from "./html";
+import { CSS_CHAPTERS } from "./css";
+import { SQL_CHAPTERS } from "./sql";
+import { TYPESCRIPT_CHAPTERS } from "./typescript";
+import { CPP_CHAPTERS } from "./cpp";
+import { JAVA_CHAPTERS } from "./java";
+
+export const TUTORIALS_BY_LANGUAGE: Record<string, Chapter[]> = {
+  python: PYTHON_CHAPTERS,
+  javascript: JAVASCRIPT_CHAPTERS,
+  html: HTML_CHAPTERS,
+  css: CSS_CHAPTERS,
+  sql: SQL_CHAPTERS,
+  typescript: TYPESCRIPT_CHAPTERS,
+  cpp: CPP_CHAPTERS,
+  java: JAVA_CHAPTERS,
+};
+
+export {
+  PYTHON_CHAPTERS,
+  JAVASCRIPT_CHAPTERS,
+  HTML_CHAPTERS,
+  CSS_CHAPTERS,
+  SQL_CHAPTERS,
+  TYPESCRIPT_CHAPTERS,
+  CPP_CHAPTERS,
+  JAVA_CHAPTERS,
+};

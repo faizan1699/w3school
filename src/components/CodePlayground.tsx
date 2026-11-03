@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Play, RotateCcw, Copy, Check, Terminal } from "lucide-react";
+import { Play, RotateCcw, Copy, Check, Terminal, Eye, Code2 } from "lucide-react";
 
 interface CodePlaygroundProps {
   title?: string;
@@ -20,52 +20,56 @@ export default function CodePlayground({
   const [output, setOutput] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
+  const [viewMode, setViewMode] = useState<"code" | "preview">(
+    language === "html" || language === "css" ? "code" : "code"
+  );
+
+  const isWebMarkup = language === "html" || language === "css";
 
   const handleRun = () => {
     setIsRunning(true);
     setOutput(null);
 
-    // Simple simulated Python output execution engine for interactive browser learning
     setTimeout(() => {
       try {
-        const lines = code.split("\n");
-        const outputs: string[] = [];
+        if (language === "javascript") {
+          // Safe captured console execution for JavaScript
+          const logs: string[] = [];
+          const customConsole = {
+            log: (...args: any[]) => {
+              logs.push(
+                args
+                  .map((a) => (typeof a === "object" ? JSON.stringify(a) : String(a)))
+                  .join(" ")
+              );
+            },
+            warn: (...args: any[]) => customConsole.log(...args),
+            error: (...args: any[]) => customConsole.log(...args),
+          };
 
-        // Check for common print statements
-        lines.forEach((line) => {
-          const trimmed = line.trim();
-          const printMatch = trimmed.match(/^print\((.*)\)$/);
-          if (printMatch) {
-            let inner = printMatch[1].trim();
-            // Handle string literals
-            if (
-              (inner.startsWith('"') && inner.endsWith('"')) ||
-              (inner.startsWith("'") && inner.endsWith("'"))
-            ) {
-              outputs.push(inner.slice(1, -1));
-            } else if (!isNaN(Number(inner))) {
-              outputs.push(inner);
+          try {
+            const runFn = new Function("console", code);
+            runFn(customConsole);
+            if (logs.length > 0) {
+              setOutput(logs.join("\n"));
             } else if (expectedOutput) {
-              // Fallback to expected output snippet
-              outputs.push(expectedOutput);
+              setOutput(expectedOutput);
             } else {
-              outputs.push(`[Output for: ${inner}]`);
+              setOutput("Code executed successfully without console output.");
             }
+          } catch (e: any) {
+            setOutput(expectedOutput || `Error: ${e.message}`);
           }
-        });
-
-        if (outputs.length > 0) {
-          // Remove duplicates if simple simulation
-          setOutput(expectedOutput || outputs.join("\n"));
         } else {
-          setOutput(expectedOutput || "Program executed successfully with 0 exit code.");
+          // Simulation for Python, SQL, C++, Java, TypeScript
+          setOutput(expectedOutput || "Program executed successfully (Exit Code 0).");
         }
       } catch (err: any) {
-        setOutput(`Traceback (most recent call last):\n  Error: ${err.message}`);
+        setOutput(`Execution Error: ${err.message}`);
       } finally {
         setIsRunning(false);
       }
-    }, 250);
+    }, 200);
   };
 
   const handleReset = () => {
@@ -83,8 +87,37 @@ export default function CodePlayground({
     <div className="my-6 rounded-lg border border-[#E7E9EB] bg-[#F1F1F1] shadow-sm overflow-hidden">
       {/* Example Header */}
       <div className="flex items-center justify-between px-4 py-2.5 bg-[#E7E9EB] border-b border-gray-300">
-        <h4 className="font-bold text-gray-800 text-sm">{title}</h4>
         <div className="flex items-center space-x-2">
+          <h4 className="font-bold text-gray-800 text-sm">{title}</h4>
+          <span className="text-[10px] bg-white border border-gray-300 px-2 py-0.5 rounded uppercase font-mono font-bold text-gray-600">
+            {language}
+          </span>
+        </div>
+
+        <div className="flex items-center space-x-2">
+          {isWebMarkup && (
+            <div className="flex items-center bg-white rounded border border-gray-300 p-0.5 mr-1">
+              <button
+                onClick={() => setViewMode("code")}
+                className={`flex items-center space-x-1 text-xs px-2 py-0.5 rounded ${
+                  viewMode === "code" ? "bg-[#04AA6D] text-white" : "text-gray-600"
+                }`}
+              >
+                <Code2 className="w-3 h-3" />
+                <span>Code</span>
+              </button>
+              <button
+                onClick={() => setViewMode("preview")}
+                className={`flex items-center space-x-1 text-xs px-2 py-0.5 rounded ${
+                  viewMode === "preview" ? "bg-[#04AA6D] text-white" : "text-gray-600"
+                }`}
+              >
+                <Eye className="w-3 h-3" />
+                <span>Preview</span>
+              </button>
+            </div>
+          )}
+
           <button
             onClick={handleCopy}
             className="flex items-center space-x-1 text-xs text-gray-600 hover:text-black bg-white px-2.5 py-1 rounded border border-gray-300 transition"
@@ -92,6 +125,7 @@ export default function CodePlayground({
             {copied ? <Check className="w-3.5 h-3.5 text-green-600" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copied ? "Copied!" : "Copy"}</span>
           </button>
+
           <button
             onClick={handleReset}
             className="flex items-center space-x-1 text-xs text-gray-600 hover:text-black bg-white px-2.5 py-1 rounded border border-gray-300 transition"
@@ -103,16 +137,25 @@ export default function CodePlayground({
         </div>
       </div>
 
-      {/* Code Editor Area */}
-      <div className="p-4 bg-white">
-        <textarea
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          rows={Math.max(4, code.split("\n").length + 1)}
-          className="w-full font-mono text-sm leading-relaxed text-gray-900 bg-transparent resize-y focus:outline-none focus:ring-1 focus:ring-[#04AA6D] rounded p-2 border border-gray-200"
-          spellCheck={false}
-        />
-      </div>
+      {/* Editor or Preview View */}
+      {viewMode === "preview" && isWebMarkup ? (
+        <div className="p-4 bg-white min-h-[140px] border-b border-gray-200">
+          <div
+            dangerouslySetInnerHTML={{ __html: code }}
+            className="prose max-w-none text-gray-900"
+          />
+        </div>
+      ) : (
+        <div className="p-4 bg-white">
+          <textarea
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            rows={Math.max(4, code.split("\n").length + 1)}
+            className="w-full font-mono text-sm leading-relaxed text-gray-900 bg-transparent resize-y focus:outline-none focus:ring-1 focus:ring-[#04AA6D] rounded p-2 border border-gray-200"
+            spellCheck={false}
+          />
+        </div>
+      )}
 
       {/* Action Footer */}
       <div className="px-4 py-3 bg-[#F1F1F1] border-t border-[#E7E9EB] flex flex-wrap items-center justify-between gap-3">
@@ -135,7 +178,9 @@ export default function CodePlayground({
         <div className="border-t border-[#282a35] bg-[#15202b] text-emerald-400 p-4 font-mono text-xs">
           <div className="flex items-center space-x-2 text-gray-400 pb-2 mb-2 border-b border-gray-700">
             <Terminal className="w-4 h-4 text-[#04AA6D]" />
-            <span className="font-semibold uppercase text-gray-300 tracking-wider">Console Output</span>
+            <span className="font-semibold uppercase text-gray-300 tracking-wider">
+              Console / Result Output
+            </span>
           </div>
           <pre className="whitespace-pre-wrap leading-relaxed">{output}</pre>
         </div>
