@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { ArrowRight, CheckCircle2, Terminal, Sparkles, BookOpen, Code2 } from "lucide-react";
+import TutorialSearch from "@/components/TutorialSearch";
 
 export default function HomePage() {
   return (
@@ -22,19 +23,10 @@ export default function HomePage() {
           </p>
 
           <div className="pt-4 max-w-lg mx-auto">
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="Search tutorials: Python, JavaScript, HTML, CSS, SQL, C++..."
-                className="w-full py-3.5 pl-6 pr-32 rounded-full text-gray-900 placeholder-gray-500 text-sm focus:outline-none focus:ring-4 focus:ring-[#04AA6D]"
-              />
-              <Link
-                href="/tutorials/python/python-intro"
-                className="absolute right-1.5 top-1.5 bottom-1.5 bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-bold px-6 rounded-full flex items-center transition"
-              >
-                Explore
-              </Link>
-            </div>
+            <TutorialSearch
+              inputClassName="w-full rounded-full bg-white py-3.5 pl-6 pr-12 text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-4 focus:ring-[#04AA6D]"
+              placeholder="Search any language or lesson..."
+            />
           </div>
 
           <div className="flex flex-wrap justify-center gap-2 pt-2 text-xs text-gray-300">
