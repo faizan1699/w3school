@@ -131,4 +131,17 @@ export const AVAILABLE_LANGUAGES: LanguageInfo[] = [
     defaultChapter: "rust-intro",
     chaptersCount: 3,
   },
+  {
+    id: "c",
+    slug: "c",
+    name: "C",
+    tagline: "A foundational language for efficient, low-level programming",
+    description: "Learn C program structure, types, conditions, loops, functions, and arrays with clear examples.",
+    icon: "Ｃ",
+    color: "#5C6BC0",
+    status: "completed",
+    badge: "Guide Live",
+    defaultChapter: "c-intro",
+    chaptersCount: 3,
+  },
 ];
