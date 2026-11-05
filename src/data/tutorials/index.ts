@@ -12,6 +12,7 @@ import { RUST_CHAPTERS } from "./rust";
 import { C_CHAPTERS } from "./c";
 import { CSHARP_CHAPTERS } from "./csharp";
 import { PHP_CHAPTERS } from "./php";
+import { RUBY_CHAPTERS } from "./ruby";
 
 export const TUTORIALS_BY_LANGUAGE: Record<string, Chapter[]> = {
   python: PYTHON_CHAPTERS,
@@ -27,6 +28,7 @@ export const TUTORIALS_BY_LANGUAGE: Record<string, Chapter[]> = {
   c: C_CHAPTERS,
   csharp: CSHARP_CHAPTERS,
   php: PHP_CHAPTERS,
+  ruby: RUBY_CHAPTERS,
 };
 
 export {
@@ -43,4 +45,5 @@ export {
   C_CHAPTERS,
   CSHARP_CHAPTERS,
   PHP_CHAPTERS,
+  RUBY_CHAPTERS,
 };
