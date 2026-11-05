@@ -157,4 +157,17 @@ export const AVAILABLE_LANGUAGES: LanguageInfo[] = [
     defaultChapter: "csharp-intro",
     chaptersCount: 3,
   },
+  {
+    id: "php",
+    slug: "php",
+    name: "PHP",
+    tagline: "A popular server-side language for dynamic web development",
+    description: "Learn PHP syntax, variables, conditions, loops, functions, and arrays through practical lessons.",
+    icon: "🐘",
+    color: "#777BB4",
+    status: "completed",
+    badge: "Guide Live",
+    defaultChapter: "php-intro",
+    chaptersCount: 3,
+  },
 ];
