@@ -12,13 +12,18 @@ import {
 
 const COMPLETED_CHAPTERS_KEY = "w3school.completed-chapters";
 const BOOKMARKED_CHAPTERS_KEY = "w3school.bookmarked-chapters";
+const THEME_KEY = "w3school.theme";
+
+type Theme = "light" | "dark";
 
 interface LearningState {
   bookmarkedChapters: Set<string>;
   completedChapters: Set<string>;
   hasLoaded: boolean;
+  theme: Theme;
   toggleChapterComplete: (chapterSlug: string) => void;
   toggleChapterBookmark: (chapterSlug: string) => void;
+  toggleTheme: () => void;
 }
 
 const LearningStateContext = createContext<LearningState | null>(null);
@@ -52,13 +57,35 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
   const [bookmarkedChapters, setBookmarkedChapters] = useState<Set<string>>(
     () => new Set(),
   );
+  const [theme, setTheme] = useState<Theme>("light");
   const [hasLoaded, setHasLoaded] = useState(false);
 
   useEffect(() => {
     setCompletedChapters(readChapterSet(COMPLETED_CHAPTERS_KEY, "lesson progress"));
     setBookmarkedChapters(readChapterSet(BOOKMARKED_CHAPTERS_KEY, "bookmarks"));
+    try {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === "light" || savedTheme === "dark") {
+        setTheme(savedTheme);
+      }
+    } catch (error) {
+      console.error("Could not read the saved color theme.", error);
+    }
     setHasLoaded(true);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    if (!hasLoaded) {
+      return;
+    }
+
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch (error) {
+      console.error("Could not save the color theme.", error);
+    }
+  }, [hasLoaded, theme]);
 
   useEffect(() => {
     if (!hasLoaded) {
@@ -114,20 +141,28 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const toggleTheme = useCallback(() => {
+    setTheme((current) => (current === "light" ? "dark" : "light"));
+  }, []);
+
   const value = useMemo(
     () => ({
       bookmarkedChapters,
       completedChapters,
       hasLoaded,
+      theme,
       toggleChapterBookmark,
       toggleChapterComplete,
+      toggleTheme,
     }),
     [
       bookmarkedChapters,
       completedChapters,
       hasLoaded,
+      theme,
       toggleChapterBookmark,
       toggleChapterComplete,
+      toggleTheme,
     ],
   );
 
