@@ -1,0 +1,139 @@
+import { Chapter } from "@/types/tutorial";
+
+export const CSHARP_CHAPTERS: Chapter[] = [
+  {
+    id: "csharp-intro",
+    slug: "csharp-intro",
+    title: "C# Introduction",
+    section: "C# Tutorial",
+    summary: "Learn the basic structure of a C# program, console output, and strongly typed variables.",
+    content: [
+      {
+        heading: "Your first C# program",
+        description: [
+          "C# is a modern, statically typed language in the .NET ecosystem. It is used for web services, desktop apps, games, and many other applications.",
+          "A console application can write text with Console.WriteLine. The using directive makes the System namespace available by its short name.",
+        ],
+        example: {
+          title: "Hello, C#",
+          code: `using System;\n\nclass Program\n{\n    static void Main()\n    {\n        Console.WriteLine("Hello, C#!");\n    }\n}`,
+          output: "Hello, C#!",
+        },
+        exercise: {
+          question: "Which method writes a line of text to the C# console?",
+          codeSnippet: "Console.___(\"Hello\");",
+          correctAnswer: "WriteLine",
+          hint: "It writes text and then moves to a new line.",
+        },
+      },
+      {
+        heading: "Variables and types",
+        description: [
+          "C# variables have a type such as int, double, string, or bool. Use var when the compiler can infer the type from the assigned value.",
+          "A variable declared with var is still statically typed; its type is determined at compile time.",
+        ],
+        example: {
+          title: "Declare and print values",
+          code: `using System;\n\nclass Program\n{\n    static void Main()\n    {\n        string name = "Mina";\n        int lessons = 3;\n        Console.WriteLine($"{name}: {lessons} lessons");\n    }\n}`,
+          output: "Mina: 3 lessons",
+        },
+        exercise: {
+          question: "Which C# type is commonly used to store a whole number?",
+          codeSnippet: "___ count = 5;",
+          correctAnswer: "int",
+          hint: "It is short for integer.",
+        },
+      },
+    ],
+  },
+  {
+    id: "csharp-control-flow",
+    slug: "csharp-control-flow",
+    title: "C# Conditions and Loops",
+    section: "C# Tutorial",
+    summary: "Use if statements and for loops to make decisions and repeat work in C#.",
+    content: [
+      {
+        heading: "If and else",
+        description: [
+          "Use if to run a block when a boolean expression is true, and else for the alternative case.",
+          "Comparison operators such as >= and == produce boolean values that can be used as conditions.",
+        ],
+        example: {
+          title: "Check a score",
+          code: `using System;\n\nclass Program\n{\n    static void Main()\n    {\n        int score = 82;\n        if (score >= 60)\n            Console.WriteLine("Pass");\n        else\n            Console.WriteLine("Try again");\n    }\n}`,
+          output: "Pass",
+        },
+        exercise: {
+          question: "Which keyword introduces the alternative branch of an if statement?",
+          codeSnippet: "if (ready) { } ___ { }",
+          correctAnswer: "else",
+          hint: "It means 'otherwise'.",
+        },
+      },
+      {
+        heading: "For loops",
+        description: [
+          "A for loop repeats while its condition is true. Its header can initialize a counter, test a condition, and update the counter.",
+          "Use Console.WriteLine inside a loop to print each value on its own line.",
+        ],
+        example: {
+          title: "Count from one to three",
+          code: `using System;\n\nclass Program\n{\n    static void Main()\n    {\n        for (int i = 1; i <= 3; i++)\n            Console.WriteLine(i);\n    }\n}`,
+          output: "1\n2\n3",
+        },
+        exercise: {
+          question: "Which keyword begins a counted loop in C#?",
+          codeSnippet: "___ (int i = 0; i < 3; i++) { }",
+          correctAnswer: "for",
+          hint: "It introduces a loop with initialization, condition, and update.",
+        },
+      },
+    ],
+  },
+  {
+    id: "csharp-methods-collections",
+    slug: "csharp-methods-collections",
+    title: "C# Methods and Lists",
+    section: "C# Tutorial",
+    summary: "Create reusable methods and use List<T> when a collection needs to grow.",
+    content: [
+      {
+        heading: "Methods and return values",
+        description: [
+          "A method groups reusable logic. Its signature includes a return type, name, and any typed parameters.",
+          "Use return to send a result to the caller. A void method performs work without returning a value.",
+        ],
+        example: {
+          title: "A method that doubles a number",
+          code: `using System;\n\nclass Program\n{\n    static int Double(int value)\n    {\n        return value * 2;\n    }\n\n    static void Main()\n    {\n        Console.WriteLine(Double(4));\n    }\n}`,
+          output: "8",
+        },
+        exercise: {
+          question: "Which keyword declares a method that does not return a value?",
+          codeSnippet: "___ PrintMessage() { }",
+          correctAnswer: "void",
+          hint: "The keyword means the method returns no value.",
+        },
+      },
+      {
+        heading: "Lists",
+        description: [
+          "List<T> is a resizable collection in the System.Collections.Generic namespace. The type argument specifies which kind of values it stores.",
+          "Use Add to append an item and Count to get the number of items.",
+        ],
+        example: {
+          title: "Add items to a list",
+          code: `using System;\nusing System.Collections.Generic;\n\nclass Program\n{\n    static void Main()\n    {\n        var languages = new List<string> { "C#", "Go" };\n        languages.Add("Rust");\n        Console.WriteLine(languages.Count);\n    }\n}`,
+          output: "3",
+        },
+        exercise: {
+          question: "Which method adds an item to a C# List<T>?",
+          codeSnippet: "languages.___(\"Rust\");",
+          correctAnswer: "Add",
+          hint: "The method name describes adding an item.",
+        },
+      },
+    ],
+  },
+];

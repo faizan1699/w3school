@@ -1,0 +1,139 @@
+import { Chapter } from "@/types/tutorial";
+
+export const C_CHAPTERS: Chapter[] = [
+  {
+    id: "c-intro",
+    slug: "c-intro",
+    title: "C Introduction",
+    section: "C Tutorial",
+    summary: "Write your first C program and learn how to declare variables with explicit types.",
+    content: [
+      {
+        heading: "Your first C program",
+        description: [
+          "C is a compiled, general-purpose language widely used in operating systems, embedded software, and performance-sensitive applications.",
+          "The stdio.h header provides standard input and output functions such as printf. Execution begins in main.",
+        ],
+        example: {
+          title: "Hello, C",
+          code: `#include <stdio.h>\n\nint main(void) {\n    printf("Hello, C!\\n");\n    return 0;\n}`,
+          output: "Hello, C!",
+        },
+        exercise: {
+          question: "Which function is the entry point of a C program?",
+          codeSnippet: "int ___(void) { return 0; }",
+          correctAnswer: "main",
+          hint: "It is declared in the sample program.",
+        },
+      },
+      {
+        heading: "Variables and types",
+        description: [
+          "C variables must be declared with a type. Common types include int for whole numbers, double for decimal values, and char for a character.",
+          "Use a format specifier that matches the value when printing with printf; %d prints an int and %f prints a floating-point value.",
+        ],
+        example: {
+          title: "Print an integer",
+          code: `#include <stdio.h>\n\nint main(void) {\n    int lessons = 3;\n    printf("%d\\n", lessons);\n    return 0;\n}`,
+          output: "3",
+        },
+        exercise: {
+          question: "Which C type is commonly used to store a whole number?",
+          codeSnippet: "___ count = 5;",
+          correctAnswer: "int",
+          hint: "It is short for integer.",
+        },
+      },
+    ],
+  },
+  {
+    id: "c-control-flow",
+    slug: "c-control-flow",
+    title: "C Conditions and Loops",
+    section: "C Tutorial",
+    summary: "Use if statements and for loops to make decisions and repeat operations in C.",
+    content: [
+      {
+        heading: "If and else",
+        description: [
+          "An if statement runs a block when its expression is nonzero. Use else to specify what should happen when the condition is false.",
+          "Braces group statements into a block and are recommended even when a branch contains only one statement.",
+        ],
+        example: {
+          title: "Check a score",
+          code: `#include <stdio.h>\n\nint main(void) {\n    int score = 82;\n    if (score >= 60) {\n        printf("Pass\\n");\n    } else {\n        printf("Try again\\n");\n    }\n    return 0;\n}`,
+          output: "Pass",
+        },
+        exercise: {
+          question: "Which keyword introduces the alternative branch of an if statement?",
+          codeSnippet: "if (ready) { } ___ { }",
+          correctAnswer: "else",
+          hint: "It means 'otherwise'.",
+        },
+      },
+      {
+        heading: "For loops",
+        description: [
+          "A for loop has an initialization, a condition, and an update expression. The loop continues while its condition is true.",
+          "Use ++ to increase an integer by one on each iteration.",
+        ],
+        example: {
+          title: "Count from one to three",
+          code: `#include <stdio.h>\n\nint main(void) {\n    for (int i = 1; i <= 3; i++) {\n        printf("%d\\n", i);\n    }\n    return 0;\n}`,
+          output: "1\n2\n3",
+        },
+        exercise: {
+          question: "Which keyword begins a C loop with initialization, condition, and update?",
+          codeSnippet: "___ (int i = 0; i < 3; i++) { }",
+          correctAnswer: "for",
+          hint: "It introduces a counted loop.",
+        },
+      },
+    ],
+  },
+  {
+    id: "c-functions-arrays",
+    slug: "c-functions-arrays",
+    title: "C Functions and Arrays",
+    section: "C Tutorial",
+    summary: "Break C programs into reusable functions and store related values in arrays.",
+    content: [
+      {
+        heading: "Functions",
+        description: [
+          "A function groups reusable work. Its declaration specifies a return type, name, and any typed parameters.",
+          "Return a value with return when the function's return type is not void.",
+        ],
+        example: {
+          title: "A function that doubles a number",
+          code: `#include <stdio.h>\n\nint double_number(int value) {\n    return value * 2;\n}\n\nint main(void) {\n    printf("%d\\n", double_number(4));\n    return 0;\n}`,
+          output: "8",
+        },
+        exercise: {
+          question: "Which keyword sends a value back from a C function?",
+          codeSnippet: "___ value * 2;",
+          correctAnswer: "return",
+          hint: "It also ends the function call.",
+        },
+      },
+      {
+        heading: "Arrays",
+        description: [
+          "An array stores a fixed number of elements of the same type. Its first element has index 0.",
+          "Keep track of an array's length separately; accessing an index outside its bounds causes undefined behavior.",
+        ],
+        example: {
+          title: "Read an array item",
+          code: `#include <stdio.h>\n\nint main(void) {\n    int scores[] = {7, 9, 5};\n    printf("%d\\n", scores[1]);\n    return 0;\n}`,
+          output: "9",
+        },
+        exercise: {
+          question: "What is the index of the first element in a C array?",
+          codeSnippet: "int first = values[___];",
+          correctAnswer: "0",
+          hint: "C arrays use zero-based indexing.",
+        },
+      },
+    ],
+  },
+];

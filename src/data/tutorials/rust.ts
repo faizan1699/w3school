@@ -1,0 +1,139 @@
+import { Chapter } from "@/types/tutorial";
+
+export const RUST_CHAPTERS: Chapter[] = [
+  {
+    id: "rust-intro",
+    slug: "rust-intro",
+    title: "Rust Introduction",
+    section: "Rust Tutorial",
+    summary: "Start writing Rust programs and learn about variables, types, and immutable-by-default values.",
+    content: [
+      {
+        heading: "Your first Rust program",
+        description: [
+          "Rust is a compiled systems language focused on performance and memory safety. An executable starts in the main function.",
+          "The println! macro writes formatted text followed by a newline. The exclamation mark identifies it as a macro.",
+        ],
+        example: {
+          title: "Hello, Rust",
+          code: `fn main() {\n    println!("Hello, Rust!");\n}`,
+          output: "Hello, Rust!",
+        },
+        exercise: {
+          question: "Which function is the entry point of a Rust executable?",
+          codeSnippet: "fn ___() { }",
+          correctAnswer: "main",
+          hint: "It has the same name as the entry point in many languages.",
+        },
+      },
+      {
+        heading: "Variables and mutability",
+        description: [
+          "Use let to bind a name to a value. Bindings are immutable by default; add mut when a value needs to change.",
+          "Rust often infers types, but you can provide an annotation such as let count: i32 = 3.",
+        ],
+        example: {
+          title: "Update a mutable binding",
+          code: `fn main() {\n    let mut score = 10;\n    score += 5;\n    println!("{score}");\n}`,
+          output: "15",
+        },
+        exercise: {
+          question: "Which keyword allows a let binding to be changed?",
+          codeSnippet: "let ___ count = 0;",
+          correctAnswer: "mut",
+          hint: "It is short for mutable.",
+        },
+      },
+    ],
+  },
+  {
+    id: "rust-control-flow",
+    slug: "rust-control-flow",
+    title: "Rust Conditions and Loops",
+    section: "Rust Tutorial",
+    summary: "Use if expressions, for loops, and ranges to control a Rust program.",
+    content: [
+      {
+        heading: "If expressions",
+        description: [
+          "Rust if is an expression: each branch can produce a value. The value-producing branches must have compatible types.",
+          "Unlike some languages, Rust requires the condition to be a boolean rather than implicitly converting numbers.",
+        ],
+        example: {
+          title: "Choose a message",
+          code: `fn main() {\n    let score = 82;\n    let result = if score >= 60 { "Pass" } else { "Try again" };\n    println!("{result}");\n}`,
+          output: "Pass",
+        },
+        exercise: {
+          question: "What type must a Rust if condition evaluate to?",
+          codeSnippet: "if ___ { println!(\"ready\"); }",
+          correctAnswer: "bool",
+          hint: "It represents true or false.",
+        },
+      },
+      {
+        heading: "For loops and ranges",
+        description: [
+          "Use for to iterate over items. A range such as 1..=3 includes both its starting and ending values.",
+          "The range form is useful for repeating an operation a known number of times.",
+        ],
+        example: {
+          title: "Count with an inclusive range",
+          code: `fn main() {\n    for number in 1..=3 {\n        println!("{number}");\n    }\n}`,
+          output: "1\n2\n3",
+        },
+        exercise: {
+          question: "Which keyword begins a Rust loop that iterates over a range?",
+          codeSnippet: "___ number in 1..=3 { }",
+          correctAnswer: "for",
+          hint: "It introduces iteration over each item.",
+        },
+      },
+    ],
+  },
+  {
+    id: "rust-functions-collections",
+    slug: "rust-functions-collections",
+    title: "Rust Functions and Vectors",
+    section: "Rust Tutorial",
+    summary: "Define typed functions and store a growable list of values in a vector.",
+    content: [
+      {
+        heading: "Functions and return values",
+        description: [
+          "Declare a function with fn. Parameters need type annotations, and the return type follows an arrow.",
+          "A final expression without a semicolon is returned from a function or block.",
+        ],
+        example: {
+          title: "Return a doubled number",
+          code: `fn double(number: i32) -> i32 {\n    number * 2\n}\n\nfn main() {\n    println!("{}", double(4));\n}`,
+          output: "8",
+        },
+        exercise: {
+          question: "Which keyword declares a function in Rust?",
+          codeSnippet: "___ greet() { }",
+          correctAnswer: "fn",
+          hint: "It is a two-letter abbreviation.",
+        },
+      },
+      {
+        heading: "Vectors",
+        description: [
+          "A Vec<T> stores a growable sequence of values of type T. The vec! macro creates a vector from listed values.",
+          "Use push to append an item and len to read the number of items.",
+        ],
+        example: {
+          title: "Add an item to a vector",
+          code: `fn main() {\n    let mut languages = vec!["Rust", "Go"];\n    languages.push("C");\n    println!("{}", languages.len());\n}`,
+          output: "3",
+        },
+        exercise: {
+          question: "Which method appends an item to a Rust vector?",
+          codeSnippet: "languages.___(\"C\");",
+          correctAnswer: "push",
+          hint: "It means to add an item at the end.",
+        },
+      },
+    ],
+  },
+];
