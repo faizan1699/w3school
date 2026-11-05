@@ -183,4 +183,17 @@ export const AVAILABLE_LANGUAGES: LanguageInfo[] = [
     defaultChapter: "ruby-intro",
     chaptersCount: 3,
   },
+  {
+    id: "kotlin",
+    slug: "kotlin",
+    name: "Kotlin",
+    tagline: "A concise, expressive language for Android and beyond",
+    description: "Learn Kotlin syntax, variables, conditions, loops, functions, and collections in practical lessons.",
+    icon: "Ｋ",
+    color: "#7F52FF",
+    status: "completed",
+    badge: "Guide Live",
+    defaultChapter: "kotlin-intro",
+    chaptersCount: 3,
+  },
 ];
