@@ -39,7 +39,7 @@ export const RUBY_CHAPTERS: Chapter[] = [
         },
         exercise: {
           question: "Which characters begin a Ruby string interpolation expression?",
-          codeSnippet: "\"Hello, ___{name}\"",
+          codeSnippet: "\"Hello, ___name}\"",
           correctAnswer: "#{",
           hint: "A hash symbol followed by an opening brace.",
         },
