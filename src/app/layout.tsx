@@ -4,8 +4,8 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "W3Schools Online Web Tutorials - Next.js Clone",
-  description: "Learn Python, JavaScript, HTML, CSS, SQL, and more with interactive code examples and tutorials.",
+  title: "W3Schools Learning Platform",
+  description: "Learn programming with interactive tutorials, exercises, saved lessons, and progress tracking.",
 };
 
 export default function RootLayout({

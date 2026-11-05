@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, Globe, Moon, Sun, Menu, X, BookOpen, Code, Award } from "lucide-react";
+import { Search, Moon, Sun, Menu, X, BookOpen, Code, Award } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 
 export default function Navbar() {
@@ -75,7 +75,7 @@ export default function Navbar() {
               rel="noreferrer"
               className="bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-semibold px-4 py-1.5 rounded-full transition shadow"
             >
-              GitHub Sync
+              GitHub
             </a>
 
             {/* Mobile menu trigger */}

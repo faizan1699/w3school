@@ -6,7 +6,7 @@ import CodePlayground from "@/components/CodePlayground";
 import QuizExercise from "@/components/QuizExercise";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
-import { ChevronLeft, ChevronRight, Home, Lightbulb, AlertTriangle, BookOpen } from "lucide-react";
+import { ChevronLeft, ChevronRight, Home, Lightbulb } from "lucide-react";
 
 interface PageProps {
   params: Promise<{
