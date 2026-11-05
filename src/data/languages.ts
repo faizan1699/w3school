@@ -118,4 +118,17 @@ export const AVAILABLE_LANGUAGES: LanguageInfo[] = [
     defaultChapter: "go-intro",
     chaptersCount: 3,
   },
+  {
+    id: "rust",
+    slug: "rust",
+    name: "Rust",
+    tagline: "A fast, memory-safe language for dependable systems",
+    description: "Learn Rust syntax, mutability, control flow, functions, and vectors with hands-on examples.",
+    icon: "🦀",
+    color: "#CE422B",
+    status: "completed",
+    badge: "Guide Live",
+    defaultChapter: "rust-intro",
+    chaptersCount: 3,
+  },
 ];
