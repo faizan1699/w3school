@@ -105,4 +105,17 @@ export const AVAILABLE_LANGUAGES: LanguageInfo[] = [
     defaultChapter: "java-intro",
     chaptersCount: 3,
   },
+  {
+    id: "go",
+    slug: "go",
+    name: "Go",
+    tagline: "A simple, fast language for building reliable software",
+    description: "Learn Go packages, variables, conditions, loops, functions, and slices through practical examples.",
+    icon: "🐹",
+    color: "#00ADD8",
+    status: "completed",
+    badge: "Guide Live",
+    defaultChapter: "go-intro",
+    chaptersCount: 3,
+  },
 ];
