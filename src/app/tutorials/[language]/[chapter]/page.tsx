@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Sidebar from "@/components/Sidebar";
 import CodePlayground from "@/components/CodePlayground";
 import QuizExercise from "@/components/QuizExercise";
+import ChapterProgressButton from "@/components/ChapterProgressButton";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { ChevronLeft, ChevronRight, Home, Lightbulb } from "lucide-react";
@@ -91,6 +92,9 @@ export default async function TutorialChapterPage({ params }: PageProps) {
           <p className="text-gray-700 text-base leading-relaxed bg-[#D9EEE1] p-4 rounded-lg border-l-4 border-[#04AA6D]">
             {currentChapter.summary}
           </p>
+          <div className="mt-4">
+            <ChapterProgressButton chapterSlug={currentChapter.slug} />
+          </div>
         </div>
 
         {/* Chapter Sections */}

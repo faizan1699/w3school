@@ -4,7 +4,8 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Chapter } from "@/types/tutorial";
-import { CheckCircle2, ChevronRight, BookOpen } from "lucide-react";
+import { CheckCircle2, ChevronRight } from "lucide-react";
+import { useLearningState } from "@/components/LearningStateProvider";
 
 interface SidebarProps {
   languageSlug: string;
@@ -13,6 +14,7 @@ interface SidebarProps {
 
 export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
   const pathname = usePathname();
+  const { completedChapters } = useLearningState();
 
   // Group chapters by section
   const sections = chapters.reduce((acc, chap) => {
@@ -58,7 +60,11 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
                     >
                       <div className="flex items-center justify-between">
                         <span className="truncate">{chap.title}</span>
-                        {isActive && <ChevronRight className="w-3.5 h-3.5 flex-shrink-0" />}
+                        {completedChapters.has(chap.slug) ? (
+                          <CheckCircle2 className="h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
+                        ) : (
+                          isActive && <ChevronRight className="w-3.5 h-3.5 flex-shrink-0" />
+                        )}
                       </div>
                     </Link>
                   </li>

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Moon, Sun, Menu, X, BookOpen, Code, Award } from "lucide-react";
+import { Moon, Sun, Menu, X, BookOpen, Code, Award, ChartNoAxesColumnIncreasing } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import TutorialSearch from "@/components/TutorialSearch";
 
@@ -48,6 +48,13 @@ export default function Navbar() {
               >
                 <Award className="w-4 h-4" />
                 <span>Certificates</span>
+              </Link>
+              <Link
+                href="/progress"
+                className="flex items-center space-x-1 rounded px-3 py-2 transition hover:bg-[#1d2a35] hover:text-[#04AA6D]"
+              >
+                <ChartNoAxesColumnIncreasing className="h-4 w-4" />
+                <span>Progress</span>
               </Link>
             </nav>
           </div>
