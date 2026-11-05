@@ -8,6 +8,7 @@ import { TYPESCRIPT_CHAPTERS } from "./typescript";
 import { CPP_CHAPTERS } from "./cpp";
 import { JAVA_CHAPTERS } from "./java";
 import { GO_CHAPTERS } from "./go";
+import { RUST_CHAPTERS } from "./rust";
 
 export const TUTORIALS_BY_LANGUAGE: Record<string, Chapter[]> = {
   python: PYTHON_CHAPTERS,
@@ -19,6 +20,7 @@ export const TUTORIALS_BY_LANGUAGE: Record<string, Chapter[]> = {
   cpp: CPP_CHAPTERS,
   java: JAVA_CHAPTERS,
   go: GO_CHAPTERS,
+  rust: RUST_CHAPTERS,
 };
 
 export {
@@ -31,4 +33,5 @@ export {
   CPP_CHAPTERS,
   JAVA_CHAPTERS,
   GO_CHAPTERS,
+  RUST_CHAPTERS,
 };
