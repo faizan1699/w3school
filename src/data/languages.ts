@@ -144,4 +144,17 @@ export const AVAILABLE_LANGUAGES: LanguageInfo[] = [
     defaultChapter: "c-intro",
     chaptersCount: 3,
   },
+  {
+    id: "csharp",
+    slug: "csharp",
+    name: "C#",
+    tagline: "A versatile, modern language built for the .NET platform",
+    description: "Learn C# syntax, types, conditions, loops, methods, and generic lists with practical examples.",
+    icon: "C#",
+    color: "#68217A",
+    status: "completed",
+    badge: "Guide Live",
+    defaultChapter: "csharp-intro",
+    chaptersCount: 3,
+  },
 ];
