@@ -9,6 +9,7 @@ import { CPP_CHAPTERS } from "./cpp";
 import { JAVA_CHAPTERS } from "./java";
 import { GO_CHAPTERS } from "./go";
 import { RUST_CHAPTERS } from "./rust";
+import { C_CHAPTERS } from "./c";
 
 export const TUTORIALS_BY_LANGUAGE: Record<string, Chapter[]> = {
   python: PYTHON_CHAPTERS,
@@ -21,6 +22,7 @@ export const TUTORIALS_BY_LANGUAGE: Record<string, Chapter[]> = {
   java: JAVA_CHAPTERS,
   go: GO_CHAPTERS,
   rust: RUST_CHAPTERS,
+  c: C_CHAPTERS,
 };
 
 export {
@@ -34,4 +36,5 @@ export {
   JAVA_CHAPTERS,
   GO_CHAPTERS,
   RUST_CHAPTERS,
+  C_CHAPTERS,
 };
