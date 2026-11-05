@@ -1,0 +1,139 @@
+import { Chapter } from "@/types/tutorial";
+
+export const GO_CHAPTERS: Chapter[] = [
+  {
+    id: "go-intro",
+    slug: "go-intro",
+    title: "Go Introduction",
+    section: "Go Tutorial",
+    summary: "Learn Go's concise syntax, package structure, and the entry point of a Go program.",
+    content: [
+      {
+        heading: "Your first Go program",
+        description: [
+          "Go is a compiled, statically typed language designed for clear, efficient software. Go source files declare a package, and an executable program starts in package main.",
+          "The fmt package provides formatted input and output. Use go run to compile and run a source file during development.",
+        ],
+        example: {
+          title: "Hello, Go",
+          code: `package main\n\nimport "fmt"\n\nfunc main() {\n\tfmt.Println("Hello, Go!")\n}`,
+          output: "Hello, Go!",
+        },
+        exercise: {
+          question: "Which package name is used for an executable Go program?",
+          codeSnippet: "package ___",
+          correctAnswer: "main",
+          hint: "It is also the package containing the program entry point.",
+        },
+      },
+      {
+        heading: "Variables and types",
+        description: [
+          "Use var when you want to state a variable's type explicitly. Inside a function, := declares a variable and infers its type from the value.",
+          "Go does not allow unused local variables or unused imports, helping keep programs tidy.",
+        ],
+        example: {
+          title: "Declare and use values",
+          code: `package main\n\nimport "fmt"\n\nfunc main() {\n\tname := "Asha"\n\tlessons := 3\n\tfmt.Println(name, lessons)\n}`,
+          output: "Asha 3",
+        },
+        exercise: {
+          question: "Complete the short declaration operator used inside a Go function.",
+          codeSnippet: "count __ 5",
+          correctAnswer: ":=",
+          hint: "It combines a colon and an equals sign.",
+        },
+      },
+    ],
+  },
+  {
+    id: "go-control-flow",
+    slug: "go-control-flow",
+    title: "Go Conditions and Loops",
+    section: "Go Tutorial",
+    summary: "Use if statements and Go's flexible for loop to control program flow.",
+    content: [
+      {
+        heading: "Conditions with if",
+        description: [
+          "Go uses if and else for conditional execution. Parentheses around the condition are optional, but braces are required.",
+          "A short statement may initialize a value for the condition and keep its scope limited to the if statement.",
+        ],
+        example: {
+          title: "Check a score",
+          code: `package main\n\nimport "fmt"\n\nfunc main() {\n\tscore := 82\n\tif score >= 60 {\n\t\tfmt.Println("Pass")\n\t} else {\n\t\tfmt.Println("Try again")\n\t}\n}`,
+          output: "Pass",
+        },
+        exercise: {
+          question: "Which keyword introduces the alternative branch of an if statement?",
+          codeSnippet: "if ready { ... } ___ { ... }",
+          correctAnswer: "else",
+          hint: "It means 'otherwise'.",
+        },
+      },
+      {
+        heading: "The for loop",
+        description: [
+          "Go uses for as its only looping keyword. It can be written with initialization, a condition, and an update, or as a simpler condition-controlled loop.",
+          "The range form iterates over items in arrays, slices, maps, and other supported values.",
+        ],
+        example: {
+          title: "Count with a for loop",
+          code: `package main\n\nimport "fmt"\n\nfunc main() {\n\tfor i := 1; i <= 3; i++ {\n\t\tfmt.Println(i)\n\t}\n}`,
+          output: "1\n2\n3",
+        },
+        exercise: {
+          question: "Which keyword is used to write a loop in Go?",
+          codeSnippet: "___ i := 0; i < 3; i++ { }",
+          correctAnswer: "for",
+          hint: "Go has one looping keyword.",
+        },
+      },
+    ],
+  },
+  {
+    id: "go-functions",
+    slug: "go-functions",
+    title: "Go Functions and Slices",
+    section: "Go Tutorial",
+    summary: "Create reusable functions and work with dynamically sized collections using slices.",
+    content: [
+      {
+        heading: "Define and call functions",
+        description: [
+          "Declare a function with func, followed by its name, parameters, and optional return types. A function can return more than one value.",
+          "The caller can assign each returned value to a separate variable.",
+        ],
+        example: {
+          title: "A function that returns a value",
+          code: `package main\n\nimport "fmt"\n\nfunc double(n int) int {\n\treturn n * 2\n}\n\nfunc main() {\n\tfmt.Println(double(4))\n}`,
+          output: "8",
+        },
+        exercise: {
+          question: "Which keyword begins a function declaration in Go?",
+          codeSnippet: "___ greet() { }",
+          correctAnswer: "func",
+          hint: "It is short for function.",
+        },
+      },
+      {
+        heading: "Slices",
+        description: [
+          "A slice is a flexible view over an underlying array. Use a composite literal to create one and append to add elements.",
+          "The built-in len function returns the number of elements currently in a slice.",
+        ],
+        example: {
+          title: "Append to a slice",
+          code: `package main\n\nimport "fmt"\n\nfunc main() {\n\tlanguages := []string{"Go", "Rust"}\n\tlanguages = append(languages, "C")\n\tfmt.Println(len(languages))\n}`,
+          output: "3",
+        },
+        exercise: {
+          question: "Which built-in function adds an item to a slice?",
+          codeSnippet: "items = ___(items, \"new\")",
+          correctAnswer: "append",
+          hint: "The function name describes adding to the end.",
+        },
+      },
+    ],
+  },
+];

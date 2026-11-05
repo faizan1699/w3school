@@ -7,6 +7,7 @@ import { SQL_CHAPTERS } from "./sql";
 import { TYPESCRIPT_CHAPTERS } from "./typescript";
 import { CPP_CHAPTERS } from "./cpp";
 import { JAVA_CHAPTERS } from "./java";
+import { GO_CHAPTERS } from "./go";
 
 export const TUTORIALS_BY_LANGUAGE: Record<string, Chapter[]> = {
   python: PYTHON_CHAPTERS,
@@ -17,6 +18,7 @@ export const TUTORIALS_BY_LANGUAGE: Record<string, Chapter[]> = {
   typescript: TYPESCRIPT_CHAPTERS,
   cpp: CPP_CHAPTERS,
   java: JAVA_CHAPTERS,
+  go: GO_CHAPTERS,
 };
 
 export {
@@ -28,4 +30,5 @@ export {
   TYPESCRIPT_CHAPTERS,
   CPP_CHAPTERS,
   JAVA_CHAPTERS,
+  GO_CHAPTERS,
 };
