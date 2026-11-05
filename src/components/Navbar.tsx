@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Moon, Sun, Menu, X, BookOpen, Code, Award, ChartNoAxesColumnIncreasing } from "lucide-react";
+import { Moon, Sun, Menu, X, BookOpen, Code, Award, Bookmark, ChartNoAxesColumnIncreasing } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import TutorialSearch from "@/components/TutorialSearch";
 
@@ -55,6 +55,13 @@ export default function Navbar() {
               >
                 <ChartNoAxesColumnIncreasing className="h-4 w-4" />
                 <span>Progress</span>
+              </Link>
+              <Link
+                href="/bookmarks"
+                className="flex items-center space-x-1 rounded px-3 py-2 transition hover:bg-[#1d2a35] hover:text-[#04AA6D]"
+              >
+                <Bookmark className="h-4 w-4" />
+                <span>Saved</span>
               </Link>
             </nav>
           </div>
@@ -128,6 +135,12 @@ export default function Navbar() {
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="md:hidden bg-[#282a35] border-t border-[#38444d] px-4 py-4 space-y-2">
+          <div className="grid grid-cols-2 gap-2">
+            <Link href="/exercises" onClick={() => setMobileMenuOpen(false)} className="rounded bg-[#1d2a35] p-2 text-sm text-gray-200 hover:bg-[#04AA6D]">Exercises</Link>
+            <Link href="/certificates" onClick={() => setMobileMenuOpen(false)} className="rounded bg-[#1d2a35] p-2 text-sm text-gray-200 hover:bg-[#04AA6D]">Certificates</Link>
+            <Link href="/progress" onClick={() => setMobileMenuOpen(false)} className="rounded bg-[#1d2a35] p-2 text-sm text-gray-200 hover:bg-[#04AA6D]">Progress</Link>
+            <Link href="/bookmarks" onClick={() => setMobileMenuOpen(false)} className="rounded bg-[#1d2a35] p-2 text-sm text-gray-200 hover:bg-[#04AA6D]">Saved lessons</Link>
+          </div>
           <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Languages</div>
           <div className="grid grid-cols-2 gap-2">
             {AVAILABLE_LANGUAGES.map((lang) => (
