@@ -170,4 +170,17 @@ export const AVAILABLE_LANGUAGES: LanguageInfo[] = [
     defaultChapter: "php-intro",
     chaptersCount: 3,
   },
+  {
+    id: "ruby",
+    slug: "ruby",
+    name: "Ruby",
+    tagline: "An expressive language with a focus on developer happiness",
+    description: "Learn Ruby syntax, variables, conditions, iteration, methods, and arrays in guided lessons.",
+    icon: "💎",
+    color: "#CC342D",
+    status: "completed",
+    badge: "Guide Live",
+    defaultChapter: "ruby-intro",
+    chaptersCount: 3,
+  },
 ];
