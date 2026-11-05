@@ -3,17 +3,13 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, Moon, Sun, Menu, X, BookOpen, Code, Award } from "lucide-react";
+import { Moon, Sun, Menu, X, BookOpen, Code, Award } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
+import TutorialSearch from "@/components/TutorialSearch";
 
 export default function Navbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-
-  const filteredLanguages = AVAILABLE_LANGUAGES.filter((lang) =>
-    lang.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
 
   return (
     <header className="sticky top-0 z-50 w-full bg-[#282A35] text-white shadow-md">
@@ -58,16 +54,11 @@ export default function Navbar() {
 
           {/* Search bar & Action Buttons */}
           <div className="flex items-center space-x-3">
-            <div className="relative hidden lg:block w-64">
-              <input
-                type="text"
-                placeholder="Search tutorials..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-[#1d2a35] text-white placeholder-gray-400 text-sm rounded-full pl-9 pr-4 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#04AA6D]"
-              />
-              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
-            </div>
+            <TutorialSearch
+              className="hidden w-64 lg:block"
+              inputClassName="w-full rounded-full bg-[#1d2a35] py-2 pl-4 pr-10 text-sm text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#04AA6D]"
+              placeholder="Search tutorials..."
+            />
 
             <a
               href="https://github.com/faizan1699/w3school"
