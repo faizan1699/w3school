@@ -11,6 +11,7 @@ import { GO_CHAPTERS } from "./go";
 import { RUST_CHAPTERS } from "./rust";
 import { C_CHAPTERS } from "./c";
 import { CSHARP_CHAPTERS } from "./csharp";
+import { PHP_CHAPTERS } from "./php";
 
 export const TUTORIALS_BY_LANGUAGE: Record<string, Chapter[]> = {
   python: PYTHON_CHAPTERS,
@@ -25,6 +26,7 @@ export const TUTORIALS_BY_LANGUAGE: Record<string, Chapter[]> = {
   rust: RUST_CHAPTERS,
   c: C_CHAPTERS,
   csharp: CSHARP_CHAPTERS,
+  php: PHP_CHAPTERS,
 };
 
 export {
@@ -40,4 +42,5 @@ export {
   RUST_CHAPTERS,
   C_CHAPTERS,
   CSHARP_CHAPTERS,
+  PHP_CHAPTERS,
 };
