@@ -1,0 +1,260 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import { ArrowRight, Award, CheckCircle2, CircleHelp } from "lucide-react";
+import { getLearnerId } from "@/lib/learner-id";
+import type { PublicQuiz, QuizAttemptResult } from "@/types/quiz";
+
+interface QuizRunnerProps {
+  language: string;
+  languageName: string;
+  defaultChapter: string;
+  quiz: PublicQuiz;
+}
+
+function isQuizAttemptResult(value: unknown): value is QuizAttemptResult {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  const result = value as Record<string, unknown>;
+  return (
+    typeof result.attemptId === "string" &&
+    typeof result.correctCount === "number" &&
+    typeof result.totalQuestions === "number" &&
+    typeof result.score === "number" &&
+    typeof result.passed === "boolean"
+  );
+}
+
+function readErrorMessage(value: unknown): string | null {
+  if (
+    typeof value === "object" &&
+    value !== null &&
+    "error" in value &&
+    typeof value.error === "string"
+  ) {
+    return value.error;
+  }
+  return null;
+}
+
+export default function QuizRunner({
+  language,
+  languageName,
+  defaultChapter,
+  quiz,
+}: QuizRunnerProps) {
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [result, setResult] = useState<QuizAttemptResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const allQuestionsAnswered =
+    Object.keys(answers).length === quiz.questions.length;
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!allQuestionsAnswered || isSubmitting) {
+      return;
+    }
+
+    setError(null);
+    setIsSubmitting(true);
+    try {
+      const response = await fetch("/api/quiz-attempts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          learnerId: getLearnerId(),
+          language,
+          answers,
+        }),
+      });
+      const payload: unknown = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          readErrorMessage(payload) ??
+            "Your quiz could not be saved. Please try again.",
+        );
+      }
+      if (!isQuizAttemptResult(payload)) {
+        throw new Error("The quiz service returned an invalid result.");
+      }
+
+      setResult(payload);
+    } catch (submitError) {
+      setError(
+        submitError instanceof Error
+          ? submitError.message
+          : "Your quiz could not be saved. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  function retryQuiz() {
+    setAnswers({});
+    setResult(null);
+    setError(null);
+  }
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_17rem]">
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-5"
+        aria-describedby="quiz-instructions"
+      >
+        <p id="quiz-instructions" className="sr-only">
+          Select one answer for each question, then submit your quiz. A score of
+          75 percent is required to pass.
+        </p>
+        {quiz.questions.map((item, index) => (
+          <fieldset
+            key={item.id}
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+            disabled={Boolean(result) || isSubmitting}
+          >
+            <legend className="sr-only">Question {index + 1}</legend>
+            <div className="flex items-start gap-3">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-sm font-bold text-emerald-700">
+                {index + 1}
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 className="font-bold leading-6 text-slate-900">
+                  {item.question}
+                </h2>
+                <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                  {item.options.map((option, optionIndex) => {
+                    const selected = answers[item.id] === optionIndex;
+                    return (
+                      <label
+                        key={option}
+                        className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition ${
+                          selected
+                            ? "border-emerald-500 bg-emerald-50 text-emerald-950"
+                            : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name={item.id}
+                          value={optionIndex}
+                          checked={selected}
+                          onChange={() =>
+                            setAnswers((current) => ({
+                              ...current,
+                              [item.id]: optionIndex,
+                            }))
+                          }
+                          className="mt-0.5 accent-[#04AA6D]"
+                        />
+                        <span>{option}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </fieldset>
+        ))}
+
+        {error && (
+          <p
+            role="alert"
+            className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+          >
+            {error}
+          </p>
+        )}
+
+        {result ? (
+          <section
+            aria-live="polite"
+            className={`rounded-2xl border p-5 sm:p-6 ${
+              result.passed
+                ? "border-emerald-200 bg-emerald-50"
+                : "border-amber-200 bg-amber-50"
+            }`}
+          >
+            <div className="flex items-start gap-3">
+              <CheckCircle2
+                className={`mt-0.5 h-5 w-5 shrink-0 ${
+                  result.passed ? "text-emerald-700" : "text-amber-700"
+                }`}
+              />
+              <div className="flex-1">
+                <h2 className="font-bold text-slate-900">
+                  {result.passed ? "You passed!" : "Keep practicing"}
+                </h2>
+                <p className="mt-1 text-sm text-slate-700">
+                  You answered {result.correctCount} of {result.totalQuestions}{" "}
+                  correctly and scored {result.score}%.
+                  {result.passed
+                    ? " Your result has been saved."
+                    : " A score of 75% is needed to pass."}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  {result.passed && (
+                    <Link
+                      href={`/certificates?attemptId=${encodeURIComponent(result.attemptId)}`}
+                      className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#04AA6D]"
+                    >
+                      <Award className="h-4 w-4" />
+                      Get your certificate
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    onClick={retryQuiz}
+                    className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-slate-400"
+                  >
+                    Try again
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        ) : (
+          <button
+            type="submit"
+            disabled={!allQuestionsAnswered || isSubmitting}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#04AA6D] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#059862] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isSubmitting ? "Saving your result..." : "Submit quiz"}
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        )}
+      </form>
+
+      <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:sticky lg:top-28">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
+          <CircleHelp className="h-5 w-5" />
+        </div>
+        <h2 className="mt-4 font-bold text-slate-900">About this quiz</h2>
+        <p className="mt-2 text-sm leading-6 text-slate-600">
+          Answer {quiz.questions.length} questions about {languageName}. Your
+          result is checked and saved securely by the learning platform.
+        </p>
+        <div className="mt-5 border-t border-slate-100 pt-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Passing score
+          </p>
+          <p className="mt-1 text-2xl font-black text-slate-900">75%</p>
+        </div>
+        <Link
+          href={`/tutorials/${language}/${defaultChapter}`}
+          className="mt-4 inline-flex text-sm font-bold text-emerald-700 hover:text-emerald-800"
+        >
+          Review {languageName} lessons
+          <ArrowRight className="ml-1 h-4 w-4" />
+        </Link>
+      </aside>
+    </div>
+  );
+}
