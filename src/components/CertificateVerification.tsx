@@ -1,0 +1,224 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ArrowLeft, BadgeCheck, CircleAlert, Printer } from "lucide-react";
+import { AVAILABLE_LANGUAGES } from "@/data/languages";
+import type { PublicCertificate } from "@/types/certificate";
+
+type VerificationState =
+  | { status: "loading" }
+  | { status: "valid"; certificate: PublicCertificate }
+  | { status: "invalid" }
+  | { status: "error"; message: string };
+
+function isPublicCertificate(value: unknown): value is PublicCertificate {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  return (
+    "certificateId" in value &&
+    typeof value.certificateId === "string" &&
+    "learnerName" in value &&
+    typeof value.learnerName === "string" &&
+    "language" in value &&
+    typeof value.language === "string" &&
+    "score" in value &&
+    typeof value.score === "number" &&
+    "issuedAt" in value &&
+    typeof value.issuedAt === "string" &&
+    "valid" in value &&
+    value.valid === true
+  );
+}
+
+function readErrorMessage(value: unknown): string | null {
+  if (
+    typeof value === "object" &&
+    value !== null &&
+    "error" in value &&
+    typeof value.error === "string"
+  ) {
+    return value.error;
+  }
+  return null;
+}
+
+export default function CertificateVerification({
+  certificateId,
+}: {
+  certificateId: string;
+}) {
+  const [state, setState] = useState<VerificationState>({ status: "loading" });
+
+  useEffect(() => {
+    let isCurrent = true;
+
+    async function verifyCertificate() {
+      try {
+        const response = await fetch(
+          `/api/certificates/${encodeURIComponent(certificateId)}`,
+          { cache: "no-store" },
+        );
+        const payload: unknown = await response.json();
+
+        if (response.status === 404) {
+          if (isCurrent) {
+            setState({ status: "invalid" });
+          }
+          return;
+        }
+        if (!response.ok) {
+          throw new Error(
+            readErrorMessage(payload) ??
+              "The certificate verification service is unavailable.",
+          );
+        }
+
+        if (!isPublicCertificate(payload)) {
+          throw new Error("The verification service returned invalid data.");
+        }
+        if (isCurrent) {
+          setState({ status: "valid", certificate: payload });
+        }
+      } catch (verificationError) {
+        if (isCurrent) {
+          setState({
+            status: "error",
+            message:
+              verificationError instanceof Error
+                ? verificationError.message
+                : "The certificate could not be verified.",
+          });
+        }
+      }
+    }
+
+    void verifyCertificate();
+    return () => {
+      isCurrent = false;
+    };
+  }, [certificateId]);
+
+  if (state.status === "loading") {
+    return (
+      <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+        <p className="text-sm font-semibold text-slate-600">
+          Checking certificate...
+        </p>
+      </div>
+    );
+  }
+
+  if (state.status === "invalid") {
+    return (
+      <div
+        role="status"
+        className="rounded-3xl border border-red-200 bg-white p-8 text-center shadow-sm"
+      >
+        <CircleAlert className="mx-auto h-10 w-10 text-red-600" />
+        <h1 className="mt-4 text-2xl font-black text-slate-900">
+          Certificate not found
+        </h1>
+        <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600">
+          This verification ID does not match an issued certificate.
+        </p>
+        <Link
+          href="/certificates"
+          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to certificates
+        </Link>
+      </div>
+    );
+  }
+
+  if (state.status === "error") {
+    return (
+      <div
+        role="alert"
+        className="rounded-3xl border border-amber-200 bg-white p-8 text-center shadow-sm"
+      >
+        <CircleAlert className="mx-auto h-10 w-10 text-amber-600" />
+        <h1 className="mt-4 text-2xl font-black text-slate-900">
+          Verification is unavailable
+        </h1>
+        <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600">
+          {state.message}
+        </p>
+      </div>
+    );
+  }
+
+  const { certificate } = state;
+  const language = AVAILABLE_LANGUAGES.find(
+    (item) => item.slug === certificate.language,
+  );
+
+  return (
+    <div className="rounded-3xl border border-emerald-200 bg-white p-6 shadow-xl shadow-emerald-950/5 sm:p-10">
+      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
+        <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-bold text-emerald-800">
+          <BadgeCheck className="h-4 w-4" />
+          Verified certificate
+        </span>
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+        >
+          <Printer className="h-4 w-4" />
+          Print
+        </button>
+      </div>
+
+      <div className="mt-8 border-y-2 border-emerald-100 py-10 text-center sm:py-14">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-3xl">
+          {language?.icon ?? "🏅"}
+        </div>
+        <p className="mt-6 text-xs font-bold uppercase tracking-[0.24em] text-emerald-700">
+          Certificate of completion
+        </p>
+        <h1 className="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-5xl">
+          {certificate.learnerName}
+        </h1>
+        <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
+          has successfully completed the
+        </p>
+        <h2 className="mt-2 text-xl font-extrabold text-slate-900 sm:text-2xl">
+          {language?.name ?? certificate.language} Fundamentals Assessment
+        </h2>
+        <div className="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm">
+          <p>
+            <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Assessment score
+            </span>
+            <span className="mt-1 block font-bold text-slate-900">
+              {certificate.score}%
+            </span>
+          </p>
+          <p>
+            <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Issued
+            </span>
+            <span className="mt-1 block font-bold text-slate-900">
+              {new Date(certificate.issuedAt).toLocaleDateString()}
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-5 flex flex-col gap-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+        <p>
+          Verification ID{" "}
+          <span className="font-mono font-semibold text-slate-700">
+            {certificate.certificateId}
+          </span>
+        </p>
+        <p>Verified by this learning platform</p>
+      </div>
+    </div>
+  );
+}

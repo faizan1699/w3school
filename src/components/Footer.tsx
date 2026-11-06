@@ -18,8 +18,8 @@ export default function Footer() {
               <span className="font-bold text-lg text-white">w3schools.clone</span>
             </div>
             <p className="text-xs text-gray-400 leading-relaxed">
-              Practice programming with guided tutorials, interactive examples,
-              exercises, saved lessons, and learning progress stored in your browser.
+              Practice programming with guided tutorials, interactive quizzes,
+              browser-based lesson progress, cloud reports, and verifiable certificates.
             </p>
           </div>
 

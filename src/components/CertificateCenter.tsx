@@ -1,0 +1,445 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState, type FormEvent } from "react";
+import {
+  ArrowRight,
+  Award,
+  ExternalLink,
+  ShieldCheck,
+} from "lucide-react";
+import { getLearnerId } from "@/lib/learner-id";
+import type { CertificateSummary } from "@/types/certificate";
+import type { QuizAttemptSummary } from "@/types/quiz";
+import { AVAILABLE_LANGUAGES } from "@/data/languages";
+
+interface CertificateCenterProps {
+  initialAttemptId?: string;
+}
+
+function isQuizAttempt(value: unknown): value is QuizAttemptSummary {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  return (
+    "attemptId" in value &&
+    typeof value.attemptId === "string" &&
+    "language" in value &&
+    typeof value.language === "string" &&
+    "score" in value &&
+    typeof value.score === "number" &&
+    "correctCount" in value &&
+    typeof value.correctCount === "number" &&
+    "totalQuestions" in value &&
+    typeof value.totalQuestions === "number" &&
+    "passed" in value &&
+    typeof value.passed === "boolean" &&
+    "attemptedAt" in value &&
+    typeof value.attemptedAt === "string"
+  );
+}
+
+function isCertificate(value: unknown): value is CertificateSummary {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  return (
+    "certificateId" in value &&
+    typeof value.certificateId === "string" &&
+    "attemptId" in value &&
+    typeof value.attemptId === "string" &&
+    "learnerName" in value &&
+    typeof value.learnerName === "string" &&
+    "language" in value &&
+    typeof value.language === "string" &&
+    "score" in value &&
+    typeof value.score === "number" &&
+    "issuedAt" in value &&
+    typeof value.issuedAt === "string"
+  );
+}
+
+function readList<T>(
+  value: unknown,
+  key: "attempts" | "certificates",
+  isItem: (item: unknown) => item is T,
+): T[] | null {
+  if (typeof value !== "object" || value === null) {
+    return null;
+  }
+
+  const list = Reflect.get(value, key);
+  if (!Array.isArray(list) || !list.every(isItem)) {
+    return null;
+  }
+  return list;
+}
+
+function readErrorMessage(value: unknown): string | null {
+  if (
+    typeof value === "object" &&
+    value !== null &&
+    "error" in value &&
+    typeof value.error === "string"
+  ) {
+    return value.error;
+  }
+  return null;
+}
+
+function readCertificate(value: unknown): CertificateSummary | null {
+  return isCertificate(value) ? value : null;
+}
+
+export default function CertificateCenter({
+  initialAttemptId = "",
+}: CertificateCenterProps) {
+  const [learnerId, setLearnerId] = useState("");
+  const [attempts, setAttempts] = useState<QuizAttemptSummary[]>([]);
+  const [certificates, setCertificates] = useState<CertificateSummary[]>([]);
+  const [selectedAttemptId, setSelectedAttemptId] = useState(initialAttemptId);
+  const [learnerName, setLearnerName] = useState("");
+  const [disclosureAccepted, setDisclosureAccepted] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isIssuing, setIsIssuing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  const existingAttemptIds = new Set(
+    certificates.map((certificate) => certificate.attemptId),
+  );
+  const eligibleAttempts = attempts.filter(
+    (attempt) => attempt.passed && !existingAttemptIds.has(attempt.attemptId),
+  );
+
+  useEffect(() => {
+    let isCurrent = true;
+
+    async function loadCertificates() {
+      try {
+        const id = getLearnerId();
+        const [attemptResponse, certificateResponse] = await Promise.all([
+          fetch(`/api/reports?learnerId=${encodeURIComponent(id)}`, {
+            cache: "no-store",
+          }),
+          fetch(`/api/certificates?learnerId=${encodeURIComponent(id)}`, {
+            cache: "no-store",
+          }),
+        ]);
+        const [attemptPayload, certificatePayload]: unknown[] =
+          await Promise.all([attemptResponse.json(), certificateResponse.json()]);
+
+        if (!attemptResponse.ok) {
+          throw new Error(
+            readErrorMessage(attemptPayload) ??
+              "Your quiz results could not be loaded.",
+          );
+        }
+        if (!certificateResponse.ok) {
+          throw new Error(
+            readErrorMessage(certificatePayload) ??
+              "Your certificates could not be loaded.",
+          );
+        }
+
+        const loadedAttempts = readList(
+          attemptPayload,
+          "attempts",
+          isQuizAttempt,
+        );
+        const loadedCertificates = readList(
+          certificatePayload,
+          "certificates",
+          isCertificate,
+        );
+        if (!loadedAttempts || !loadedCertificates) {
+          throw new Error("The certificate service returned invalid data.");
+        }
+
+        if (isCurrent) {
+          setLearnerId(id);
+          setAttempts(loadedAttempts);
+          setCertificates(loadedCertificates);
+
+          const issuedAttemptIds = new Set(
+            loadedCertificates.map((certificate) => certificate.attemptId),
+          );
+          const eligible = loadedAttempts.filter(
+            (attempt) => attempt.passed && !issuedAttemptIds.has(attempt.attemptId),
+          );
+          const requestedAttempt = eligible.find(
+            (attempt) => attempt.attemptId === initialAttemptId,
+          );
+          setSelectedAttemptId(
+            requestedAttempt?.attemptId ?? eligible[0]?.attemptId ?? "",
+          );
+        }
+      } catch (loadError) {
+        if (isCurrent) {
+          setError(
+            loadError instanceof Error
+              ? loadError.message
+              : "Your certificates could not be loaded.",
+          );
+        }
+      } finally {
+        if (isCurrent) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    void loadCertificates();
+    return () => {
+      isCurrent = false;
+    };
+  }, [initialAttemptId]);
+
+  async function handleIssue(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selectedAttemptId || !disclosureAccepted || isIssuing) {
+      return;
+    }
+
+    setError(null);
+    setSuccess(null);
+    setIsIssuing(true);
+    try {
+      const response = await fetch("/api/certificates", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          learnerId,
+          attemptId: selectedAttemptId,
+          learnerName,
+        }),
+      });
+      const payload: unknown = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          readErrorMessage(payload) ??
+            "Your certificate could not be issued. Please try again.",
+        );
+      }
+
+      const certificate = readCertificate(payload);
+      if (!certificate) {
+        throw new Error("The certificate service returned invalid data.");
+      }
+
+      setCertificates((current) => [
+        certificate,
+        ...current.filter(
+          (item) => item.certificateId !== certificate.certificateId,
+        ),
+      ]);
+      setLearnerName("");
+      setDisclosureAccepted(false);
+      setSelectedAttemptId("");
+      setSuccess("Your certificate has been issued and is ready to verify.");
+    } catch (issueError) {
+      setError(
+        issueError instanceof Error
+          ? issueError.message
+          : "Your certificate could not be issued. Please try again.",
+      );
+    } finally {
+      setIsIssuing(false);
+    }
+  }
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
+      <section className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex items-center gap-3">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+            <Award className="h-5 w-5" />
+          </span>
+          <div>
+            <h2 className="font-bold text-slate-900">Earn a certificate</h2>
+            <p className="text-xs text-slate-500">
+              One certificate for each passed quiz
+            </p>
+          </div>
+        </div>
+
+        {error && (
+          <p
+            role="alert"
+            className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-800"
+          >
+            {error}
+          </p>
+        )}
+        {success && (
+          <p
+            role="status"
+            className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-800"
+          >
+            {success}
+          </p>
+        )}
+
+        {isLoading ? (
+          <p className="mt-5 text-sm text-slate-500">
+            Loading your passed assessments...
+          </p>
+        ) : eligibleAttempts.length > 0 ? (
+          <form onSubmit={handleIssue} className="mt-5 space-y-4">
+            <label className="block text-sm font-semibold text-slate-700">
+              Passed quiz
+              <select
+                value={selectedAttemptId}
+                onChange={(event) => setSelectedAttemptId(event.target.value)}
+                required
+                className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+              >
+                <option value="" disabled>
+                  Select a passed quiz
+                </option>
+                {eligibleAttempts.map((attempt) => {
+                  const language = AVAILABLE_LANGUAGES.find(
+                    (item) => item.slug === attempt.language,
+                  );
+                  return (
+                    <option key={attempt.attemptId} value={attempt.attemptId}>
+                      {language?.name ?? attempt.language} - {attempt.score}% (
+                      {new Date(attempt.attemptedAt).toLocaleDateString()})
+                    </option>
+                  );
+                })}
+              </select>
+            </label>
+
+            <label className="block text-sm font-semibold text-slate-700">
+              Name to display
+              <input
+                type="text"
+                required
+                minLength={2}
+                maxLength={100}
+                value={learnerName}
+                onChange={(event) => setLearnerName(event.target.value)}
+                autoComplete="name"
+                placeholder="Your name"
+                className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+              />
+            </label>
+
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
+              <label className="flex items-start gap-2.5 text-xs leading-5 text-amber-950">
+                <input
+                  type="checkbox"
+                  checked={disclosureAccepted}
+                  onChange={(event) =>
+                    setDisclosureAccepted(event.target.checked)
+                  }
+                  className="mt-1 accent-[#04AA6D]"
+                />
+                <span>
+                  I understand that my displayed name, course, score, and
+                  issuance date will be visible to anyone with the public
+                  verification link.
+                </span>
+              </label>
+            </div>
+
+            <button
+              type="submit"
+              disabled={
+                !learnerId ||
+                !selectedAttemptId ||
+                !disclosureAccepted ||
+                isIssuing
+              }
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#04AA6D] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#059862] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isIssuing ? "Issuing certificate..." : "Issue certificate"}
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </form>
+        ) : (
+          <div className="mt-5 rounded-xl bg-slate-50 p-4">
+            <p className="text-sm font-semibold text-slate-800">
+              No eligible assessments found
+            </p>
+            <p className="mt-1 text-sm leading-5 text-slate-600">
+              Pass a language quiz with at least 75% to unlock a certificate.
+            </p>
+            <Link
+              href="/exercises"
+              className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-emerald-700"
+            >
+              Find a quiz
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        )}
+      </section>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className="font-bold text-slate-900">Your certificates</h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Publicly verifiable certificates issued to this browser
+            </p>
+          </div>
+          <ShieldCheck className="h-5 w-5 text-emerald-700" />
+        </div>
+
+        {certificates.length > 0 ? (
+          <ul className="mt-5 space-y-3">
+            {certificates.map((certificate) => {
+              const language = AVAILABLE_LANGUAGES.find(
+                (item) => item.slug === certificate.language,
+              );
+              return (
+                <li
+                  key={certificate.certificateId}
+                  className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-xl shadow-sm">
+                    {language?.icon ?? "🏅"}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate text-sm font-bold text-slate-900">
+                      {language?.name ?? certificate.language} Certificate
+                    </h3>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {certificate.learnerName} · {certificate.score}% ·{" "}
+                      {new Date(certificate.issuedAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <Link
+                    href={`/certificates/verify/${certificate.certificateId}`}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700"
+                  >
+                    Verify
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        ) : isLoading ? (
+          <p className="mt-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+            Loading certificates...
+          </p>
+        ) : !error ? (
+          <div className="mt-5 rounded-xl bg-slate-50 p-5 text-center">
+            <p className="text-sm font-semibold text-slate-800">
+              Your certificates will show up here
+            </p>
+            <p className="mt-1 text-sm text-slate-500">
+              Complete an assessment and issue your first certificate.
+            </p>
+          </div>
+        ) : null}
+      </section>
+    </div>
+  );
+}
