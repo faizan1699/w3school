@@ -1,0 +1,184 @@
+import { Chapter } from "@/types/tutorial";
+
+export const R_CHAPTERS: Chapter[] = [
+  {
+    id: "r-intro",
+    slug: "r-intro",
+    title: "R Introduction",
+    section: "R Tutorial",
+    summary: "Write your first R commands and work with values, names, and comments.",
+    content: [
+      {
+        heading: "Your first R command",
+        description: [
+          "R is a language for statistical computing, data analysis, and visualization. You can run commands in the R console or save them in an R script.",
+          "Use print() to display a value. Text is written between matching quotation marks.",
+        ],
+        example: {
+          title: "Print a greeting",
+          code: `print("Hello, R!")`,
+          output: "[1] \"Hello, R!\"",
+        },
+        exercise: {
+          question: "Which function prints a value in R?",
+          codeSnippet: "___(\"Hello\")",
+          correctAnswer: "print",
+          hint: "It is the same word used to describe sending something to the console.",
+        },
+      },
+      {
+        heading: "Comments and expressions",
+        description: [
+          "A hash symbol (#) starts a comment. R ignores the rest of that line, so comments can explain what a script is doing.",
+          "R evaluates arithmetic expressions using the usual operators, including +, -, *, and /.",
+        ],
+        example: {
+          title: "Calculate a total",
+          code: `# Add two values\nitems <- 4 + 3\nprint(items)`,
+          output: "[1] 7",
+        },
+        exercise: {
+          question: "Which symbol starts a single-line comment in R?",
+          codeSnippet: "___ This is a comment",
+          correctAnswer: "#",
+          hint: "It is also called a hash or number sign.",
+        },
+      },
+    ],
+  },
+  {
+    id: "r-variables",
+    slug: "r-variables",
+    title: "R Variables and Data Types",
+    section: "R Tutorial",
+    summary: "Assign values to names and inspect common R data types.",
+    content: [
+      {
+        heading: "Assigning values",
+        description: [
+          "The assignment operator <- binds a value to a name. The equals sign can also assign values, but <- is common in R scripts.",
+          "Variable names should describe the value they hold. R is case-sensitive, so total and Total are different names.",
+        ],
+        example: {
+          title: "Create a variable",
+          code: `course_name <- "R basics"\nlesson_count <- 4\nprint(course_name)`,
+          output: "[1] \"R basics\"",
+        },
+        exercise: {
+          question: "Which operator is commonly used to assign a value in R?",
+          codeSnippet: "score ___ 100",
+          correctAnswer: "<-",
+          hint: "It is an arrow pointing from the value toward the name.",
+        },
+      },
+      {
+        heading: "Inspecting values",
+        description: [
+          "R has logical, numeric, character, and other vector types. Use class() to check an object's class and typeof() to inspect its underlying type.",
+          "Use is.character() or is.numeric() when a script needs to test the kind of value it received.",
+        ],
+        example: {
+          title: "Check a value's class",
+          code: `temperature <- 21.5\nclass(temperature)`,
+          output: "[1] \"numeric\"",
+        },
+        exercise: {
+          question: "Which function reports the class of an R object?",
+          codeSnippet: "___(temperature)",
+          correctAnswer: "class",
+          hint: "It is also the everyday word for a category of things.",
+        },
+      },
+    ],
+  },
+  {
+    id: "r-vectors",
+    slug: "r-vectors",
+    title: "R Vectors and Functions",
+    section: "R Tutorial",
+    summary: "Create vectors, select their elements, and write reusable functions.",
+    content: [
+      {
+        heading: "Create and select vector values",
+        description: [
+          "A vector stores an ordered sequence of values. Use c() to combine values into a vector.",
+          "R uses one-based indexing: the first item is at position 1. Square brackets select elements by position.",
+        ],
+        example: {
+          title: "Select a vector element",
+          code: `scores <- c(72, 85, 91)\nscores[2]`,
+          output: "[1] 85",
+        },
+        exercise: {
+          question: "Which function combines values into a vector?",
+          codeSnippet: "numbers <- ___(2, 4, 6)",
+          correctAnswer: "c",
+          hint: "The function name is a single letter meaning combine.",
+        },
+      },
+      {
+        heading: "Write a function",
+        description: [
+          "Use function() to define a function and give its parameters names. The final evaluated expression is returned automatically.",
+          "Call the function by writing its name followed by parentheses and the argument values.",
+        ],
+        example: {
+          title: "Double a number",
+          code: `double <- function(value) {\n  value * 2\n}\ndouble(6)`,
+          output: "[1] 12",
+        },
+        exercise: {
+          question: "Which keyword creates an R function?",
+          codeSnippet: "double <- ___(value) { value * 2 }",
+          correctAnswer: "function",
+          hint: "It names the reusable block of code.",
+        },
+      },
+    ],
+  },
+  {
+    id: "r-data-frames",
+    slug: "r-data-frames",
+    title: "R Data Frames",
+    section: "R Tutorial",
+    summary: "Organize related values in columns and select data from a data frame.",
+    content: [
+      {
+        heading: "Build a data frame",
+        description: [
+          "A data frame stores tabular data in named columns. Each column has the same number of rows.",
+          "Use data.frame() to combine vectors into a table, then inspect it by evaluating its name or calling head().",
+        ],
+        example: {
+          title: "Create a small table",
+          code: `students <- data.frame(\n  name = c("Ari", "Bo"),\n  score = c(88, 94)\n)\nhead(students)`,
+          output: "  name score\n1  Ari    88\n2   Bo    94",
+        },
+        exercise: {
+          question: "Which function creates a basic tabular data frame?",
+          codeSnippet: "students <- ___(name = c(\"Ari\"))",
+          correctAnswer: "data.frame",
+          hint: "The function name describes a frame of data.",
+        },
+      },
+      {
+        heading: "Select columns and rows",
+        description: [
+          "Use the dollar sign followed by a column name to select a column, such as students$score.",
+          "Square brackets can select rows and columns together. A comma separates the row selection from the column selection.",
+        ],
+        example: {
+          title: "Read a column",
+          code: `students <- data.frame(name = c("Ari", "Bo"), score = c(88, 94))\nstudents$score`,
+          output: "[1] 88 94",
+        },
+        exercise: {
+          question: "Which operator selects a named column from a data frame?",
+          codeSnippet: "students___score",
+          correctAnswer: "$",
+          hint: "It is the symbol used to refer to a column by name.",
+        },
+      },
+    ],
+  },
+];

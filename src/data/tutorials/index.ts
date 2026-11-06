@@ -15,6 +15,7 @@ import { PHP_CHAPTERS } from "./php";
 import { RUBY_CHAPTERS } from "./ruby";
 import { KOTLIN_CHAPTERS } from "./kotlin";
 import { SWIFT_CHAPTERS } from "./swift";
+import { R_CHAPTERS } from "./r";
 
 export const TUTORIALS_BY_LANGUAGE: Record<string, Chapter[]> = {
   python: PYTHON_CHAPTERS,
@@ -33,6 +34,7 @@ export const TUTORIALS_BY_LANGUAGE: Record<string, Chapter[]> = {
   ruby: RUBY_CHAPTERS,
   kotlin: KOTLIN_CHAPTERS,
   swift: SWIFT_CHAPTERS,
+  r: R_CHAPTERS,
 };
 
 export {
@@ -52,4 +54,5 @@ export {
   RUBY_CHAPTERS,
   KOTLIN_CHAPTERS,
   SWIFT_CHAPTERS,
+  R_CHAPTERS,
 };
