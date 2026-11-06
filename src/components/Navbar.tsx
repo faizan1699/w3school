@@ -3,17 +3,15 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, Globe, Moon, Sun, Menu, X, BookOpen, Code, Award } from "lucide-react";
+import { Moon, Sun, Menu, X, BookOpen, Code, Award, Bookmark, ChartNoAxesColumnIncreasing } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
+import TutorialSearch from "@/components/TutorialSearch";
+import { useLearningState } from "@/components/LearningStateProvider";
 
 export default function Navbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-
-  const filteredLanguages = AVAILABLE_LANGUAGES.filter((lang) =>
-    lang.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const { theme, toggleTheme } = useLearningState();
 
   return (
     <header className="sticky top-0 z-50 w-full bg-[#282A35] text-white shadow-md">
@@ -53,21 +51,42 @@ export default function Navbar() {
                 <Award className="w-4 h-4" />
                 <span>Certificates</span>
               </Link>
+              <Link
+                href="/progress"
+                className="flex items-center space-x-1 rounded px-3 py-2 transition hover:bg-[#1d2a35] hover:text-[#04AA6D]"
+              >
+                <ChartNoAxesColumnIncreasing className="h-4 w-4" />
+                <span>Progress</span>
+              </Link>
+              <Link
+                href="/bookmarks"
+                className="flex items-center space-x-1 rounded px-3 py-2 transition hover:bg-[#1d2a35] hover:text-[#04AA6D]"
+              >
+                <Bookmark className="h-4 w-4" />
+                <span>Saved</span>
+              </Link>
             </nav>
           </div>
 
           {/* Search bar & Action Buttons */}
           <div className="flex items-center space-x-3">
-            <div className="relative hidden lg:block w-64">
-              <input
-                type="text"
-                placeholder="Search tutorials..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-[#1d2a35] text-white placeholder-gray-400 text-sm rounded-full pl-9 pr-4 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#04AA6D]"
-              />
-              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
-            </div>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+              className="rounded-full p-2 text-gray-300 transition hover:bg-[#1d2a35] hover:text-white"
+            >
+              {theme === "light" ? (
+                <Moon aria-hidden="true" className="h-4 w-4" />
+              ) : (
+                <Sun aria-hidden="true" className="h-4 w-4" />
+              )}
+            </button>
+            <TutorialSearch
+              className="hidden w-64 lg:block"
+              inputClassName="w-full rounded-full bg-[#1d2a35] py-2 pl-4 pr-10 text-sm text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#04AA6D]"
+              placeholder="Search tutorials..."
+            />
 
             <a
               href="https://github.com/faizan1699/w3school"
@@ -75,7 +94,7 @@ export default function Navbar() {
               rel="noreferrer"
               className="bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-semibold px-4 py-1.5 rounded-full transition shadow"
             >
-              GitHub Sync
+              GitHub
             </a>
 
             {/* Mobile menu trigger */}
@@ -130,6 +149,16 @@ export default function Navbar() {
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="md:hidden bg-[#282a35] border-t border-[#38444d] px-4 py-4 space-y-2">
+          <TutorialSearch
+            inputClassName="w-full rounded-lg bg-[#1d2a35] py-2.5 pl-4 pr-10 text-sm text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#04AA6D]"
+            placeholder="Search any tutorial..."
+          />
+          <div className="grid grid-cols-2 gap-2">
+            <Link href="/exercises" onClick={() => setMobileMenuOpen(false)} className="rounded bg-[#1d2a35] p-2 text-sm text-gray-200 hover:bg-[#04AA6D]">Exercises</Link>
+            <Link href="/certificates" onClick={() => setMobileMenuOpen(false)} className="rounded bg-[#1d2a35] p-2 text-sm text-gray-200 hover:bg-[#04AA6D]">Certificates</Link>
+            <Link href="/progress" onClick={() => setMobileMenuOpen(false)} className="rounded bg-[#1d2a35] p-2 text-sm text-gray-200 hover:bg-[#04AA6D]">Progress</Link>
+            <Link href="/bookmarks" onClick={() => setMobileMenuOpen(false)} className="rounded bg-[#1d2a35] p-2 text-sm text-gray-200 hover:bg-[#04AA6D]">Saved lessons</Link>
+          </div>
           <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Languages</div>
           <div className="grid grid-cols-2 gap-2">
             {AVAILABLE_LANGUAGES.map((lang) => (

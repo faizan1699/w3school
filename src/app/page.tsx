@@ -1,248 +1,255 @@
-import React from "react";
 import Link from "next/link";
+import {
+  ArrowRight,
+  Award,
+  BookOpen,
+  CheckCircle2,
+  Code2,
+  Sparkles,
+  TrendingUp,
+} from "lucide-react";
+import TutorialSearch from "@/components/TutorialSearch";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
-import { ArrowRight, CheckCircle2, Terminal, Sparkles, BookOpen, Code2 } from "lucide-react";
+import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
+
+const totalChapters = Object.values(TUTORIALS_BY_LANGUAGE).reduce(
+  (total, chapters) => total + chapters.length,
+  0,
+);
+
+const learningFeatures = [
+  {
+    icon: BookOpen,
+    title: "Learn step by step",
+    description:
+      "Short, focused lessons take you from your first line of code to practical concepts.",
+    href: "/tutorials/python/python-intro",
+    action: "Browse tutorials",
+  },
+  {
+    icon: Code2,
+    title: "Practice as you go",
+    description:
+      "Try interactive examples and check your understanding with hands-on exercises.",
+    href: "/exercises",
+    action: "Explore exercises",
+  },
+  {
+    icon: TrendingUp,
+    title: "See your progress",
+    description:
+      "Keep track of lessons completed and pick up right where you left off.",
+    href: "/progress",
+    action: "View progress",
+  },
+];
 
 export default function HomePage() {
   return (
-    <div className="flex flex-col">
-      {/* Hero Section */}
-      <section className="bg-[#282A35] text-white py-16 sm:py-20 px-4 text-center relative overflow-hidden">
-        <div className="max-w-4xl mx-auto space-y-6 relative z-10">
-          <div className="inline-flex items-center space-x-2 bg-[#1d2a35] border border-gray-700 px-3 py-1 rounded-full text-xs text-emerald-400 font-semibold mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Complete Multi-Language Educational Platform</span>
-          </div>
+    <div className="bg-[#f7f9fc]">
+      <section className="relative isolate overflow-hidden bg-[#101b2d] px-4 py-16 text-white sm:py-24">
+        <div
+          aria-hidden="true"
+          className="absolute -right-32 -top-40 -z-10 h-[28rem] w-[28rem] rounded-full bg-emerald-400/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute -bottom-56 -left-24 -z-10 h-[30rem] w-[30rem] rounded-full bg-sky-400/10 blur-3xl"
+        />
 
-          <h1 className="text-4xl sm:text-6xl font-black tracking-tight leading-tight">
-            Learn to Code
-          </h1>
-          <p className="text-lg sm:text-xl text-[#FFC0C7] font-semibold">
-            With the world&apos;s largest web developer site clone built with Next.js
-          </p>
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-emerald-300">
+              <Sparkles className="h-4 w-4" />
+              A clearer way to learn to code
+            </div>
+            <h1 className="mt-6 max-w-3xl text-4xl font-black tracking-tight sm:text-6xl">
+              Build real skills,
+              <span className="block text-emerald-300">one lesson at a time.</span>
+            </h1>
+            <p className="mt-5 max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">
+              Learn popular programming languages with clear tutorials,
+              interactive examples, and a learning path that moves at your pace.
+            </p>
 
-          <div className="pt-4 max-w-lg mx-auto">
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="Search tutorials: Python, JavaScript, HTML, CSS, SQL, C++..."
-                className="w-full py-3.5 pl-6 pr-32 rounded-full text-gray-900 placeholder-gray-500 text-sm focus:outline-none focus:ring-4 focus:ring-[#04AA6D]"
+            <div className="mt-8 max-w-xl rounded-2xl bg-white p-2 shadow-2xl shadow-black/20">
+              <TutorialSearch
+                inputClassName="w-full rounded-xl bg-transparent py-3 pl-4 pr-12 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#04AA6D]"
+                placeholder="What do you want to learn?"
               />
-              <Link
-                href="/tutorials/python/python-intro"
-                className="absolute right-1.5 top-1.5 bottom-1.5 bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-bold px-6 rounded-full flex items-center transition"
-              >
-                Explore
-              </Link>
             </div>
-          </div>
 
-          <div className="flex flex-wrap justify-center gap-2 pt-2 text-xs text-gray-300">
-            <span>Popular:</span>
-            <Link href="/tutorials/python/python-intro" className="underline hover:text-[#04AA6D]">Python</Link>
-            <span>•</span>
-            <Link href="/tutorials/javascript/js-intro" className="underline hover:text-[#04AA6D]">JavaScript</Link>
-            <span>•</span>
-            <Link href="/tutorials/html/html-intro" className="underline hover:text-[#04AA6D]">HTML</Link>
-            <span>•</span>
-            <Link href="/tutorials/css/css-intro" className="underline hover:text-[#04AA6D]">CSS</Link>
-            <span>•</span>
-            <Link href="/tutorials/sql/sql-intro" className="underline hover:text-[#04AA6D]">SQL</Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Featured Big Cards (W3Schools Style) */}
-
-      {/* 1. HTML & CSS Cards */}
-      <section className="bg-[#D9EEE1] text-gray-900 py-16 px-4 border-b border-emerald-200">
-        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-          <div className="space-y-4">
-            <h2 className="text-4xl sm:text-5xl font-black">HTML</h2>
-            <p className="text-gray-700 text-base leading-relaxed">
-              The language for building web pages. Structure your website with semantic tags, forms, tables, links, and multimedia.
-            </p>
-            <div className="pt-2 flex flex-wrap gap-3">
-              <Link
-                href="/tutorials/html/html-intro"
-                className="bg-[#04AA6D] hover:bg-[#059862] text-white font-bold px-6 py-2.5 rounded shadow transition flex items-center space-x-2"
-              >
-                <span>Learn HTML</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/tutorials/html/html-forms"
-                className="bg-[#282A35] hover:bg-[#1d2a35] text-white font-bold px-5 py-2.5 rounded shadow transition"
-              >
-                HTML Forms
-              </Link>
-            </div>
-          </div>
-
-          <div className="bg-[#282A35] text-white rounded-lg p-5 shadow-xl border border-gray-700 font-mono text-sm">
-            <div className="flex items-center justify-between pb-3 border-b border-gray-700 mb-3 text-xs text-gray-300">
-              <span>HTML Example:</span>
-              <span className="text-[#04AA6D]">index.html</span>
-            </div>
-            <div className="bg-[#15202b] p-4 rounded text-gray-200 leading-relaxed text-xs sm:text-sm">
-              <p className="text-gray-500">&lt;!DOCTYPE html&gt;</p>
-              <p className="text-red-400">&lt;html&gt;</p>
-              <p className="text-red-400 pl-4">&lt;body&gt;</p>
-              <p className="text-red-400 pl-8">&lt;h1&gt;<span className="text-white">My First Heading</span>&lt;/h1&gt;</p>
-              <p className="text-red-400 pl-8">&lt;p&gt;<span className="text-white">My first paragraph.</span>&lt;/p&gt;</p>
-              <p className="text-red-400 pl-4">&lt;/body&gt;</p>
-              <p className="text-red-400">&lt;/html&gt;</p>
-            </div>
-            <div className="mt-4 flex justify-between items-center">
-              <Link
-                href="/tutorials/html/html-intro"
-                className="bg-[#04AA6D] hover:bg-[#059862] text-white text-xs font-bold px-4 py-2 rounded transition"
-              >
-                Try it Yourself »
-              </Link>
-              <span className="text-xs text-gray-400">Interactive live preview</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. JavaScript Card */}
-      <section className="bg-[#282A35] text-white py-16 px-4 border-b border-gray-700">
-        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-          <div className="space-y-4">
-            <h2 className="text-4xl sm:text-5xl font-black text-[#F7DF1E]">JavaScript</h2>
-            <p className="text-gray-300 text-base leading-relaxed">
-              The world&apos;s most popular programming language. Power client-side logic, create dynamic web interfaces, and master asynchronous promises and modern ES6+.
-            </p>
-            <div className="pt-2 flex flex-wrap gap-3">
-              <Link
-                href="/tutorials/javascript/js-intro"
-                className="bg-[#04AA6D] hover:bg-[#059862] text-white font-bold px-6 py-2.5 rounded shadow transition flex items-center space-x-2"
-              >
-                <span>Learn JavaScript</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/tutorials/javascript/js-async"
-                className="bg-[#1d2a35] hover:bg-gray-700 text-white font-bold px-5 py-2.5 rounded shadow transition border border-gray-600"
-              >
-                Async / Await
-              </Link>
-            </div>
-          </div>
-
-          <div className="bg-[#15202b] text-white rounded-lg p-5 shadow-xl border border-gray-700 font-mono text-sm">
-            <div className="flex items-center justify-between pb-3 border-b border-gray-700 mb-3 text-xs text-gray-300">
-              <span>JavaScript Example:</span>
-              <span className="text-[#04AA6D]">script.js</span>
-            </div>
-            <div className="bg-[#282a35] p-4 rounded text-gray-200 leading-relaxed text-xs sm:text-sm">
-              <p><span className="text-yellow-400">const</span> numbers = [1, 2, 3, 4, 5];</p>
-              <p><span className="text-yellow-400">const</span> doubled = numbers.<span className="text-blue-400">map</span>(n =&gt; n * 2);</p>
-              <br />
-              <p><span className="text-blue-400">console</span>.<span className="text-green-400">log</span>(doubled);</p>
-            </div>
-            <div className="mt-4 flex justify-between items-center">
-              <Link
-                href="/tutorials/javascript/js-intro"
-                className="bg-[#04AA6D] hover:bg-[#059862] text-white text-xs font-bold px-4 py-2 rounded transition"
-              >
-                Try it Yourself »
-              </Link>
-              <span className="text-xs text-gray-400">Live JS Engine</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Python Card */}
-      <section className="bg-[#FFF4A3] text-gray-900 py-16 px-4 border-b border-yellow-200">
-        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-          <div className="space-y-4">
-            <h2 className="text-4xl sm:text-5xl font-black">Python</h2>
-            <p className="text-gray-700 text-base leading-relaxed">
-              A beginner-friendly general-purpose language used for web development, automation scripts, big data, machine learning, and AI.
-            </p>
-            <div className="pt-2 flex flex-wrap gap-3">
-              <Link
-                href="/tutorials/python/python-intro"
-                className="bg-[#04AA6D] hover:bg-[#059862] text-white font-bold px-6 py-2.5 rounded shadow transition flex items-center space-x-2"
-              >
-                <span>Learn Python</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/tutorials/python/python-syntax"
-                className="bg-[#282A35] hover:bg-[#1d2a35] text-white font-bold px-5 py-2.5 rounded shadow transition"
-              >
-                Python Syntax
-              </Link>
-            </div>
-          </div>
-
-          <div className="bg-[#282A35] text-white rounded-lg p-5 shadow-xl border border-gray-700 font-mono text-sm">
-            <div className="flex items-center justify-between pb-3 border-b border-gray-700 mb-3 text-xs text-gray-300">
-              <span>Python Example:</span>
-              <span className="text-[#04AA6D]">main.py</span>
-            </div>
-            <div className="bg-[#15202b] p-4 rounded text-gray-200 leading-relaxed text-xs sm:text-sm">
-              <p><span className="text-yellow-400">def</span> <span className="text-green-400">calculate_sum</span>(a, b):</p>
-              <p className="pl-4"><span className="text-yellow-400">return</span> a + b</p>
-              <br />
-              <p><span className="text-yellow-400">print</span>(calculate_sum(10, 25))</p>
-            </div>
-            <div className="mt-4 flex justify-between items-center">
-              <Link
-                href="/tutorials/python/python-intro"
-                className="bg-[#04AA6D] hover:bg-[#059862] text-white text-xs font-bold px-4 py-2 rounded transition"
-              >
-                Try it Yourself »
-              </Link>
-              <span className="text-xs text-gray-400">Interactive code runner</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Complete All Languages Grid */}
-      <section className="bg-gray-100 py-16 px-4">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight">
-              All Supported Programming Languages
-            </h2>
-            <p className="text-sm text-gray-600 mt-2">
-              Browse interactive tutorials, hands-on code playgrounds, and exercises for all major web and systems programming languages.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {AVAILABLE_LANGUAGES.map((lang) => (
-              <div
-                key={lang.id}
-                className="bg-white rounded-xl p-5 border border-gray-200 shadow-sm hover:shadow-md transition flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-3xl">{lang.icon}</span>
-                    <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded uppercase">
-                      Live Guide
-                    </span>
-                  </div>
-                  <h3 className="font-bold text-lg text-gray-900">{lang.name}</h3>
-                  <p className="text-xs text-gray-500 mt-1 line-clamp-2">{lang.description}</p>
-                </div>
-
-                <div className="mt-5 pt-3 border-t border-gray-100">
+            <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-300">
+              <span className="font-semibold text-slate-400">Popular:</span>
+              {["Python", "JavaScript", "HTML", "SQL"].map((name) => {
+                const language = AVAILABLE_LANGUAGES.find(
+                  (item) => item.name === name,
+                );
+                return language ? (
                   <Link
-                    href={`/tutorials/${lang.slug}/${lang.defaultChapter}`}
-                    className="w-full bg-[#04AA6D] hover:bg-[#059862] text-white text-xs font-bold py-2.5 px-3 rounded flex items-center justify-center space-x-1 transition shadow-sm"
+                    key={language.id}
+                    href={`/tutorials/${language.slug}/${language.defaultChapter}`}
+                    className="rounded-full border border-white/10 px-3 py-1 transition hover:border-emerald-300/50 hover:text-emerald-200"
                   >
-                    <span>Start {lang.name}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    {language.name}
                   </Link>
+                ) : null;
+              })}
+            </div>
+          </div>
+
+          <div className="relative mx-auto w-full max-w-md">
+            <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-emerald-400/20 to-sky-400/10 blur-2xl" />
+            <div className="relative rounded-3xl border border-white/10 bg-white/[0.07] p-5 shadow-2xl backdrop-blur sm:p-7">
+              <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">
+                    Your learning space
+                  </p>
+                  <h2 className="mt-1 text-lg font-bold">Start where you are</h2>
+                </div>
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-400/15 text-emerald-300">
+                  <Code2 className="h-5 w-5" />
+                </span>
+              </div>
+
+              <div className="mt-5 space-y-3">
+                {AVAILABLE_LANGUAGES.slice(0, 4).map((language, index) => (
+                  <Link
+                    key={language.id}
+                    href={`/tutorials/${language.slug}/${language.defaultChapter}`}
+                    className="group flex items-center gap-3 rounded-2xl border border-white/5 bg-[#111f33] p-3 transition hover:border-emerald-300/30 hover:bg-[#17283e]"
+                  >
+                    <span
+                      className="flex h-11 w-11 items-center justify-center rounded-xl text-xl"
+                      style={{ backgroundColor: `${language.color}25` }}
+                    >
+                      {language.icon}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">{language.name}</span>
+                      <span className="mt-0.5 block truncate text-xs text-slate-400">
+                        {language.tagline}
+                      </span>
+                    </span>
+                    {index === 0 ? (
+                      <span className="rounded-full bg-emerald-400/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-300">
+                        Popular
+                      </span>
+                    ) : (
+                      <ArrowRight className="h-4 w-4 text-slate-500 transition group-hover:translate-x-1 group-hover:text-emerald-300" />
+                    )}
+                  </Link>
+                ))}
+              </div>
+
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                <div className="rounded-2xl bg-white/5 p-4">
+                  <p className="text-2xl font-black text-white">
+                    {AVAILABLE_LANGUAGES.length}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-400">learning paths</p>
+                </div>
+                <div className="rounded-2xl bg-white/5 p-4">
+                  <p className="text-2xl font-black text-white">{totalChapters}</p>
+                  <p className="mt-1 text-xs text-slate-400">guided lessons</p>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:py-20">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#04AA6D]">
+              Learning that moves with you
+            </p>
+            <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
+              Everything you need to make progress
+            </h2>
+          </div>
+          <Link
+            href="/certificates"
+            className="inline-flex items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-700 sm:self-auto"
+          >
+            <Award className="h-4 w-4" />
+            Explore certificates
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="mt-8 grid gap-4 md:grid-cols-3">
+          {learningFeatures.map(({ icon: Icon, ...feature }) => (
+            <Link
+              key={feature.title}
+              href={feature.href}
+              className="group rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl hover:shadow-slate-200/60"
+            >
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 transition group-hover:bg-emerald-100">
+                <Icon className="h-5 w-5" />
+              </span>
+              <h3 className="mt-5 text-lg font-bold text-slate-900">
+                {feature.title}
+              </h3>
+              <p className="mt-2 min-h-12 text-sm leading-6 text-slate-600">
+                {feature.description}
+              </p>
+              <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-emerald-700">
+                {feature.action}
+                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="border-y border-slate-200/80 bg-white px-4 py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#04AA6D]">
+                Choose your next step
+              </p>
+              <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">
+                Explore learning paths
+              </h2>
+            </div>
+            <p className="max-w-xl text-sm leading-6 text-slate-600">
+              From web fundamentals to systems languages, start with a topic
+              that interests you and build from there.
+            </p>
+          </div>
+
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {AVAILABLE_LANGUAGES.map((language) => (
+              <article
+                key={language.id}
+                className="group rounded-2xl border border-slate-200 bg-[#fbfcfe] p-5 transition duration-200 hover:-translate-y-0.5 hover:border-emerald-200 hover:bg-white hover:shadow-lg"
+              >
+                <div className="flex items-center justify-between">
+                  <span
+                    className="flex h-11 w-11 items-center justify-center rounded-xl text-xl"
+                    style={{ backgroundColor: `${language.color}18` }}
+                    aria-hidden="true"
+                  >
+                    {language.icon}
+                  </span>
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                </div>
+                <h3 className="mt-4 font-bold text-slate-900">{language.name}</h3>
+                <p className="mt-1 min-h-10 text-xs leading-5 text-slate-600">
+                  {language.tagline}
+                </p>
+                <Link
+                  href={`/tutorials/${language.slug}/${language.defaultChapter}`}
+                  className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-emerald-700"
+                >
+                  Start learning
+                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                </Link>
+              </article>
             ))}
           </div>
         </div>
