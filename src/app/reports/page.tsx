@@ -1,0 +1,393 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  ClipboardList,
+  Trophy,
+} from "lucide-react";
+import { useLearningState } from "@/components/LearningStateProvider";
+import { AVAILABLE_LANGUAGES } from "@/data/languages";
+import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
+import { getLearnerId } from "@/lib/learner-id";
+import type { QuizAttemptSummary } from "@/types/quiz";
+
+function isAttemptSummary(value: unknown): value is QuizAttemptSummary {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  return (
+    "attemptId" in value &&
+    typeof value.attemptId === "string" &&
+    "language" in value &&
+    typeof value.language === "string" &&
+    "score" in value &&
+    typeof value.score === "number" &&
+    "correctCount" in value &&
+    typeof value.correctCount === "number" &&
+    "totalQuestions" in value &&
+    typeof value.totalQuestions === "number" &&
+    "passed" in value &&
+    typeof value.passed === "boolean" &&
+    "attemptedAt" in value &&
+    typeof value.attemptedAt === "string"
+  );
+}
+
+function readAttempts(value: unknown): QuizAttemptSummary[] | null {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("attempts" in value) ||
+    !Array.isArray(value.attempts) ||
+    !value.attempts.every(isAttemptSummary)
+  ) {
+    return null;
+  }
+
+  return value.attempts;
+}
+
+function readErrorMessage(value: unknown): string | null {
+  if (
+    typeof value === "object" &&
+    value !== null &&
+    "error" in value &&
+    typeof value.error === "string"
+  ) {
+    return value.error;
+  }
+  return null;
+}
+
+export default function ReportsPage() {
+  const { completedChapters, hasLoaded } = useLearningState();
+  const [attempts, setAttempts] = useState<QuizAttemptSummary[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const totalLessons = AVAILABLE_LANGUAGES.reduce(
+    (total, language) =>
+      total + (TUTORIALS_BY_LANGUAGE[language.slug]?.length ?? 0),
+    0,
+  );
+  const completedLessons = [...completedChapters].filter((slug) =>
+    AVAILABLE_LANGUAGES.some((language) =>
+      TUTORIALS_BY_LANGUAGE[language.slug]?.some(
+        (chapter) => chapter.slug === slug,
+      ),
+    ),
+  ).length;
+  const passedLanguages = new Set(
+    attempts.filter((attempt) => attempt.passed).map((attempt) => attempt.language),
+  ).size;
+  const bestScore = attempts.reduce(
+    (best, attempt) => Math.max(best, attempt.score),
+    0,
+  );
+
+  useEffect(() => {
+    let isCurrent = true;
+
+    async function loadAttempts() {
+      try {
+        const learnerId = getLearnerId();
+        const response = await fetch(
+          `/api/reports?learnerId=${encodeURIComponent(learnerId)}`,
+          { cache: "no-store" },
+        );
+        const payload: unknown = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            readErrorMessage(payload) ??
+              "Your cloud quiz report could not be loaded.",
+          );
+        }
+
+        const loadedAttempts = readAttempts(payload);
+        if (!loadedAttempts) {
+          throw new Error("The report service returned invalid data.");
+        }
+        if (isCurrent) {
+          setAttempts(loadedAttempts);
+        }
+      } catch (loadError) {
+        if (isCurrent) {
+          setError(
+            loadError instanceof Error
+              ? loadError.message
+              : "Your cloud quiz report could not be loaded.",
+          );
+        }
+      } finally {
+        if (isCurrent) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    void loadAttempts();
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
+
+  return (
+    <main className="min-h-screen bg-[#f7f9fc]">
+      <section className="bg-[#101b2d] px-4 py-10 text-white sm:py-14">
+        <div className="mx-auto max-w-6xl">
+          <div className="flex items-center gap-3 text-emerald-300">
+            <ClipboardList className="h-6 w-6" />
+            <span className="text-sm font-bold uppercase tracking-[0.16em]">
+              Your learning snapshot
+            </span>
+          </div>
+          <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h1 className="text-3xl font-black tracking-tight sm:text-4xl">
+                Learning reports
+              </h1>
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">
+                Review completed lessons and quiz results saved to your
+                anonymous learning ID in the cloud.
+              </p>
+            </div>
+            <Link
+              href="/exercises"
+              className="inline-flex items-center gap-2 self-start rounded-xl bg-[#04AA6D] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#059862] sm:self-auto"
+            >
+              Take a quiz
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
+        {error && (
+          <div
+            role="alert"
+            className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900"
+          >
+            <p className="font-bold">Cloud quiz reports are unavailable.</p>
+            <p className="mt-1">{error}</p>
+            <p className="mt-1">
+              Your lesson progress below is still available in this browser.
+            </p>
+          </div>
+        )}
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold text-slate-600">
+                Lessons completed
+              </span>
+              <BookOpen className="h-5 w-5 text-emerald-700" />
+            </div>
+            <p className="mt-4 text-3xl font-black text-slate-900">
+              {hasLoaded ? completedLessons : "—"}
+              <span className="ml-1 text-base font-semibold text-slate-400">
+                / {totalLessons}
+              </span>
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              Tracked locally on this device
+            </p>
+          </article>
+          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold text-slate-600">
+                Assessments passed
+              </span>
+              <CheckCircle2 className="h-5 w-5 text-emerald-700" />
+            </div>
+            <p className="mt-4 text-3xl font-black text-slate-900">
+              {isLoading ? "—" : passedLanguages}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              Unique language quizzes passed
+            </p>
+          </article>
+          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold text-slate-600">
+                Best quiz score
+              </span>
+              <Trophy className="h-5 w-5 text-amber-600" />
+            </div>
+            <p className="mt-4 text-3xl font-black text-slate-900">
+              {isLoading || attempts.length === 0 ? "—" : `${bestScore}%`}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              Across {isLoading ? "—" : attempts.length} saved attempts
+            </p>
+          </article>
+        </div>
+
+        <div className="mt-8 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">
+                  Lesson progress
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Completed lessons by learning path
+                </p>
+              </div>
+              <Link
+                href="/progress"
+                className="text-sm font-bold text-emerald-700 hover:text-emerald-800"
+              >
+                Full progress
+              </Link>
+            </div>
+            <ul className="mt-5 space-y-4">
+              {AVAILABLE_LANGUAGES.map((language) => {
+                const chapters = TUTORIALS_BY_LANGUAGE[language.slug] ?? [];
+                const completed = chapters.filter((chapter) =>
+                  completedChapters.has(chapter.slug),
+                ).length;
+                const percent = chapters.length
+                  ? Math.round((completed / chapters.length) * 100)
+                  : 0;
+
+                return (
+                  <li key={language.id}>
+                    <div className="flex items-center gap-3">
+                      <span className="w-6 text-center" aria-hidden="true">
+                        {language.icon}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-700">
+                        {language.name}
+                      </span>
+                      <span className="text-xs tabular-nums text-slate-500">
+                        {hasLoaded ? completed : "—"} / {chapters.length}
+                      </span>
+                    </div>
+                    <div
+                      className="ml-9 mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100"
+                      role="progressbar"
+                      aria-label={`${language.name} lesson progress`}
+                      aria-valuemin={0}
+                      aria-valuemax={chapters.length}
+                      aria-valuenow={hasLoaded ? completed : 0}
+                    >
+                      <div
+                        className="h-full rounded-full bg-emerald-500 transition-all"
+                        style={{
+                          width: `${hasLoaded ? percent : 0}%`,
+                        }}
+                      />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">
+                  Recent quiz results
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Up to 100 cloud-saved attempts
+                </p>
+              </div>
+              <Link
+                href="/certificates"
+                className="text-sm font-bold text-emerald-700 hover:text-emerald-800"
+              >
+                Certificates
+              </Link>
+            </div>
+
+            {isLoading ? (
+              <p className="mt-6 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+                Loading quiz results...
+              </p>
+            ) : attempts.length > 0 ? (
+              <ul className="mt-5 divide-y divide-slate-100">
+                {attempts.slice(0, 10).map((attempt) => {
+                  const language = AVAILABLE_LANGUAGES.find(
+                    (item) => item.slug === attempt.language,
+                  );
+                  return (
+                    <li
+                      key={attempt.attemptId}
+                      className="flex items-center gap-3 py-3 first:pt-0"
+                    >
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                          attempt.passed
+                            ? "bg-emerald-50 text-emerald-700"
+                            : "bg-amber-50 text-amber-700"
+                        }`}
+                      >
+                        {language?.icon ?? "?"}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold text-slate-800">
+                          {language?.name ?? attempt.language}
+                        </span>
+                        <span className="block text-xs text-slate-500">
+                          {new Date(attempt.attemptedAt).toLocaleDateString()}
+                          {" · "}
+                          {attempt.passed ? "Passed" : "Keep practicing"}
+                        </span>
+                      </span>
+                      <span
+                        className={`text-sm font-bold tabular-nums ${
+                          attempt.passed
+                            ? "text-emerald-700"
+                            : "text-slate-700"
+                        }`}
+                      >
+                        {attempt.score}%
+                      </span>
+                      <Link
+                        href={`/quizzes/${attempt.language}`}
+                        aria-label={`Retake ${language?.name ?? attempt.language} quiz`}
+                        className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-50 hover:text-emerald-700"
+                      >
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : error ? (
+              <p className="mt-6 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
+                Reconnect to cloud storage to load your quiz report.
+              </p>
+            ) : (
+              <div className="mt-6 rounded-xl bg-slate-50 p-5 text-center">
+                <p className="text-sm font-semibold text-slate-800">
+                  No quiz attempts yet
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Complete an assessment and your results will appear here.
+                </p>
+                <Link
+                  href="/exercises"
+                  className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-emerald-700"
+                >
+                  Find a quiz
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            )}
+          </section>
+        </div>
+      </section>
+    </main>
+  );
+}
