@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Moon, Sun, Menu, X, BookOpen, Code, Award, Bookmark, ChartNoAxesColumnIncreasing } from "lucide-react";
+import { Moon, Sun, Menu, X, BookOpen, Code, Award, Bookmark, ChartNoAxesColumnIncreasing, ClipboardList } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import TutorialSearch from "@/components/TutorialSearch";
 import { useLearningState } from "@/components/LearningStateProvider";
@@ -50,6 +50,13 @@ export default function Navbar() {
               >
                 <Award className="w-4 h-4" />
                 <span>Certificates</span>
+              </Link>
+              <Link
+                href="/reports"
+                className="px-3 py-2 rounded hover:bg-[#1d2a35] hover:text-[#04AA6D] transition flex items-center space-x-1"
+              >
+                <ClipboardList className="w-4 h-4" />
+                <span>Reports</span>
               </Link>
               <Link
                 href="/progress"
@@ -156,6 +163,7 @@ export default function Navbar() {
           <div className="grid grid-cols-2 gap-2">
             <Link href="/exercises" onClick={() => setMobileMenuOpen(false)} className="rounded bg-[#1d2a35] p-2 text-sm text-gray-200 hover:bg-[#04AA6D]">Exercises</Link>
             <Link href="/certificates" onClick={() => setMobileMenuOpen(false)} className="rounded bg-[#1d2a35] p-2 text-sm text-gray-200 hover:bg-[#04AA6D]">Certificates</Link>
+            <Link href="/reports" onClick={() => setMobileMenuOpen(false)} className="rounded bg-[#1d2a35] p-2 text-sm text-gray-200 hover:bg-[#04AA6D]">Reports</Link>
             <Link href="/progress" onClick={() => setMobileMenuOpen(false)} className="rounded bg-[#1d2a35] p-2 text-sm text-gray-200 hover:bg-[#04AA6D]">Progress</Link>
             <Link href="/bookmarks" onClick={() => setMobileMenuOpen(false)} className="rounded bg-[#1d2a35] p-2 text-sm text-gray-200 hover:bg-[#04AA6D]">Saved lessons</Link>
           </div>

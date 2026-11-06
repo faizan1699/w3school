@@ -1,0 +1,36 @@
+import { getMongoDatabase, mongoErrorResponse } from "@/lib/mongodb";
+import { isLearnerId } from "@/lib/learner-id";
+import type { QuizAttemptDocument } from "@/types/database";
+
+export const runtime = "nodejs";
+
+export async function GET(request: Request) {
+  const learnerId = new URL(request.url).searchParams.get("learnerId");
+  if (!isLearnerId(learnerId)) {
+    return Response.json({ error: "A valid learning identity is required." }, { status: 400 });
+  }
+
+  try {
+    const database = await getMongoDatabase();
+    const attempts = await database
+      .collection<QuizAttemptDocument>("quizAttempts")
+      .find({ learnerId })
+      .sort({ attemptedAt: -1 })
+      .limit(100)
+      .toArray();
+
+    return Response.json({
+      attempts: attempts.map((attempt) => ({
+        attemptId: attempt._id,
+        language: attempt.language,
+        score: attempt.score,
+        correctCount: attempt.correctCount,
+        totalQuestions: attempt.totalQuestions,
+        passed: attempt.passed,
+        attemptedAt: attempt.attemptedAt.toISOString(),
+      })),
+    });
+  } catch (error) {
+    return mongoErrorResponse(error);
+  }
+}

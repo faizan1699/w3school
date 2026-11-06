@@ -53,6 +53,7 @@ export default function Footer() {
             <ul className="space-y-1.5 text-xs text-gray-400">
               <li><Link href="/exercises" className="hover:text-[#04AA6D] transition">Exercises</Link></li>
               <li><Link href="/certificates" className="hover:text-[#04AA6D] transition">Certificates</Link></li>
+              <li><Link href="/reports" className="hover:text-[#04AA6D] transition">Learning reports</Link></li>
               <li><Link href="/progress" className="hover:text-[#04AA6D] transition">Learning progress</Link></li>
               <li><Link href="/bookmarks" className="hover:text-[#04AA6D] transition">Saved lessons</Link></li>
             </ul>
