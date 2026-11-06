@@ -2,7 +2,7 @@
 
 A modern, responsive clone of [W3Schools](https://www.w3schools.com/) built with **Next.js (App Router)**, **TypeScript**, and **Tailwind CSS**.
 
-Features an automated pipeline that progressively develops and integrates complete guides for programming languages, running tests, merging feature branches, and syncing to GitHub.
+Features guided lessons, interactive exercises, language assessments, learning reports, and cloud-backed, publicly verifiable course certificates.
 
 ---
 
@@ -10,24 +10,21 @@ Features an automated pipeline that progressively develops and integrates comple
 
 - **Iconic W3Schools Design**: Authentic navigation bar, language switcher, dark/green branding, and lesson structure.
 - **Interactive "Try it Yourself »" Sandbox**: In-browser code playground allowing readers to modify and run code snippets with simulated real-time execution.
-- **"Test Yourself With Exercises"**: In-chapter quizzes and fill-in-the-blank challenges with hints and immediate feedback.
-- **Language Progression Engine**:
-  - **Day 1**: **Python** (16 complete chapters from Syntax to Object-Oriented Programming).
-  - **Day 2**: **JavaScript** (ES6+, DOM, Asynchronous JavaScript).
-  - **Day 3**: **HTML5** & Web Standards.
-  - **Day 4**: **CSS3** & Responsive Layouts.
-  - **Day 5**: **SQL** & Database Management.
-- **Automated Git Workflow**: Every language guide is authored on a separate `feature/<language>-tutorial` branch, verified via build checks, merged cleanly into `main`, and pushed to GitHub.
+- **Language paths**: Tutorials and exercises for Python, R, JavaScript, HTML, CSS, SQL, TypeScript, C++, Java, Go, Rust, C, C#, PHP, Ruby, Kotlin, and Swift.
+- **Course quizzes**: A server-scored assessment for every language path, with a 75% passing score.
+- **Learning reports**: Lesson progress in the current browser and cloud-saved quiz attempts.
+- **Course certificates**: Issue a certificate after a passing quiz and share its public verification page.
+- **Feature workflow**: Changes are isolated on feature branches, merged into `staging`, then integrated into `main`.
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Framework**: Next.js 14+ (App Router)
+- **Framework**: Next.js 16 (App Router)
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS
 - **Icons**: Lucide React
-- **Hosting & CI/CD**: GitHub with automated scheduled background sidecar
+- **Database**: MongoDB
 
 ---
 
@@ -56,13 +53,16 @@ Features an automated pipeline that progressively develops and integrates comple
    npm run build
    ```
 
----
+## Cloud assessments, reports, and certificates
 
-## 📜 Automation Roadmap Status
+The quiz, report, and certificate APIs use MongoDB. Copy `.env.example` to
+`.env.local`, then set `MONGODB_URI` to a MongoDB connection string and
+optionally set `MONGODB_DATABASE` (defaults to `w3school`). Keep the connection
+string server-side; do not prefix it with `NEXT_PUBLIC_` or commit it.
 
-Tracked in `languages_progress.json`:
-- [x] Day 1: Python Complete Guide (`feature/python-tutorial` merged to `main`)
-- [ ] Day 2: JavaScript Modern Guide
-- [ ] Day 3: HTML5 Foundations
-- [ ] Day 4: CSS3 & Responsive Design
-- [ ] Day 5: SQL Database Guide
+Quiz results are associated with a random ID stored in the learner's browser.
+There is no sign-in or cross-device recovery; clearing browser storage loses
+access to that learner's cloud reports and certificates. Certificate
+verification is public: a certificate page displays the learner-entered name,
+course, score, and issue date. The platform verifies assessment completion, not
+the learner's real-world identity or accreditation.
