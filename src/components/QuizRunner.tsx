@@ -239,7 +239,8 @@ export default function QuizRunner({
         <h2 className="mt-4 font-bold text-slate-900">About this quiz</h2>
         <p className="mt-2 text-sm leading-6 text-slate-600">
           Answer {quiz.questions.length} questions about {languageName}. Your
-          result is checked and saved securely by the learning platform.
+          result is checked on the server and linked to this browser&apos;s
+          anonymous learning ID.
         </p>
         <div className="mt-5 border-t border-slate-100 pt-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">

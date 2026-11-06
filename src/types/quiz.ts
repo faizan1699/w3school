@@ -16,3 +16,13 @@ export interface QuizAttemptResult {
   score: number;
   passed: boolean;
 }
+
+export interface QuizAttemptSummary {
+  attemptId: string;
+  language: string;
+  score: number;
+  correctCount: number;
+  totalQuestions: number;
+  passed: boolean;
+  attemptedAt: string;
+}
