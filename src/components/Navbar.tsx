@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Moon, Sun, Menu, X, BookOpen, Code, Award, Bookmark, ChartNoAxesColumnIncreasing, ClipboardList } from "lucide-react";
@@ -12,6 +12,32 @@ export default function Navbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { theme, toggleTheme } = useLearningState();
+
+  useEffect(() => {
+    const handleSearchShortcut = (event: KeyboardEvent) => {
+      if (
+        (!event.ctrlKey && !event.metaKey) ||
+        event.altKey ||
+        event.shiftKey ||
+        event.key.toLowerCase() !== "k"
+      ) {
+        return;
+      }
+
+      const searchInput = Array.from(
+        document.querySelectorAll<HTMLInputElement>("[data-tutorial-search]"),
+      ).find((input) => input.getClientRects().length > 0 && !input.disabled);
+
+      if (searchInput) {
+        event.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+      }
+    };
+
+    document.addEventListener("keydown", handleSearchShortcut);
+    return () => document.removeEventListener("keydown", handleSearchShortcut);
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 w-full bg-[#282A35] text-white shadow-md">

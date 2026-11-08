@@ -95,9 +95,12 @@ export default function TutorialSearch({
         </label>
         <input
           id="tutorial-search"
+          data-tutorial-search
           type="search"
           autoComplete="off"
           placeholder={placeholder}
+          aria-keyshortcuts="Control+K Meta+K"
+          title="Search tutorials (Ctrl+K or Cmd+K)"
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
