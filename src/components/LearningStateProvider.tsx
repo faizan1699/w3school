@@ -12,7 +12,9 @@ import {
 
 const COMPLETED_CHAPTERS_KEY = "w3school.completed-chapters";
 const BOOKMARKED_CHAPTERS_KEY = "w3school.bookmarked-chapters";
+const RECENT_CHAPTERS_KEY = "w3school.recent-chapters";
 const THEME_KEY = "w3school.theme";
+const RECENT_CHAPTER_LIMIT = 5;
 
 type Theme = "light" | "dark";
 
@@ -20,7 +22,9 @@ interface LearningState {
   bookmarkedChapters: Set<string>;
   completedChapters: Set<string>;
   hasLoaded: boolean;
+  recentChapters: string[];
   theme: Theme;
+  recordRecentChapter: (chapterPath: string) => void;
   toggleChapterComplete: (chapterSlug: string) => void;
   toggleChapterBookmark: (chapterSlug: string) => void;
   toggleTheme: () => void;
@@ -50,6 +54,28 @@ function readChapterSet(key: string, label: string): Set<string> {
   }
 }
 
+function readRecentChapters(): string[] {
+  try {
+    const storedValue = localStorage.getItem(RECENT_CHAPTERS_KEY);
+    if (!storedValue) {
+      return [];
+    }
+
+    const parsed: unknown = JSON.parse(storedValue);
+    if (
+      !Array.isArray(parsed) ||
+      !parsed.every((item): item is string => typeof item === "string")
+    ) {
+      throw new Error("Stored recent lessons must be an array of chapter paths.");
+    }
+
+    return [...new Set(parsed)].slice(0, RECENT_CHAPTER_LIMIT);
+  } catch (error) {
+    console.error("Could not read recently viewed lessons.", error);
+    return [];
+  }
+}
+
 export function LearningStateProvider({ children }: { children: ReactNode }) {
   const [completedChapters, setCompletedChapters] = useState<Set<string>>(
     () => new Set(),
@@ -57,12 +83,14 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
   const [bookmarkedChapters, setBookmarkedChapters] = useState<Set<string>>(
     () => new Set(),
   );
+  const [recentChapters, setRecentChapters] = useState<string[]>([]);
   const [theme, setTheme] = useState<Theme>("light");
   const [hasLoaded, setHasLoaded] = useState(false);
 
   useEffect(() => {
     setCompletedChapters(readChapterSet(COMPLETED_CHAPTERS_KEY, "lesson progress"));
     setBookmarkedChapters(readChapterSet(BOOKMARKED_CHAPTERS_KEY, "bookmarks"));
+    setRecentChapters(readRecentChapters());
     try {
       const savedTheme = localStorage.getItem(THEME_KEY);
       if (savedTheme === "light" || savedTheme === "dark") {
@@ -117,6 +145,25 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
     }
   }, [bookmarkedChapters, hasLoaded]);
 
+  useEffect(() => {
+    if (!hasLoaded) {
+      return;
+    }
+
+    try {
+      localStorage.setItem(RECENT_CHAPTERS_KEY, JSON.stringify(recentChapters));
+    } catch (error) {
+      console.error("Could not save recently viewed lessons.", error);
+    }
+  }, [hasLoaded, recentChapters]);
+
+  const recordRecentChapter = useCallback((chapterPath: string) => {
+    setRecentChapters((current) => [
+      chapterPath,
+      ...current.filter((path) => path !== chapterPath),
+    ].slice(0, RECENT_CHAPTER_LIMIT));
+  }, []);
+
   const toggleChapterComplete = useCallback((chapterSlug: string) => {
     setCompletedChapters((current) => {
       const next = new Set(current);
@@ -150,7 +197,9 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
       bookmarkedChapters,
       completedChapters,
       hasLoaded,
+      recentChapters,
       theme,
+      recordRecentChapter,
       toggleChapterBookmark,
       toggleChapterComplete,
       toggleTheme,
@@ -159,7 +208,9 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
       bookmarkedChapters,
       completedChapters,
       hasLoaded,
+      recentChapters,
       theme,
+      recordRecentChapter,
       toggleChapterBookmark,
       toggleChapterComplete,
       toggleTheme,

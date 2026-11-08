@@ -9,6 +9,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import TutorialSearch from "@/components/TutorialSearch";
+import RecentlyViewedLessons from "@/components/RecentlyViewedLessons";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 
@@ -159,6 +160,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <RecentlyViewedLessons />
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:py-20">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">

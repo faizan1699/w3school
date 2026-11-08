@@ -1,0 +1,90 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowRight, Clock3 } from "lucide-react";
+import { useLearningState } from "@/components/LearningStateProvider";
+import { AVAILABLE_LANGUAGES } from "@/data/languages";
+import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
+
+export default function RecentlyViewedLessons() {
+  const { hasLoaded, recentChapters } = useLearningState();
+
+  if (!hasLoaded || recentChapters.length === 0) {
+    return null;
+  }
+
+  const lessons = recentChapters.flatMap((chapterPath) => {
+    const [languageSlug, chapterSlug] = chapterPath.split("/");
+    const language = AVAILABLE_LANGUAGES.find(
+      (item) => item.slug === languageSlug,
+    );
+    const chapter = TUTORIALS_BY_LANGUAGE[languageSlug]?.find(
+      (item) => item.slug === chapterSlug,
+    );
+
+    return language && chapter
+      ? [{ chapter, href: `/tutorials/${chapterPath}`, language }]
+      : [];
+  });
+
+  if (lessons.length === 0) {
+    return null;
+  }
+
+  return (
+    <section
+      aria-labelledby="recent-lessons-heading"
+      className="mx-auto max-w-7xl px-4 pt-10"
+    >
+      <div className="rounded-3xl border border-emerald-100 bg-white p-6 shadow-sm sm:p-8">
+        <div className="flex items-center gap-3">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+            <Clock3 aria-hidden="true" className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
+              Pick up where you left off
+            </p>
+            <h2
+              id="recent-lessons-heading"
+              className="mt-1 text-xl font-black text-slate-900"
+            >
+              Recently viewed lessons
+            </h2>
+          </div>
+        </div>
+
+        <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {lessons.map(({ chapter, href, language }) => (
+            <li key={href}>
+              <Link
+                href={href}
+                className="group flex h-full items-center gap-3 rounded-2xl border border-slate-200 bg-[#fbfcfe] p-4 transition hover:border-emerald-300 hover:bg-emerald-50/50"
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg"
+                  style={{ backgroundColor: `${language.color}25` }}
+                >
+                  {language.icon}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-bold text-slate-900">
+                    {chapter.title}
+                  </span>
+                  <span className="mt-1 block text-xs text-slate-500">
+                    {language.name}
+                  </span>
+                </span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-1 group-hover:text-emerald-700"
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
