@@ -11,22 +11,34 @@ import {
 } from "react";
 
 const COMPLETED_CHAPTERS_KEY = "w3school.completed-chapters";
+const COMPLETION_HISTORY_KEY = "w3school.completion-history";
 const BOOKMARKED_CHAPTERS_KEY = "w3school.bookmarked-chapters";
 const RECENT_CHAPTERS_KEY = "w3school.recent-chapters";
 const THEME_KEY = "w3school.theme";
+const WEEKLY_GOAL_KEY = "w3school.weekly-lesson-goal";
 const RECENT_CHAPTER_LIMIT = 5;
+const DEFAULT_WEEKLY_GOAL = 3;
+const MAX_WEEKLY_GOAL = 20;
 
 type Theme = "light" | "dark";
+
+interface CompletionRecord {
+  chapterPath: string;
+  completedAt: string;
+}
 
 interface LearningState {
   bookmarkedChapters: Set<string>;
   completedChapters: Set<string>;
+  completionHistory: CompletionRecord[];
   hasLoaded: boolean;
   recentChapters: string[];
   theme: Theme;
+  weeklyGoal: number;
   recordRecentChapter: (chapterPath: string) => void;
   clearRecentChapters: () => void;
-  toggleChapterComplete: (chapterSlug: string) => void;
+  setWeeklyGoal: (goal: number) => void;
+  toggleChapterComplete: (chapterSlug: string, chapterPath: string) => void;
   toggleChapterBookmark: (chapterSlug: string) => void;
   toggleTheme: () => void;
 }
@@ -77,21 +89,81 @@ function readRecentChapters(): string[] {
   }
 }
 
+function readCompletionHistory(): CompletionRecord[] {
+  try {
+    const storedValue = localStorage.getItem(COMPLETION_HISTORY_KEY);
+    if (!storedValue) {
+      return [];
+    }
+
+    const parsed: unknown = JSON.parse(storedValue);
+    if (
+      !Array.isArray(parsed) ||
+      !parsed.every(
+        (item) =>
+          typeof item === "object" &&
+          item !== null &&
+          "chapterPath" in item &&
+          typeof item.chapterPath === "string" &&
+          "completedAt" in item &&
+          typeof item.completedAt === "string" &&
+          !Number.isNaN(Date.parse(item.completedAt)),
+      )
+    ) {
+      throw new Error("Stored lesson completion history is invalid.");
+    }
+
+    return parsed;
+  } catch (error) {
+    console.error("Could not read lesson completion history.", error);
+    return [];
+  }
+}
+
+function readWeeklyGoal(): number {
+  try {
+    const storedValue = localStorage.getItem(WEEKLY_GOAL_KEY);
+    if (storedValue === null) {
+      return DEFAULT_WEEKLY_GOAL;
+    }
+
+    const parsed = Number(storedValue);
+    if (
+      !Number.isInteger(parsed) ||
+      parsed < 1 ||
+      parsed > MAX_WEEKLY_GOAL
+    ) {
+      throw new Error("Stored weekly lesson goal is out of range.");
+    }
+
+    return parsed;
+  } catch (error) {
+    console.error("Could not read weekly lesson goal.", error);
+    return DEFAULT_WEEKLY_GOAL;
+  }
+}
+
 export function LearningStateProvider({ children }: { children: ReactNode }) {
   const [completedChapters, setCompletedChapters] = useState<Set<string>>(
     () => new Set(),
   );
+  const [completionHistory, setCompletionHistory] = useState<
+    CompletionRecord[]
+  >([]);
   const [bookmarkedChapters, setBookmarkedChapters] = useState<Set<string>>(
     () => new Set(),
   );
   const [recentChapters, setRecentChapters] = useState<string[]>([]);
   const [theme, setTheme] = useState<Theme>("light");
+  const [weeklyGoal, setWeeklyGoalState] = useState(DEFAULT_WEEKLY_GOAL);
   const [hasLoaded, setHasLoaded] = useState(false);
 
   useEffect(() => {
     setCompletedChapters(readChapterSet(COMPLETED_CHAPTERS_KEY, "lesson progress"));
+    setCompletionHistory(readCompletionHistory());
     setBookmarkedChapters(readChapterSet(BOOKMARKED_CHAPTERS_KEY, "bookmarks"));
     setRecentChapters(readRecentChapters());
+    setWeeklyGoalState(readWeeklyGoal());
     try {
       const savedTheme = localStorage.getItem(THEME_KEY);
       if (savedTheme === "light" || savedTheme === "dark") {
@@ -138,6 +210,21 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
 
     try {
       localStorage.setItem(
+        COMPLETION_HISTORY_KEY,
+        JSON.stringify(completionHistory),
+      );
+    } catch (error) {
+      console.error("Could not save lesson completion history.", error);
+    }
+  }, [completionHistory, hasLoaded]);
+
+  useEffect(() => {
+    if (!hasLoaded) {
+      return;
+    }
+
+    try {
+      localStorage.setItem(
         BOOKMARKED_CHAPTERS_KEY,
         JSON.stringify([...bookmarkedChapters]),
       );
@@ -158,6 +245,18 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
     }
   }, [hasLoaded, recentChapters]);
 
+  useEffect(() => {
+    if (!hasLoaded) {
+      return;
+    }
+
+    try {
+      localStorage.setItem(WEEKLY_GOAL_KEY, String(weeklyGoal));
+    } catch (error) {
+      console.error("Could not save weekly lesson goal.", error);
+    }
+  }, [hasLoaded, weeklyGoal]);
+
   const recordRecentChapter = useCallback((chapterPath: string) => {
     setRecentChapters((current) => [
       chapterPath,
@@ -169,17 +268,38 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
     setRecentChapters([]);
   }, []);
 
-  const toggleChapterComplete = useCallback((chapterSlug: string) => {
-    setCompletedChapters((current) => {
-      const next = new Set(current);
-      if (next.has(chapterSlug)) {
-        next.delete(chapterSlug);
-      } else {
-        next.add(chapterSlug);
-      }
-      return next;
-    });
+  const setWeeklyGoal = useCallback((goal: number) => {
+    if (
+      Number.isInteger(goal) &&
+      goal >= 1 &&
+      goal <= MAX_WEEKLY_GOAL
+    ) {
+      setWeeklyGoalState(goal);
+    }
   }, []);
+
+  const toggleChapterComplete = useCallback(
+    (chapterSlug: string, chapterPath: string) => {
+      if (completedChapters.has(chapterSlug)) {
+        setCompletedChapters((current) => {
+          const next = new Set(current);
+          next.delete(chapterSlug);
+          return next;
+        });
+        setCompletionHistory((current) =>
+          current.filter((record) => record.chapterPath !== chapterPath),
+        );
+        return;
+      }
+
+      setCompletedChapters((current) => new Set(current).add(chapterSlug));
+      setCompletionHistory((current) => [
+        ...current.filter((record) => record.chapterPath !== chapterPath),
+        { chapterPath, completedAt: new Date().toISOString() },
+      ]);
+    },
+    [completedChapters],
+  );
 
   const toggleChapterBookmark = useCallback((chapterSlug: string) => {
     setBookmarkedChapters((current) => {
@@ -201,11 +321,14 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
     () => ({
       bookmarkedChapters,
       completedChapters,
+      completionHistory,
       hasLoaded,
       recentChapters,
       theme,
+      weeklyGoal,
       recordRecentChapter,
       clearRecentChapters,
+      setWeeklyGoal,
       toggleChapterBookmark,
       toggleChapterComplete,
       toggleTheme,
@@ -213,11 +336,14 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
     [
       bookmarkedChapters,
       completedChapters,
+      completionHistory,
       hasLoaded,
       recentChapters,
       theme,
+      weeklyGoal,
       recordRecentChapter,
       clearRecentChapters,
+      setWeeklyGoal,
       toggleChapterBookmark,
       toggleChapterComplete,
       toggleTheme,

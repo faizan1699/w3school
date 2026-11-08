@@ -115,7 +115,10 @@ export default async function TutorialChapterPage({ params }: PageProps) {
             {currentChapter.summary}
           </p>
           <div className="mt-4">
-            <ChapterProgressButton chapterSlug={currentChapter.slug} />
+            <ChapterProgressButton
+              chapterSlug={currentChapter.slug}
+              chapterPath={`${language}/${chapter}`}
+            />
           </div>
           <LessonNotes
             key={`${language}/${chapter}`}

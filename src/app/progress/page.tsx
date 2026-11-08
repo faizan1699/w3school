@@ -7,7 +7,36 @@ import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import { useLearningState } from "@/components/LearningStateProvider";
 
 export default function ProgressPage() {
-  const { completedChapters, hasLoaded } = useLearningState();
+  const {
+    completedChapters,
+    completionHistory,
+    hasLoaded,
+    setWeeklyGoal,
+    weeklyGoal,
+  } = useLearningState();
+  const today = new Date();
+  const weekStart = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate() - ((today.getDay() + 6) % 7),
+  );
+  const nextWeekStart = new Date(
+    weekStart.getFullYear(),
+    weekStart.getMonth(),
+    weekStart.getDate() + 7,
+  );
+  const weeklyCompletedCount = new Set(
+    completionHistory
+      .filter((record) => {
+        const completedAt = new Date(record.completedAt);
+        return completedAt >= weekStart && completedAt < nextWeekStart;
+      })
+      .map((record) => record.chapterPath),
+  ).size;
+  const weeklyProgress = Math.min(
+    100,
+    (weeklyCompletedCount / weeklyGoal) * 100,
+  );
   const totalChapters = AVAILABLE_LANGUAGES.reduce(
     (total, language) =>
       total + (TUTORIALS_BY_LANGUAGE[language.slug]?.length ?? 0),
@@ -61,6 +90,66 @@ export default function ProgressPage() {
           />
         </div>
       </header>
+
+      <section
+        aria-labelledby="weekly-goal-heading"
+        className="mb-8 rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm sm:p-6"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+              This week
+            </p>
+            <h2
+              id="weekly-goal-heading"
+              className="mt-1 text-xl font-bold text-slate-900"
+            >
+              Weekly lesson goal
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              {hasLoaded
+                ? `${weeklyCompletedCount} of ${weeklyGoal} lessons completed`
+                : "Loading your weekly progress..."}
+            </p>
+          </div>
+          <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+            Goal
+            <select
+              value={weeklyGoal}
+              disabled={!hasLoaded}
+              onChange={(event) => setWeeklyGoal(Number(event.target.value))}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:cursor-wait disabled:opacity-60"
+            >
+              {Array.from({ length: 20 }, (_, index) => index + 1).map(
+                (goal) => (
+                  <option key={goal} value={goal}>
+                    {goal} {goal === 1 ? "lesson" : "lessons"}
+                  </option>
+                ),
+              )}
+            </select>
+            <span className="sr-only">per week</span>
+          </label>
+        </div>
+        <div
+          className="mt-4 h-2 overflow-hidden rounded-full bg-emerald-100"
+          role="progressbar"
+          aria-label="Weekly lesson goal progress"
+          aria-valuemin={0}
+          aria-valuemax={weeklyGoal}
+          aria-valuenow={hasLoaded ? Math.min(weeklyCompletedCount, weeklyGoal) : 0}
+        >
+          <div
+            className="h-full rounded-full bg-emerald-500 transition-all"
+            style={{ width: `${weeklyProgress}%` }}
+          />
+        </div>
+        {hasLoaded && weeklyCompletedCount >= weeklyGoal && (
+          <p className="mt-3 text-sm font-semibold text-emerald-700">
+            Weekly goal reached. Great work!
+          </p>
+        )}
+      </section>
 
       <div className="grid gap-5 md:grid-cols-2">
         {AVAILABLE_LANGUAGES.map((language) => {
