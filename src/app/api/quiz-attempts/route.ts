@@ -89,6 +89,10 @@ export async function POST(request: Request) {
         totalQuestions: quiz.questions.length,
         score,
         passed,
+        review: quiz.questions.map(({ id, correctIndex }) => ({
+          id,
+          correctIndex,
+        })),
       },
       { status: 201 },
     );
