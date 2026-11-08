@@ -25,6 +25,7 @@ interface LearningState {
   recentChapters: string[];
   theme: Theme;
   recordRecentChapter: (chapterPath: string) => void;
+  clearRecentChapters: () => void;
   toggleChapterComplete: (chapterSlug: string) => void;
   toggleChapterBookmark: (chapterSlug: string) => void;
   toggleTheme: () => void;
@@ -164,6 +165,10 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
     ].slice(0, RECENT_CHAPTER_LIMIT));
   }, []);
 
+  const clearRecentChapters = useCallback(() => {
+    setRecentChapters([]);
+  }, []);
+
   const toggleChapterComplete = useCallback((chapterSlug: string) => {
     setCompletedChapters((current) => {
       const next = new Set(current);
@@ -200,6 +205,7 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
       recentChapters,
       theme,
       recordRecentChapter,
+      clearRecentChapters,
       toggleChapterBookmark,
       toggleChapterComplete,
       toggleTheme,
@@ -211,6 +217,7 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
       recentChapters,
       theme,
       recordRecentChapter,
+      clearRecentChapters,
       toggleChapterBookmark,
       toggleChapterComplete,
       toggleTheme,
