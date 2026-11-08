@@ -5,8 +5,10 @@ import { useLearningState } from "@/components/LearningStateProvider";
 
 export default function ChapterProgressButton({
   chapterSlug,
+  chapterPath,
 }: {
   chapterSlug: string;
+  chapterPath: string;
 }) {
   const {
     bookmarkedChapters,
@@ -24,7 +26,7 @@ export default function ChapterProgressButton({
         type="button"
         disabled={!hasLoaded}
         aria-pressed={isComplete}
-        onClick={() => toggleChapterComplete(chapterSlug)}
+        onClick={() => toggleChapterComplete(chapterSlug, chapterPath)}
         className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition disabled:cursor-wait disabled:opacity-60 ${
           isComplete
             ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
