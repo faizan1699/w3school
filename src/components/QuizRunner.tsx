@@ -13,7 +13,10 @@ interface QuizRunnerProps {
   quiz: PublicQuiz;
 }
 
-function isQuizAttemptResult(value: unknown): value is QuizAttemptResult {
+function isQuizAttemptResult(
+  value: unknown,
+  quiz: PublicQuiz,
+): value is QuizAttemptResult {
   if (typeof value !== "object" || value === null) {
     return false;
   }
@@ -24,7 +27,21 @@ function isQuizAttemptResult(value: unknown): value is QuizAttemptResult {
     typeof result.correctCount === "number" &&
     typeof result.totalQuestions === "number" &&
     typeof result.score === "number" &&
-    typeof result.passed === "boolean"
+    typeof result.passed === "boolean" &&
+    Array.isArray(result.review) &&
+    result.review.length === quiz.questions.length &&
+    result.review.every(
+      (item, index) =>
+        typeof item === "object" &&
+        item !== null &&
+        "id" in item &&
+        item.id === quiz.questions[index].id &&
+        "correctIndex" in item &&
+        typeof item.correctIndex === "number" &&
+        Number.isInteger(item.correctIndex) &&
+        item.correctIndex >= 0 &&
+        item.correctIndex < quiz.questions[index].options.length,
+    )
   );
 }
 
@@ -80,7 +97,7 @@ export default function QuizRunner({
             "Your quiz could not be saved. Please try again.",
         );
       }
-      if (!isQuizAttemptResult(payload)) {
+      if (!isQuizAttemptResult(payload, quiz)) {
         throw new Error("The quiz service returned an invalid result.");
       }
 
@@ -113,12 +130,17 @@ export default function QuizRunner({
           Select one answer for each question, then submit your quiz. A score of
           75 percent is required to pass.
         </p>
-        {quiz.questions.map((item, index) => (
-          <fieldset
-            key={item.id}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
-            disabled={Boolean(result) || isSubmitting}
-          >
+        {quiz.questions.map((item, index) => {
+          const correctIndex = result?.review[index]?.correctIndex;
+          const answeredCorrectly =
+            correctIndex !== undefined && answers[item.id] === correctIndex;
+
+          return (
+            <fieldset
+              key={item.id}
+              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+              disabled={Boolean(result) || isSubmitting}
+            >
             <legend className="sr-only">Question {index + 1}</legend>
             <div className="flex items-start gap-3">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-sm font-bold text-emerald-700">
@@ -131,13 +153,18 @@ export default function QuizRunner({
                 <div className="mt-4 grid gap-2 sm:grid-cols-2">
                   {item.options.map((option, optionIndex) => {
                     const selected = answers[item.id] === optionIndex;
+                    const isCorrectAnswer = correctIndex === optionIndex;
                     return (
                       <label
                         key={option}
                         className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition ${
-                          selected
+                          result && isCorrectAnswer
                             ? "border-emerald-500 bg-emerald-50 text-emerald-950"
-                            : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white"
+                            : result && selected
+                              ? "border-red-300 bg-red-50 text-red-900"
+                              : selected
+                                ? "border-emerald-500 bg-emerald-50 text-emerald-950"
+                                : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white"
                         }`}
                       >
                         <input
@@ -158,10 +185,24 @@ export default function QuizRunner({
                     );
                   })}
                 </div>
+                {result && (
+                  <p
+                    className={`mt-3 text-sm font-semibold ${
+                      answeredCorrectly ? "text-emerald-700" : "text-amber-800"
+                    }`}
+                  >
+                    {answeredCorrectly
+                      ? "Correct"
+                      : `Correct answer: ${
+                          item.options[correctIndex ?? 0]
+                        }`}
+                  </p>
+                )}
               </div>
             </div>
-          </fieldset>
-        ))}
+            </fieldset>
+          );
+        })}
 
         {error && (
           <p

@@ -15,6 +15,12 @@ export interface QuizAttemptResult {
   totalQuestions: number;
   score: number;
   passed: boolean;
+  review: QuizAnswerReview[];
+}
+
+export interface QuizAnswerReview {
+  id: string;
+  correctIndex: number;
 }
 
 export interface QuizAttemptSummary {
