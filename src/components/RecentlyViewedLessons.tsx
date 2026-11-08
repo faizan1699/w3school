@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Clock3 } from "lucide-react";
+import { ArrowRight, Clock3, Trash2 } from "lucide-react";
 import { useLearningState } from "@/components/LearningStateProvider";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 
 export default function RecentlyViewedLessons() {
-  const { hasLoaded, recentChapters } = useLearningState();
+  const { clearRecentChapters, hasLoaded, recentChapters } = useLearningState();
 
   if (!hasLoaded || recentChapters.length === 0) {
     return null;
@@ -41,7 +41,7 @@ export default function RecentlyViewedLessons() {
           <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
             <Clock3 aria-hidden="true" className="h-5 w-5" />
           </span>
-          <div>
+          <div className="min-w-0 flex-1">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
               Pick up where you left off
             </p>
@@ -52,6 +52,14 @@ export default function RecentlyViewedLessons() {
               Recently viewed lessons
             </h2>
           </div>
+          <button
+            type="button"
+            onClick={clearRecentChapters}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+          >
+            <Trash2 aria-hidden="true" className="h-4 w-4" />
+            Clear history
+          </button>
         </div>
 
         <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
