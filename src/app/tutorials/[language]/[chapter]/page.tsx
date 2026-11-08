@@ -8,7 +8,7 @@ import ChapterProgressButton from "@/components/ChapterProgressButton";
 import RecentlyViewedTracker from "@/components/RecentlyViewedTracker";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
-import { ChevronLeft, ChevronRight, Home, Lightbulb } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock3, Home, Lightbulb } from "lucide-react";
 
 interface PageProps {
   params: Promise<{
@@ -38,6 +38,21 @@ export default async function TutorialChapterPage({ params }: PageProps) {
   }
 
   const currentChapter = chapters[currentChapterIndex];
+  const readingText = [
+    currentChapter.summary,
+    ...currentChapter.content.flatMap((section) => [
+      section.heading,
+      ...section.description,
+      section.example?.description ?? "",
+      ...(section.notes ?? []),
+      section.exercise?.question ?? "",
+      section.exercise?.hint ?? "",
+    ]),
+  ].join(" ");
+  const readingMinutes = Math.max(
+    1,
+    Math.ceil(readingText.trim().split(/\s+/).filter(Boolean).length / 200),
+  );
   const prevChapter = currentChapterIndex > 0 ? chapters[currentChapterIndex - 1] : null;
   const nextChapter = currentChapterIndex < chapters.length - 1 ? chapters[currentChapterIndex + 1] : null;
 
@@ -91,6 +106,10 @@ export default async function TutorialChapterPage({ params }: PageProps) {
           <h1 className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight mb-3">
             {currentChapter.title}
           </h1>
+          <p className="mb-3 inline-flex items-center gap-1.5 text-sm text-gray-500">
+            <Clock3 aria-hidden="true" className="h-4 w-4" />
+            <span>{readingMinutes} min read</span>
+          </p>
           <p className="text-gray-700 text-base leading-relaxed bg-[#D9EEE1] p-4 rounded-lg border-l-4 border-[#04AA6D]">
             {currentChapter.summary}
           </p>
