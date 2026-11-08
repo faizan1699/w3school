@@ -5,6 +5,7 @@ import Sidebar from "@/components/Sidebar";
 import CodePlayground from "@/components/CodePlayground";
 import QuizExercise from "@/components/QuizExercise";
 import ChapterProgressButton from "@/components/ChapterProgressButton";
+import LessonNotes from "@/components/LessonNotes";
 import RecentlyViewedTracker from "@/components/RecentlyViewedTracker";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
@@ -116,6 +117,10 @@ export default async function TutorialChapterPage({ params }: PageProps) {
           <div className="mt-4">
             <ChapterProgressButton chapterSlug={currentChapter.slug} />
           </div>
+          <LessonNotes
+            key={`${language}/${chapter}`}
+            storageKey={`w3school.lesson-notes.${language}/${chapter}`}
+          />
         </div>
 
         {/* Chapter Sections */}
