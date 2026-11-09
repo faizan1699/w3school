@@ -68,15 +68,6 @@ export default function Footer() {
             <p className="mb-3 text-xs leading-6 text-slate-500">
               Explore the source code and follow project changes on GitHub.
             </p>
-            <a
-              href="https://github.com/faizan1699/w3school"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
-            >
-              <GitBranch className="w-4 h-4" />
-              <span>faizan1699/w3school</span>
-            </a>
           </div>
         </div>
 

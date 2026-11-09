@@ -4,32 +4,32 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  ArrowUpRight,
-  Award,
-  BookOpen,
-  Bookmark,
-  ChartNoAxesColumnIncreasing,
-  ClipboardList,
-  Code2,
-  Menu,
-  Moon,
-  Sun,
-  X,
-} from "lucide-react";
+  FiArrowUpRight,
+  FiAward,
+  FiBarChart2,
+  FiBookOpen,
+  FiBookmark,
+  FiClipboard,
+  FiCode,
+  FiMenu,
+  FiMoon,
+  FiSun,
+  FiX,
+} from "react-icons/fi";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import TutorialSearch from "@/components/TutorialSearch";
 import { useLearningState } from "@/components/LearningStateProvider";
 
 const primaryLinks = [
-  { href: "/tutorials/python/python-intro", label: "Learn", icon: BookOpen },
-  { href: "/exercises", label: "Practice", icon: Code2 },
-  { href: "/progress", label: "Progress", icon: ChartNoAxesColumnIncreasing },
-  { href: "/certificates", label: "Certificates", icon: Award },
+  { href: "/tutorials/python/python-intro", label: "Learn", icon: FiBookOpen },
+  { href: "/exercises", label: "Practice", icon: FiCode },
+  { href: "/progress", label: "Progress", icon: FiBarChart2 },
+  { href: "/certificates", label: "Certificates", icon: FiAward },
 ];
 
 const learningLinks = [
-  { href: "/reports", label: "Reports", icon: ClipboardList },
-  { href: "/bookmarks", label: "Saved lessons", icon: Bookmark },
+  { href: "/reports", label: "Reports", icon: FiClipboard },
+  { href: "/bookmarks", label: "Saved lessons", icon: FiBookmark },
 ];
 
 export default function Navbar() {
@@ -134,20 +134,11 @@ export default function Navbar() {
             className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
           >
             {theme === "light" ? (
-              <Moon aria-hidden="true" className="h-4 w-4" />
+              <FiMoon aria-hidden="true" className="h-4 w-4" />
             ) : (
-              <Sun aria-hidden="true" className="h-4 w-4" />
+              <FiSun aria-hidden="true" className="h-4 w-4" />
             )}
           </button>
-          <a
-            href="https://github.com/faizan1699/w3school"
-            target="_blank"
-            rel="noreferrer"
-            className="hidden items-center gap-1.5 rounded-xl bg-slate-950 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 sm:inline-flex"
-          >
-            GitHub
-            <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-          </a>
           <button
             type="button"
             onClick={() => setMobileMenuOpen((open) => !open)}
@@ -156,9 +147,9 @@ export default function Navbar() {
             className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50 xl:hidden"
           >
             {mobileMenuOpen ? (
-              <X aria-hidden="true" className="h-4 w-4" />
+              <FiX aria-hidden="true" className="h-4 w-4" />
             ) : (
-              <Menu aria-hidden="true" className="h-4 w-4" />
+              <FiMenu aria-hidden="true" className="h-4 w-4" />
             )}
           </button>
         </div>
