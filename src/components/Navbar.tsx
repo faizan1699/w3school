@@ -1,12 +1,36 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Moon, Sun, Menu, X, BookOpen, Code, Award, Bookmark, ChartNoAxesColumnIncreasing, ClipboardList } from "lucide-react";
+import {
+  ArrowUpRight,
+  Award,
+  BookOpen,
+  Bookmark,
+  ChartNoAxesColumnIncreasing,
+  ClipboardList,
+  Code2,
+  Menu,
+  Moon,
+  Sun,
+  X,
+} from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import TutorialSearch from "@/components/TutorialSearch";
 import { useLearningState } from "@/components/LearningStateProvider";
+
+const primaryLinks = [
+  { href: "/tutorials/python/python-intro", label: "Learn", icon: BookOpen },
+  { href: "/exercises", label: "Practice", icon: Code2 },
+  { href: "/progress", label: "Progress", icon: ChartNoAxesColumnIncreasing },
+  { href: "/certificates", label: "Certificates", icon: Award },
+];
+
+const learningLinks = [
+  { href: "/reports", label: "Reports", icon: ClipboardList },
+  { href: "/bookmarks", label: "Saved lessons", icon: Bookmark },
+];
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -39,171 +63,180 @@ export default function Navbar() {
     return () => document.removeEventListener("keydown", handleSearchShortcut);
   }, []);
 
+  const closeMobileMenu = () => setMobileMenuOpen(false);
+
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#282A35] text-white shadow-md">
-      {/* Top Main Navbar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-14">
-          {/* Logo & Main Nav */}
-          <div className="flex items-center space-x-6">
-            <Link href="/" className="flex items-center space-x-2 group">
-              <div className="w-10 h-10 bg-[#04AA6D] rounded flex items-center justify-center font-bold text-2xl text-white tracking-tighter group-hover:bg-[#059862] transition">
-                W3
-              </div>
-              <span className="font-bold text-xl tracking-tight hidden sm:inline-block">
-                w3schools<span className="text-[#04AA6D]">.clone</span>
-              </span>
+    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 text-slate-800 shadow-sm shadow-slate-900/[0.03] backdrop-blur-xl">
+      <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center gap-5 px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="group flex shrink-0 items-center gap-2.5">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-sm font-black tracking-tight text-white shadow-sm shadow-emerald-900/20 transition group-hover:bg-emerald-700">
+            W3
+          </span>
+          <span className="text-[17px] font-extrabold tracking-tight text-slate-900">
+            w3schools<span className="text-emerald-600">.clone</span>
+          </span>
+        </Link>
+
+        <nav
+          aria-label="Main navigation"
+          className="hidden items-center gap-1 xl:flex"
+        >
+          {primaryLinks.map(({ href, label, icon: Icon }) => {
+            const active =
+              (label === "Learn" && pathname.startsWith("/tutorials")) ||
+              (label !== "Learn" && pathname.startsWith(href));
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition ${
+                  active
+                    ? "bg-emerald-50 text-emerald-800"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
+                }`}
+              >
+                <Icon aria-hidden="true" className="h-4 w-4" />
+                {label}
+              </Link>
+            );
+          })}
+          <div className="mx-1 h-5 w-px bg-slate-200" />
+          {learningLinks.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={pathname.startsWith(href) ? "page" : undefined}
+              className={`rounded-lg px-2.5 py-2 text-sm font-medium transition ${
+                pathname.startsWith(href)
+                  ? "text-emerald-800"
+                  : "text-slate-500 hover:text-slate-900"
+              }`}
+            >
+              {label}
             </Link>
+          ))}
+        </nav>
 
-            <nav className="hidden md:flex items-center space-x-1 text-sm font-medium">
-              <Link
-                href="/tutorials/python/python-intro"
-                className="px-3 py-2 rounded hover:bg-[#1d2a35] hover:text-[#04AA6D] transition flex items-center space-x-1"
-              >
-                <BookOpen className="w-4 h-4" />
-                <span>Tutorials</span>
-              </Link>
-              <Link
-                href="/exercises"
-                className="px-3 py-2 rounded hover:bg-[#1d2a35] hover:text-[#04AA6D] transition flex items-center space-x-1"
-              >
-                <Code className="w-4 h-4" />
-                <span>Exercises</span>
-              </Link>
-              <Link
-                href="/certificates"
-                className="px-3 py-2 rounded hover:bg-[#1d2a35] hover:text-[#04AA6D] transition flex items-center space-x-1"
-              >
-                <Award className="w-4 h-4" />
-                <span>Certificates</span>
-              </Link>
-              <Link
-                href="/reports"
-                className="px-3 py-2 rounded hover:bg-[#1d2a35] hover:text-[#04AA6D] transition flex items-center space-x-1"
-              >
-                <ClipboardList className="w-4 h-4" />
-                <span>Reports</span>
-              </Link>
-              <Link
-                href="/progress"
-                className="flex items-center space-x-1 rounded px-3 py-2 transition hover:bg-[#1d2a35] hover:text-[#04AA6D]"
-              >
-                <ChartNoAxesColumnIncreasing className="h-4 w-4" />
-                <span>Progress</span>
-              </Link>
-              <Link
-                href="/bookmarks"
-                className="flex items-center space-x-1 rounded px-3 py-2 transition hover:bg-[#1d2a35] hover:text-[#04AA6D]"
-              >
-                <Bookmark className="h-4 w-4" />
-                <span>Saved</span>
-              </Link>
-            </nav>
-          </div>
+        <div className="ml-auto hidden w-full max-w-[15rem] lg:block">
+          <TutorialSearch
+            className="w-full"
+            inputClassName="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-3.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-emerald-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+            placeholder="Search lessons..."
+          />
+        </div>
 
-          {/* Search bar & Action Buttons */}
-          <div className="flex items-center space-x-3">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
-              className="rounded-full p-2 text-gray-300 transition hover:bg-[#1d2a35] hover:text-white"
-            >
-              {theme === "light" ? (
-                <Moon aria-hidden="true" className="h-4 w-4" />
-              ) : (
-                <Sun aria-hidden="true" className="h-4 w-4" />
-              )}
-            </button>
-            <TutorialSearch
-              className="hidden w-64 lg:block"
-              inputClassName="w-full rounded-full bg-[#1d2a35] py-2 pl-4 pr-10 text-sm text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#04AA6D]"
-              placeholder="Search tutorials..."
-            />
-
-            <a
-              href="https://github.com/faizan1699/w3school"
-              target="_blank"
-              rel="noreferrer"
-              className="bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-semibold px-4 py-1.5 rounded-full transition shadow"
-            >
-              GitHub
-            </a>
-
-            {/* Mobile menu trigger */}
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded hover:bg-[#1d2a35] text-gray-300"
-            >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
+        <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+          >
+            {theme === "light" ? (
+              <Moon aria-hidden="true" className="h-4 w-4" />
+            ) : (
+              <Sun aria-hidden="true" className="h-4 w-4" />
+            )}
+          </button>
+          <a
+            href="https://github.com/faizan1699/w3school"
+            target="_blank"
+            rel="noreferrer"
+            className="hidden items-center gap-1.5 rounded-xl bg-slate-950 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 sm:inline-flex"
+          >
+            GitHub
+            <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+          </a>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50 xl:hidden"
+          >
+            {mobileMenuOpen ? (
+              <X aria-hidden="true" className="h-4 w-4" />
+            ) : (
+              <Menu aria-hidden="true" className="h-4 w-4" />
+            )}
+          </button>
         </div>
       </div>
 
-      {/* Sub Navbar: Languages Bar */}
-      <div className="bg-[#1d2a35] border-t border-[#38444d] overflow-x-auto scrollbar-none">
-        <div className="max-w-7xl mx-auto px-4 flex items-center space-x-1 text-xs font-semibold py-1">
+      <nav
+        aria-label="Learning paths"
+        className="hidden overflow-x-auto border-t border-slate-100 bg-slate-50/80 md:block"
+      >
+        <div className="mx-auto flex max-w-7xl items-center gap-1 px-4 py-1.5 sm:px-6 lg:px-8">
           <Link
             href="/"
-            className={`px-3 py-1.5 rounded whitespace-nowrap transition ${
-              pathname === "/" ? "bg-[#04AA6D] text-white" : "hover:bg-[#282a35] text-gray-200"
+            aria-current={pathname === "/" ? "page" : undefined}
+            className={`mr-1 rounded-lg px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider transition ${
+              pathname === "/"
+                ? "bg-emerald-600 text-white"
+                : "text-slate-500 hover:bg-white hover:text-slate-900"
             }`}
           >
-            HOME
+            Home
           </Link>
-
-          {AVAILABLE_LANGUAGES.map((lang) => {
-            const isActive = pathname.startsWith(`/tutorials/${lang.slug}`);
-            const isCompleted = lang.status === "completed";
-
+          {AVAILABLE_LANGUAGES.map((language) => {
+            const active = pathname.startsWith(`/tutorials/${language.slug}`);
             return (
               <Link
-                key={lang.id}
-                href={`/tutorials/${lang.slug}/${lang.defaultChapter}`}
-                className={`px-3 py-1.5 rounded whitespace-nowrap transition flex items-center space-x-1.5 ${
-                  isActive
-                    ? "bg-[#04AA6D] text-white"
-                    : isCompleted
-                    ? "hover:bg-[#282a35] text-white font-bold"
-                    : "text-gray-400 hover:text-gray-200 hover:bg-[#282a35]"
+                key={language.id}
+                href={`/tutorials/${language.slug}/${language.defaultChapter}`}
+                aria-current={active ? "page" : undefined}
+                className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${
+                  active
+                    ? "bg-white text-emerald-800 shadow-sm ring-1 ring-slate-200"
+                    : "text-slate-500 hover:bg-white hover:text-slate-900"
                 }`}
               >
-                <span>{lang.name.toUpperCase()}</span>
-                {isCompleted && (
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                )}
+                {language.name}
               </Link>
             );
           })}
         </div>
-      </div>
+      </nav>
 
-      {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#282a35] border-t border-[#38444d] px-4 py-4 space-y-2">
-          <TutorialSearch
-            inputClassName="w-full rounded-lg bg-[#1d2a35] py-2.5 pl-4 pr-10 text-sm text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#04AA6D]"
-            placeholder="Search any tutorial..."
-          />
-          <div className="grid grid-cols-2 gap-2">
-            <Link href="/exercises" onClick={() => setMobileMenuOpen(false)} className="rounded bg-[#1d2a35] p-2 text-sm text-gray-200 hover:bg-[#04AA6D]">Exercises</Link>
-            <Link href="/certificates" onClick={() => setMobileMenuOpen(false)} className="rounded bg-[#1d2a35] p-2 text-sm text-gray-200 hover:bg-[#04AA6D]">Certificates</Link>
-            <Link href="/reports" onClick={() => setMobileMenuOpen(false)} className="rounded bg-[#1d2a35] p-2 text-sm text-gray-200 hover:bg-[#04AA6D]">Reports</Link>
-            <Link href="/progress" onClick={() => setMobileMenuOpen(false)} className="rounded bg-[#1d2a35] p-2 text-sm text-gray-200 hover:bg-[#04AA6D]">Progress</Link>
-            <Link href="/bookmarks" onClick={() => setMobileMenuOpen(false)} className="rounded bg-[#1d2a35] p-2 text-sm text-gray-200 hover:bg-[#04AA6D]">Saved lessons</Link>
+        <div className="max-h-[calc(100vh-4.25rem)] overflow-y-auto border-t border-slate-200 bg-white p-4 shadow-xl xl:hidden">
+          <div className="mb-4">
+            <TutorialSearch
+              className="w-full"
+              inputClassName="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-400 focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+              placeholder="Search any lesson..."
+            />
           </div>
-          <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Languages</div>
+          <nav aria-label="Mobile main navigation" className="grid grid-cols-2 gap-2">
+            {[...primaryLinks, ...learningLinks].map(
+              ({ href, label, icon: Icon }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={closeMobileMenu}
+                  className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
+                >
+                  <Icon aria-hidden="true" className="h-4 w-4" />
+                  {label}
+                </Link>
+              ),
+            )}
+          </nav>
+          <div className="mb-2 mt-5 text-xs font-bold uppercase tracking-wider text-slate-400">
+            Learning paths
+          </div>
           <div className="grid grid-cols-2 gap-2">
-            {AVAILABLE_LANGUAGES.map((lang) => (
+            {AVAILABLE_LANGUAGES.map((language) => (
               <Link
-                key={lang.id}
-                href={`/tutorials/${lang.slug}/${lang.defaultChapter}`}
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center space-x-2 p-2 rounded bg-[#1d2a35] text-sm text-gray-200 hover:bg-[#04AA6D] hover:text-white"
+                key={language.id}
+                href={`/tutorials/${language.slug}/${language.defaultChapter}`}
+                onClick={closeMobileMenu}
+                className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-800"
               >
-                <span>{lang.icon}</span>
-                <span>{lang.name}</span>
+                <span aria-hidden="true">{language.icon}</span>
+                {language.name}
               </Link>
             ))}
           </div>
