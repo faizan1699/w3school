@@ -25,6 +25,27 @@ export default function CodePlayground({
   );
 
   const isWebMarkup = language === "html" || language === "css";
+  const previewDocument =
+    language === "css"
+      ? `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>${code.replace(/<\/style/gi, "<\\/style")}</style>
+  </head>
+  <body>
+    <h1>CSS Preview</h1>
+    <p>Edit the CSS to see how styles affect this sample content.</p>
+    <div class="preview-card">
+      <h2>Sample card</h2>
+      <p>Use CSS to change colors, spacing, borders, and layout.</p>
+      <a href="#">Sample link</a>
+    </div>
+    <button type="button">Sample button</button>
+  </body>
+</html>`
+      : code;
 
   const handleRun = () => {
     setIsRunning(true);
@@ -139,10 +160,12 @@ export default function CodePlayground({
 
       {/* Editor or Preview View */}
       {viewMode === "preview" && isWebMarkup ? (
-        <div className="p-4 bg-white min-h-[140px] border-b border-gray-200">
-          <div
-            dangerouslySetInnerHTML={{ __html: code }}
-            className="prose max-w-none text-gray-900"
+        <div className="border-b border-gray-200 bg-white p-2">
+          <iframe
+            title={`${title} live preview`}
+            sandbox=""
+            srcDoc={previewDocument}
+            className="min-h-[240px] w-full rounded border border-gray-200 bg-white"
           />
         </div>
       ) : (
