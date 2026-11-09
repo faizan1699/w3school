@@ -64,7 +64,7 @@ export default async function TutorialChapterPage({ params }: PageProps) {
       <Sidebar languageSlug={language} chapters={chapters} />
 
       {/* Main Content Area */}
-      <article className="flex-1 max-w-4xl px-4 sm:px-8 py-8 overflow-x-hidden">
+      <article className="mx-auto flex-1 max-w-4xl px-4 sm:px-8 py-8 overflow-x-hidden">
         {/* Breadcrumb Navigation */}
         <nav className="flex items-center space-x-2 text-xs text-gray-500 mb-6 font-medium">
           <Link href="/" className="hover:text-[#04AA6D] flex items-center space-x-1">
