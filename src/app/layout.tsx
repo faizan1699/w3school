@@ -16,6 +16,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <script
+          // Applies the saved (or system) theme before first paint to avoid a flash of light theme.
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("w3school.theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="min-h-screen flex flex-col bg-white text-gray-900 antialiased">
         <LearningStateProvider>
           <Navbar />
