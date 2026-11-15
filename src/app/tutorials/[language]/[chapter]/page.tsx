@@ -108,8 +108,7 @@ export default async function TutorialChapterPage({ params }: PageProps) {
         <div className="mb-8">
           <h1 className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight mb-3">
             {currentChapter.title}
-          </h1>
-          <p className="mb-3 inline-flex items-center gap-1.5 text-sm text-gray-500">
+          </h1>          <p className="mb-3 inline-flex items-center gap-1.5 text-sm text-gray-500">
             <Clock3 aria-hidden="true" className="h-4 w-4" />
             <span>{readingMinutes} min read</span>
           </p>
@@ -127,6 +126,31 @@ export default async function TutorialChapterPage({ params }: PageProps) {
             storageKey={`w3school.lesson-notes.${language}/${chapter}`}
           />
         </div>
+
+        {/* On This Page */}
+        <nav
+          aria-label="On this page"
+          className="mb-10 rounded-xl border border-gray-200 bg-gray-50 p-4"
+        >
+          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-gray-500">
+            On this page
+          </p>
+          <ul className="grid gap-1 sm:grid-cols-2">
+            {currentChapter.content.map((section, idx) => (
+              <li key={idx}>
+                <a
+                  href={`#section-${idx}`}
+                  className="inline-flex items-center gap-2 rounded px-1.5 py-1 text-sm text-gray-600 transition hover:text-[#04AA6D]"
+                >
+                  <span aria-hidden="true" className="text-gray-400">
+                    §
+                  </span>
+                  {section.heading}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         {/* Chapter Sections */}
         <div className="space-y-10">
