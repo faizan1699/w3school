@@ -1,16 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Circle, Trophy } from "lucide-react";
+import { useRef, useState } from "react";
+import { ArrowRight, CheckCircle2, Circle, Download, Flame, Trophy, Upload } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import { useLearningState } from "@/components/LearningStateProvider";
+import { exportLearningData, importLearningData } from "@/lib/learning-data";
 
 export default function ProgressPage() {
   const {
     completedChapters,
     completionHistory,
     hasLoaded,
+    learningStreak,
     setWeeklyGoal,
     weeklyGoal,
   } = useLearningState();
@@ -49,6 +52,34 @@ export default function ProgressPage() {
       ),
     ),
   ).length;
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [dataMessage, setDataMessage] = useState<string | null>(null);
+
+  const handleExport = () => {
+    const backup = exportLearningData();
+    const blob = new Blob([JSON.stringify(backup, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `w3school-learning-backup-${backup.exportedAt.slice(0, 10)}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setDataMessage("Backup downloaded. Keep it safe to restore later.");
+  };
+
+  const handleImport = async (file: File) => {
+    try {
+      const count = importLearningData(await file.text());
+      window.location.reload();
+      setDataMessage(`Restored ${count} saved items from backup.`);
+    } catch (error) {
+      setDataMessage(
+        error instanceof Error ? error.message : "Import failed. Try again.",
+      );
+    }
+  };
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-12 sm:py-16">
@@ -89,6 +120,19 @@ export default function ProgressPage() {
             }}
           />
         </div>
+        {hasLoaded && (
+          <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-orange-300/30 bg-orange-400/10 px-3.5 py-1.5 text-sm font-semibold text-orange-200">
+            <Flame
+              aria-hidden="true"
+              className={`h-4 w-4 ${learningStreak > 0 ? "text-orange-400" : "text-slate-400"}`}
+            />
+            <span>
+              {learningStreak === 0
+                ? "No streak yet — complete a lesson today"
+                : `${learningStreak}-day streak${learningStreak >= 7 ? " 🔥" : ""}`}
+            </span>
+          </div>
+        )}
       </header>
 
       <section
@@ -147,6 +191,57 @@ export default function ProgressPage() {
         {hasLoaded && weeklyCompletedCount >= weeklyGoal && (
           <p className="mt-3 text-sm font-semibold text-emerald-700">
             Weekly goal reached. Great work!
+          </p>
+        )}
+      </section>
+
+      <section
+        aria-labelledby="backup-heading"
+        className="mb-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+      >
+        <h2 id="backup-heading" className="text-lg font-bold text-slate-900">
+          Backup &amp; restore
+        </h2>
+        <p className="mt-1 text-sm text-slate-600">
+          Progress is saved in this browser only. Download a backup file to move
+          your progress to another device.
+        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={handleExport}
+            disabled={!hasLoaded}
+            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+          >
+            <Download aria-hidden="true" className="h-4 w-4" />
+            Export backup
+          </button>
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={!hasLoaded}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 disabled:opacity-60"
+          >
+            <Upload aria-hidden="true" className="h-4 w-4" />
+            Import backup
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) {
+                handleImport(file);
+              }
+              event.target.value = "";
+            }}
+          />
+        </div>
+        {dataMessage && (
+          <p className="mt-3 text-sm font-medium text-slate-700" role="status">
+            {dataMessage}
           </p>
         )}
       </section>

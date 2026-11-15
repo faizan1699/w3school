@@ -25,9 +25,26 @@ body {
   outline-offset: 3px;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 html[data-theme="dark"] {
   color-scheme: dark;
   background: #0f172a;
+}
+
+/* Reader text size scaling (small / medium / large) */
+html[data-font-size="small"] {
+  font-size: 14px;
+}
+
+html[data-font-size="medium"] {
+  font-size: 16px;
+}
+
+html[data-font-size="large"] {
+  font-size: 18px;
 }
 
 html[data-theme="dark"] body,
