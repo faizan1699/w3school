@@ -27,8 +27,14 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen flex flex-col bg-white text-gray-900 antialiased">
         <LearningStateProvider>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-emerald-600 focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white"
+          >
+            Skip to content
+          </a>
           <Navbar />
-          <main className="flex-1">{children}</main>
+          <main id="main-content" className="flex-1">{children}</main>
           <Footer />
           <BackToTopButton />
         </LearningStateProvider>
