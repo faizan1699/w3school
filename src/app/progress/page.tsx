@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Circle, Trophy } from "lucide-react";
+import { ArrowRight, CheckCircle2, Circle, Flame, Trophy } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import { useLearningState } from "@/components/LearningStateProvider";
@@ -11,6 +11,7 @@ export default function ProgressPage() {
     completedChapters,
     completionHistory,
     hasLoaded,
+    learningStreak,
     setWeeklyGoal,
     weeklyGoal,
   } = useLearningState();
@@ -89,6 +90,19 @@ export default function ProgressPage() {
             }}
           />
         </div>
+        {hasLoaded && (
+          <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-orange-300/30 bg-orange-400/10 px-3.5 py-1.5 text-sm font-semibold text-orange-200">
+            <Flame
+              aria-hidden="true"
+              className={`h-4 w-4 ${learningStreak > 0 ? "text-orange-400" : "text-slate-400"}`}
+            />
+            <span>
+              {learningStreak === 0
+                ? "No streak yet — complete a lesson today"
+                : `${learningStreak}-day streak${learningStreak >= 7 ? " 🔥" : ""}`}
+            </span>
+          </div>
+        )}
       </header>
 
       <section
