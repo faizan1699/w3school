@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 
+
 const COMPLETED_CHAPTERS_KEY = "w3school.completed-chapters";
 const COMPLETION_HISTORY_KEY = "w3school.completion-history";
 const BOOKMARKED_CHAPTERS_KEY = "w3school.bookmarked-chapters";
@@ -35,6 +36,7 @@ interface LearningState {
   completedChapters: Set<string>;
   completionHistory: CompletionRecord[];
   hasLoaded: boolean;
+  learningStreak: number;
   recentChapters: string[];
   theme: Theme;
   weeklyGoal: number;
@@ -379,12 +381,18 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
     setTheme((current) => (current === "light" ? "dark" : "light"));
   }, []);
 
+  const learningStreak = useMemo(
+    () => calculateLearningStreak(completionHistory),
+    [completionHistory],
+  );
+
   const value = useMemo(
     () => ({
       bookmarkedChapters,
       completedChapters,
       completionHistory,
       hasLoaded,
+      learningStreak,
       recentChapters,
       theme,
       weeklyGoal,
@@ -400,6 +408,7 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
       completedChapters,
       completionHistory,
       hasLoaded,
+      learningStreak,
       recentChapters,
       theme,
       weeklyGoal,
