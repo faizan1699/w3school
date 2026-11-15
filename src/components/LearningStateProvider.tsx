@@ -381,6 +381,30 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
     setTheme((current) => (current === "light" ? "dark" : "light"));
   }, []);
 
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if (
+        (!event.ctrlKey && !event.metaKey) ||
+        !event.shiftKey ||
+        event.altKey ||
+        event.key.toLowerCase() !== "l"
+      ) {
+        return;
+      }
+
+      const activeTag = (event.target as HTMLElement | null)?.tagName;
+      if (activeTag === "INPUT" || activeTag === "TEXTAREA") {
+        return;
+      }
+
+      event.preventDefault();
+      setTheme((current) => (current === "light" ? "dark" : "light"));
+    };
+
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
+
   const learningStreak = useMemo(
     () => calculateLearningStreak(completionHistory),
     [completionHistory],
