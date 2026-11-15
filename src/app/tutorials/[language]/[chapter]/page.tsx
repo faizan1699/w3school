@@ -7,6 +7,7 @@ import QuizExercise from "@/components/QuizExercise";
 import ChapterProgressButton from "@/components/ChapterProgressButton";
 import LessonNotes from "@/components/LessonNotes";
 import RecentlyViewedTracker from "@/components/RecentlyViewedTracker";
+import ReadingProgressBar from "@/components/ReadingProgressBar";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { ChevronLeft, ChevronRight, Clock3, Home, Lightbulb } from "lucide-react";
@@ -59,6 +60,7 @@ export default async function TutorialChapterPage({ params }: PageProps) {
 
   return (
     <div className="flex flex-col md:flex-row min-h-[calc(100vh-88px)] bg-white">
+      <ReadingProgressBar />
       <RecentlyViewedTracker chapterPath={`${language}/${chapter}`} />
       {/* Sidebar Navigation */}
       <Sidebar languageSlug={language} chapters={chapters} />

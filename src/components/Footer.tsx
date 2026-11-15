@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { GitBranch, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 
 export default function Footer() {
@@ -54,6 +54,7 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2 text-xs text-slate-500">
               <li><Link href="/exercises" className="transition hover:text-emerald-700">Exercises</Link></li>
+              <li><Link href="/quizzes" className="transition hover:text-emerald-700">Quizzes</Link></li>
               <li><Link href="/certificates" className="transition hover:text-emerald-700">Certificates</Link></li>
               <li><Link href="/reports" className="transition hover:text-emerald-700">Learning reports</Link></li>
               <li><Link href="/progress" className="transition hover:text-emerald-700">Learning progress</Link></li>
@@ -68,6 +69,20 @@ export default function Footer() {
             <p className="mb-3 text-xs leading-6 text-slate-500">
               Explore the source code and follow project changes on GitHub.
             </p>
+            <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-4">
+              <p className="text-xs font-bold text-emerald-900">
+                Ready to keep learning?
+              </p>
+              <p className="mt-1 text-xs leading-5 text-emerald-800/80">
+                Pick a learning path and track your streak today.
+              </p>
+              <Link
+                href="/tutorials/python/python-intro"
+                className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700"
+              >
+                Start learning
+              </Link>
+            </div>
           </div>
         </div>
 

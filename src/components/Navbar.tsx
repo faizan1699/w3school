@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  FiArrowUpRight,
   FiAward,
   FiBarChart2,
   FiBookOpen,
@@ -12,13 +11,11 @@ import {
   FiClipboard,
   FiCode,
   FiMenu,
-  FiMoon,
-  FiSun,
   FiX,
 } from "react-icons/fi";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import TutorialSearch from "@/components/TutorialSearch";
-import { useLearningState } from "@/components/LearningStateProvider";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const primaryLinks = [
   { href: "/tutorials/python/python-intro", label: "Learn", icon: FiBookOpen },
@@ -35,7 +32,6 @@ const learningLinks = [
 export default function Navbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { theme, toggleTheme } = useLearningState();
 
   useEffect(() => {
     const handleSearchShortcut = (event: KeyboardEvent) => {
@@ -127,18 +123,7 @@ export default function Navbar() {
         </div>
 
         <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
-          >
-            {theme === "light" ? (
-              <FiMoon aria-hidden="true" className="h-4 w-4" />
-            ) : (
-              <FiSun aria-hidden="true" className="h-4 w-4" />
-            )}
-          </button>
+          <ThemeToggle />
           <button
             type="button"
             onClick={() => setMobileMenuOpen((open) => !open)}
@@ -230,6 +215,12 @@ export default function Navbar() {
                 {language.name}
               </Link>
             ))}
+          </div>
+          <div className="mt-5 flex items-center justify-between border-t border-slate-200 pt-4">
+            <span className="text-sm font-semibold text-slate-700">
+              Color theme
+            </span>
+            <ThemeToggle />
           </div>
         </div>
       )}
