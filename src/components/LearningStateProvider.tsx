@@ -19,8 +19,11 @@ const WEEKLY_GOAL_KEY = "w3school.weekly-lesson-goal";
 const RECENT_CHAPTER_LIMIT = 5;
 const DEFAULT_WEEKLY_GOAL = 3;
 const MAX_WEEKLY_GOAL = 20;
+const SYSTEM_DARK_QUERY = "(prefers-color-scheme: dark)";
 
 type Theme = "light" | "dark";
+
+type ThemePreference = Theme | "system";
 
 interface CompletionRecord {
   chapterPath: string;
@@ -143,6 +146,27 @@ function readWeeklyGoal(): number {
   }
 }
 
+function readStoredTheme(): Theme | null {
+  try {
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme === "light" || savedTheme === "dark") {
+      return savedTheme;
+    }
+  } catch (error) {
+    console.error("Could not read the saved color theme.", error);
+  }
+  return null;
+}
+
+function readSystemTheme(): Theme {
+  try {
+    return window.matchMedia(SYSTEM_DARK_QUERY).matches ? "dark" : "light";
+  } catch (error) {
+    console.error("Could not read the system color theme.", error);
+    return "light";
+  }
+}
+
 export function LearningStateProvider({ children }: { children: ReactNode }) {
   const [completedChapters, setCompletedChapters] = useState<Set<string>>(
     () => new Set(),
@@ -164,14 +188,7 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
     setBookmarkedChapters(readChapterSet(BOOKMARKED_CHAPTERS_KEY, "bookmarks"));
     setRecentChapters(readRecentChapters());
     setWeeklyGoalState(readWeeklyGoal());
-    try {
-      const savedTheme = localStorage.getItem(THEME_KEY);
-      if (savedTheme === "light" || savedTheme === "dark") {
-        setTheme(savedTheme);
-      }
-    } catch (error) {
-      console.error("Could not read the saved color theme.", error);
-    }
+    setTheme(readStoredTheme() ?? readSystemTheme());
     setHasLoaded(true);
   }, []);
 
