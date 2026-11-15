@@ -16,6 +16,7 @@ const COMPLETION_HISTORY_KEY = "w3school.completion-history";
 const BOOKMARKED_CHAPTERS_KEY = "w3school.bookmarked-chapters";
 const RECENT_CHAPTERS_KEY = "w3school.recent-chapters";
 const THEME_KEY = "w3school.theme";
+const FONT_SIZE_KEY = "w3school.font-size";
 const WEEKLY_GOAL_KEY = "w3school.weekly-lesson-goal";
 const RECENT_CHAPTER_LIMIT = 5;
 const DEFAULT_WEEKLY_GOAL = 3;
@@ -23,6 +24,10 @@ const MAX_WEEKLY_GOAL = 20;
 const SYSTEM_DARK_QUERY = "(prefers-color-scheme: dark)";
 
 type Theme = "light" | "dark";
+
+type FontSize = "small" | "medium" | "large";
+
+const FONT_SIZES: FontSize[] = ["small", "medium", "large"];
 
 type ThemePreference = Theme | "system";
 
@@ -35,6 +40,7 @@ interface LearningState {
   bookmarkedChapters: Set<string>;
   completedChapters: Set<string>;
   completionHistory: CompletionRecord[];
+  fontSize: FontSize;
   hasLoaded: boolean;
   learningStreak: number;
   recentChapters: string[];
@@ -42,6 +48,7 @@ interface LearningState {
   weeklyGoal: number;
   recordRecentChapter: (chapterPath: string) => void;
   clearRecentChapters: () => void;
+  cycleFontSize: () => void;
   setWeeklyGoal: (goal: number) => void;
   toggleChapterComplete: (chapterSlug: string, chapterPath: string) => void;
   toggleChapterBookmark: (chapterSlug: string) => void;
@@ -199,6 +206,18 @@ function readSystemTheme(): Theme {
   }
 }
 
+function readFontSize(): FontSize {
+  try {
+    const saved = localStorage.getItem(FONT_SIZE_KEY);
+    if (saved === "small" || saved === "medium" || saved === "large") {
+      return saved;
+    }
+  } catch (error) {
+    console.error("Could not read the saved text size.", error);
+  }
+  return "medium";
+}
+
 export function LearningStateProvider({ children }: { children: ReactNode }) {
   const [completedChapters, setCompletedChapters] = useState<Set<string>>(
     () => new Set(),
@@ -211,6 +230,7 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
   );
   const [recentChapters, setRecentChapters] = useState<string[]>([]);
   const [theme, setTheme] = useState<Theme>("light");
+  const [fontSize, setFontSizeState] = useState<FontSize>("medium");
   const [weeklyGoal, setWeeklyGoalState] = useState(DEFAULT_WEEKLY_GOAL);
   const [hasLoaded, setHasLoaded] = useState(false);
 
@@ -221,6 +241,7 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
     setRecentChapters(readRecentChapters());
     setWeeklyGoalState(readWeeklyGoal());
     setTheme(readStoredTheme() ?? readSystemTheme());
+    setFontSizeState(readFontSize());
     setHasLoaded(true);
   }, []);
 
@@ -251,6 +272,19 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
       console.error("Could not save the color theme.", error);
     }
   }, [hasLoaded, theme]);
+
+  useEffect(() => {
+    document.documentElement.dataset.fontSize = fontSize;
+    if (!hasLoaded) {
+      return;
+    }
+
+    try {
+      localStorage.setItem(FONT_SIZE_KEY, fontSize);
+    } catch (error) {
+      console.error("Could not save the text size.", error);
+    }
+  }, [fontSize, hasLoaded]);
 
   useEffect(() => {
     if (!hasLoaded) {
@@ -381,6 +415,13 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
     setTheme((current) => (current === "light" ? "dark" : "light"));
   }, []);
 
+  const cycleFontSize = useCallback(() => {
+    setFontSizeState((current) => {
+      const index = FONT_SIZES.indexOf(current);
+      return FONT_SIZES[(index + 1) % FONT_SIZES.length];
+    });
+  }, []);
+
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
       if (
@@ -415,6 +456,7 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
       bookmarkedChapters,
       completedChapters,
       completionHistory,
+      fontSize,
       hasLoaded,
       learningStreak,
       recentChapters,
@@ -422,6 +464,7 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
       weeklyGoal,
       recordRecentChapter,
       clearRecentChapters,
+      cycleFontSize,
       setWeeklyGoal,
       toggleChapterBookmark,
       toggleChapterComplete,
@@ -431,6 +474,7 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
       bookmarkedChapters,
       completedChapters,
       completionHistory,
+      fontSize,
       hasLoaded,
       learningStreak,
       recentChapters,
@@ -438,6 +482,7 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
       weeklyGoal,
       recordRecentChapter,
       clearRecentChapters,
+      cycleFontSize,
       setWeeklyGoal,
       toggleChapterBookmark,
       toggleChapterComplete,
