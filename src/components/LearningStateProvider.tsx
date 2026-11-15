@@ -193,6 +193,21 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key !== THEME_KEY) {
+        return;
+      }
+      const nextTheme = event.newValue;
+      if (nextTheme === "light" || nextTheme === "dark") {
+        setTheme(nextTheme);
+      }
+    };
+
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+
+  useEffect(() => {
     document.documentElement.dataset.theme = theme;
     if (!hasLoaded) {
       return;
