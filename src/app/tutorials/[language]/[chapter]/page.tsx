@@ -132,7 +132,10 @@ export default async function TutorialChapterPage({ params }: PageProps) {
         <div className="space-y-10">
           {currentChapter.content.map((section, idx) => (
             <section key={idx} className="space-y-4">
-              <h2 className="text-2xl font-bold text-gray-900 pb-2 border-b border-gray-200">
+              <h2
+                id={`section-${idx}`}
+                className="scroll-mt-28 text-2xl font-bold text-gray-900 pb-2 border-b border-gray-200"
+              >
                 {section.heading}
               </h2>
 
