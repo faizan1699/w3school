@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 
+
 const COMPLETED_CHAPTERS_KEY = "w3school.completed-chapters";
 const COMPLETION_HISTORY_KEY = "w3school.completion-history";
 const BOOKMARKED_CHAPTERS_KEY = "w3school.bookmarked-chapters";
@@ -35,6 +36,7 @@ interface LearningState {
   completedChapters: Set<string>;
   completionHistory: CompletionRecord[];
   hasLoaded: boolean;
+  learningStreak: number;
   recentChapters: string[];
   theme: Theme;
   weeklyGoal: number;
@@ -144,6 +146,36 @@ function readWeeklyGoal(): number {
     console.error("Could not read weekly lesson goal.", error);
     return DEFAULT_WEEKLY_GOAL;
   }
+}
+
+function toLocalDayKey(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+export function calculateLearningStreak(
+  history: CompletionRecord[],
+): number {
+  const activeDays = new Set(
+    history.map((record) => toLocalDayKey(new Date(record.completedAt))),
+  );
+
+  const today = new Date();
+  const cursor = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+  // The streak only breaks once "today" passes with no lesson; yesterday still counts.
+  if (!activeDays.has(toLocalDayKey(cursor))) {
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  let streak = 0;
+  while (activeDays.has(toLocalDayKey(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  return streak;
 }
 
 function readStoredTheme(): Theme | null {
@@ -349,12 +381,18 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
     setTheme((current) => (current === "light" ? "dark" : "light"));
   }, []);
 
+  const learningStreak = useMemo(
+    () => calculateLearningStreak(completionHistory),
+    [completionHistory],
+  );
+
   const value = useMemo(
     () => ({
       bookmarkedChapters,
       completedChapters,
       completionHistory,
       hasLoaded,
+      learningStreak,
       recentChapters,
       theme,
       weeklyGoal,
@@ -370,6 +408,7 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
       completedChapters,
       completionHistory,
       hasLoaded,
+      learningStreak,
       recentChapters,
       theme,
       weeklyGoal,
