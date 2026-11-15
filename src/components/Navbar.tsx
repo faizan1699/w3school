@@ -226,6 +226,12 @@ export default function Navbar() {
               </Link>
             ))}
           </div>
+          <div className="mt-5 flex items-center justify-between border-t border-slate-200 pt-4">
+            <span className="text-sm font-semibold text-slate-700">
+              Color theme
+            </span>
+            <ThemeToggle />
+          </div>
         </div>
       )}
     </header>
