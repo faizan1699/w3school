@@ -146,6 +146,36 @@ function readWeeklyGoal(): number {
   }
 }
 
+function toLocalDayKey(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+export function calculateLearningStreak(
+  history: CompletionRecord[],
+): number {
+  const activeDays = new Set(
+    history.map((record) => toLocalDayKey(new Date(record.completedAt))),
+  );
+
+  const today = new Date();
+  const cursor = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+  // The streak only breaks once "today" passes with no lesson; yesterday still counts.
+  if (!activeDays.has(toLocalDayKey(cursor))) {
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  let streak = 0;
+  while (activeDays.has(toLocalDayKey(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  return streak;
+}
+
 function readStoredTheme(): Theme | null {
   try {
     const savedTheme = localStorage.getItem(THEME_KEY);
