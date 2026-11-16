@@ -6,7 +6,10 @@ import BackToTopButton from "@/components/BackToTopButton";
 import { LearningStateProvider } from "@/components/LearningStateProvider";
 
 export const metadata: Metadata = {
-  title: "W3Schools Learning Platform",
+  title: {
+    default: "W3Schools Learning Platform",
+    template: "%s | W3Schools Learning Platform",
+  },
   description: "Learn programming with interactive tutorials, exercises, saved lessons, and progress tracking.",
 };
 
