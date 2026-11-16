@@ -59,6 +59,10 @@ export default function Navbar() {
     return () => document.removeEventListener("keydown", handleSearchShortcut);
   }, []);
 
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
   return (
