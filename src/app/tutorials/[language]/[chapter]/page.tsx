@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import Sidebar from "@/components/Sidebar";
 import CodePlayground from "@/components/CodePlayground";
 import QuizExercise from "@/components/QuizExercise";
@@ -18,6 +19,25 @@ interface PageProps {
     language: string;
     chapter: string;
   }>;
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { language, chapter } = await params;
+  const currentLang = AVAILABLE_LANGUAGES.find((l) => l.slug === language);
+  const currentChapter = TUTORIALS_BY_LANGUAGE[language]?.find(
+    (c) => c.slug === chapter,
+  );
+
+  if (!currentLang || !currentChapter) {
+    return { title: "Lesson not found" };
+  }
+
+  return {
+    title: `${currentChapter.title} — ${currentLang.name} Tutorial`,
+    description: currentChapter.summary,
+  };
 }
 
 export default async function TutorialChapterPage({ params }: PageProps) {
