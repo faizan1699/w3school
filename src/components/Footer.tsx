@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Heart } from "lucide-react";
+import { FiGithub, FiTwitter, FiYoutube } from "react-icons/fi";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 
 export default function Footer() {
@@ -23,6 +24,35 @@ export default function Footer() {
               Practice programming with guided tutorials, interactive quizzes,
               browser-based lesson progress, cloud reports, and verifiable certificates.
             </p>
+            <div className="mt-4 flex items-center gap-2">
+              <a
+                href="https://github.com/faizan1699/w3school"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="GitHub"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
+              >
+                <FiGithub aria-hidden="true" className="h-4 w-4" />
+              </a>
+              <a
+                href="https://twitter.com"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Twitter"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
+              >
+                <FiTwitter aria-hidden="true" className="h-4 w-4" />
+              </a>
+              <a
+                href="https://youtube.com"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="YouTube"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
+              >
+                <FiYoutube aria-hidden="true" className="h-4 w-4" />
+              </a>
+            </div>
           </div>
 
           <div>
