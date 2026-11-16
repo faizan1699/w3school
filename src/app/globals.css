@@ -149,3 +149,19 @@ html[data-theme="dark"] .hover\:bg-gray-50:hover {
 .code-font {
   font-family: Consolas, Menlo, Monaco, "Courier New", monospace;
 }
+
+@media print {
+  header,
+  footer {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+}
