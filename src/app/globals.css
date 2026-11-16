@@ -180,3 +180,10 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
 .code-font {
   font-family: Consolas, Menlo, Monaco, "Courier New", monospace;
 }
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
