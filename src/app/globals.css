@@ -25,6 +25,10 @@ body {
   outline-offset: 3px;
 }
 
+html[data-theme="dark"] :focus-visible {
+  outline-color: #34d399;
+}
+
 html {
   scroll-behavior: smooth;
 }
