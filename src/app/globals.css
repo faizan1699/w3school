@@ -146,6 +146,14 @@ html[data-theme="dark"] .hover\:bg-gray-50:hover {
   background: #94a3b8;
 }
 
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #475569;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
 .code-font {
   font-family: Consolas, Menlo, Monaco, "Courier New", monospace;
 }
