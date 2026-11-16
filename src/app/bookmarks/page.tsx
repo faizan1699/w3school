@@ -22,6 +22,11 @@ export default function BookmarksPage() {
           <Bookmark className="h-4 w-4" />
           Your personal reading list
         </div>
+        {hasLoaded && (
+          <span className="ml-2 inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">
+            {savedLessons.length} saved
+          </span>
+        )}
         <h1 className="mt-4 text-3xl font-extrabold text-slate-900 sm:text-4xl">
           Saved lessons
         </h1>

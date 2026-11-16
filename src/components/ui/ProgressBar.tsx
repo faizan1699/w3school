@@ -1,0 +1,32 @@
+export default function ProgressBar({
+  value,
+  max,
+  label,
+  colorClass = "bg-emerald-500",
+  trackClass = "bg-emerald-100",
+}: {
+  value: number;
+  max: number;
+  label: string;
+  colorClass?: string;
+  trackClass?: string;
+}) {
+  const safeMax = max > 0 ? max : 1;
+  const percent = Math.min(100, Math.max(0, (value / safeMax) * 100));
+
+  return (
+    <div
+      className={`h-2 overflow-hidden rounded-full ${trackClass}`}
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={safeMax}
+      aria-valuenow={value}
+    >
+      <div
+        className={`h-full rounded-full transition-all ${colorClass}`}
+        style={{ width: `${percent}%` }}
+      />
+    </div>
+  );
+}

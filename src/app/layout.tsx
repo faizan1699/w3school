@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -6,8 +6,18 @@ import BackToTopButton from "@/components/BackToTopButton";
 import { LearningStateProvider } from "@/components/LearningStateProvider";
 
 export const metadata: Metadata = {
-  title: "W3Schools Learning Platform",
+  title: {
+    default: "W3Schools Learning Platform",
+    template: "%s | W3Schools Learning Platform",
+  },
   description: "Learn programming with interactive tutorials, exercises, saved lessons, and progress tracking.",
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
+  ],
 };
 
 export default function RootLayout({
