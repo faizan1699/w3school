@@ -227,3 +227,24 @@ h4 {
     padding: 0 !important;
   }
 }
+
+.code-font {
+  font-family: Consolas, Menlo, Monaco, "Courier New", monospace;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+}
+
+th {
+  background-color: #f1f5f9;
+  font-weight: 700;
+}
