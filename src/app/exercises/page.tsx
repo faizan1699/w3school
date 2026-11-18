@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import {
   ArrowRight,
   Award,
@@ -8,6 +9,11 @@ import {
 } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
+
+export const metadata: Metadata = {
+  title: "Exercises",
+  description: "Practice programming with hands-on exercises across all tutorial languages.",
+};
 
 export default function ExercisesPage() {
   return (
