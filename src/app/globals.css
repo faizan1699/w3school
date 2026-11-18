@@ -193,6 +193,15 @@ p {
   hyphens: auto;
 }
 
+ul,
+ol {
+  list-style-position: outside;
+}
+
+::marker {
+  color: #059669;
+}
+
 h1,
 h2,
 h3,
