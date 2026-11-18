@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import {
   ArrowRight,
   Award,
@@ -12,6 +13,12 @@ import TutorialSearch from "@/components/TutorialSearch";
 import RecentlyViewedLessons from "@/components/RecentlyViewedLessons";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
+
+export const metadata: Metadata = {
+  title: "Home",
+  description:
+    "Start learning programming with interactive tutorials, exercises, quizzes, and progress tracking.",
+};
 
 const totalChapters = Object.values(TUTORIALS_BY_LANGUAGE).reduce(
   (total, chapters) => total + chapters.length,
