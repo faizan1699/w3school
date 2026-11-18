@@ -1,0 +1,15 @@
+import type { MetadataRoute } from "next";
+
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  return [
+    { url: `${siteUrl}/`, changeFrequency: "weekly", priority: 1 },
+    { url: `${siteUrl}/exercises`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${siteUrl}/progress`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${siteUrl}/certificates`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${siteUrl}/reports`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${siteUrl}/bookmarks`, changeFrequency: "monthly", priority: 0.6 },
+  ];
+}
