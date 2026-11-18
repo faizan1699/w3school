@@ -140,10 +140,12 @@ html[data-theme="dark"] .text-amber-700 {
   color: #fcd34d !important;
 }
 
-html[data-theme="dark"] input,
-html[data-theme="dark"] textarea,
-html[data-theme="dark"] select {
-  color-scheme: dark;
+html[data-theme="dark"] input:-webkit-autofill,
+html[data-theme="dark"] input:-webkit-autofill:hover,
+html[data-theme="dark"] input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #111c2f inset;
+  -webkit-text-fill-color: #e2e8f0;
+  caret-color: #e2e8f0;
 }
 
 html[data-theme="dark"] .hover\:bg-slate-50:hover,
