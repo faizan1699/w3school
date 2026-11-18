@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { ArrowLeft, BadgeCheck, BookOpen } from "lucide-react";
 import QuizRunner from "@/components/QuizRunner";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
@@ -7,6 +8,21 @@ import { getPublicQuiz } from "@/data/quizzes";
 
 interface QuizPageProps {
   params: Promise<{ language: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: QuizPageProps): Promise<Metadata> {
+  const { language } = await params;
+  const languageInfo = AVAILABLE_LANGUAGES.find((l) => l.slug === language);
+  return {
+    title: languageInfo
+      ? `${languageInfo.name} Quiz`
+      : "Quiz not found",
+    description: languageInfo
+      ? `Test your ${languageInfo.name} knowledge with interactive quizzes.`
+      : undefined,
+  };
 }
 
 export default async function LanguageQuizPage({ params }: QuizPageProps) {
