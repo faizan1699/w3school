@@ -188,6 +188,10 @@ svg {
   height: auto;
 }
 
+p {
+  hyphens: auto;
+}
+
 h1,
 h2,
 h3,
