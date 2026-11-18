@@ -178,8 +178,8 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
   background: #64748b;
 }
 
-.code-font {
-  font-family: Consolas, Menlo, Monaco, "Courier New", monospace;
+a {
+  text-underline-offset: 3px;
 }
 
 h1,
