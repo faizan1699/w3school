@@ -37,6 +37,7 @@ html[data-theme="dark"] :focus-visible {
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 6.5rem;
+  scrollbar-gutter: stable;
 }
 
 @media (prefers-reduced-motion: reduce) {
