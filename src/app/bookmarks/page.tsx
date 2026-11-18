@@ -5,10 +5,12 @@ import { ArrowRight, Bookmark, BookmarkX } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import { useLearningState } from "@/components/LearningStateProvider";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function BookmarksPage() {
   const { bookmarkedChapters, hasLoaded, toggleChapterBookmark } =
     useLearningState();
+  usePageTitle("Saved Lessons");
   const savedLessons = AVAILABLE_LANGUAGES.flatMap((language) =>
     (TUTORIALS_BY_LANGUAGE[language.slug] ?? [])
       .filter((chapter) => bookmarkedChapters.has(chapter.slug))

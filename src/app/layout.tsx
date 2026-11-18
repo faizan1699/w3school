@@ -11,6 +11,13 @@ export const metadata: Metadata = {
     template: "%s | W3Schools Learning Platform",
   },
   description: "Learn programming with interactive tutorials, exercises, saved lessons, and progress tracking.",
+  openGraph: {
+    title: "W3Schools Learning Platform",
+    description:
+      "Learn programming with interactive tutorials, exercises, saved lessons, and progress tracking.",
+    type: "website",
+    siteName: "W3Schools Learning Platform",
+  },
 };
 
 export const viewport: Viewport = {

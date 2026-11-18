@@ -6,6 +6,7 @@ import { ArrowRight, CheckCircle2, Circle, Download, Flame, Trophy, Upload } fro
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import { useLearningState } from "@/components/LearningStateProvider";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { exportLearningData, importLearningData } from "@/lib/learning-data";
 
 export default function ProgressPage() {
@@ -17,6 +18,7 @@ export default function ProgressPage() {
     setWeeklyGoal,
     weeklyGoal,
   } = useLearningState();
+  usePageTitle("Learning Progress");
   const today = new Date();
   const weekStart = new Date(
     today.getFullYear(),
