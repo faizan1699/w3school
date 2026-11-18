@@ -182,6 +182,10 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
   font-family: Consolas, Menlo, Monaco, "Courier New", monospace;
 }
 
+p {
+  hyphens: auto;
+}
+
 h1,
 h2,
 h3,
