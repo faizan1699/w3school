@@ -10,6 +10,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { useLearningState } from "@/components/LearningStateProvider";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import { getLearnerId } from "@/lib/learner-id";
@@ -66,6 +67,7 @@ function readErrorMessage(value: unknown): string | null {
 
 export default function ReportsPage() {
   const { completedChapters, hasLoaded } = useLearningState();
+  usePageTitle("Learning Reports");
   const [attempts, setAttempts] = useState<QuizAttemptSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
