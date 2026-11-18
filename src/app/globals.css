@@ -182,6 +182,15 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
   font-family: Consolas, Menlo, Monaco, "Courier New", monospace;
 }
 
+ul,
+ol {
+  list-style-position: outside;
+}
+
+::marker {
+  color: #059669;
+}
+
 h1,
 h2,
 h3,
