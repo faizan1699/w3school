@@ -228,8 +228,26 @@ h4 {
   }
 }
 
-.code-font {
-  font-family: Consolas, Menlo, Monaco, "Courier New", monospace;
+html[data-theme="dark"] .bg-\[\#F1F1F1\],
+html[data-theme="dark"] .bg-\[\#E7E9EB\],
+html[data-theme="dark"] .bg-\[\#282a35\],
+html[data-theme="dark"] .bg-\[\#15202b\] {
+  background-color: #1e293b !important;
+}
+
+html[data-theme="dark"] .border-\[\#E7E9EB\],
+html[data-theme="dark"] .border-\[\#282a35\] {
+  border-color: #334155 !important;
+}
+
+html[data-theme="dark"] .text-gray-800,
+html[data-theme="dark"] .text-gray-900 {
+  color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .text-gray-600,
+html[data-theme="dark"] .text-gray-500 {
+  color: #cbd5e1 !important;
 }
 
 table {
