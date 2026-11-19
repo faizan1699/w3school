@@ -230,6 +230,7 @@ h4 {
 
 .code-font {
   font-family: Consolas, Menlo, Monaco, "Courier New", monospace;
+  user-select: all;
 }
 
 table {
