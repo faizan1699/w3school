@@ -226,6 +226,12 @@ h4 {
   main {
     padding: 0 !important;
   }
+
+  .rounded-2xl,
+  .rounded-xl,
+  .rounded-lg {
+    break-inside: avoid;
+  }
 }
 
 html[data-theme="dark"] .bg-\[\#F1F1F1\],
