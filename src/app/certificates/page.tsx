@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import {
   ArrowRight,
   Award,
@@ -8,6 +9,12 @@ import {
 } from "lucide-react";
 import CertificateCenter from "@/components/CertificateCenter";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
+
+export const metadata: Metadata = {
+  title: "Certificates",
+  description:
+    "Earn and verify programming certificates for completed learning paths.",
+};
 
 interface CertificatesPageProps {
   searchParams: Promise<{ attemptId?: string | string[] }>;
