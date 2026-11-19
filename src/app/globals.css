@@ -234,6 +234,11 @@ h4 {
   }
 }
 
+.code-font {
+  font-family: Consolas, Menlo, Monaco, "Courier New", monospace;
+  user-select: all;
+}
+
 html[data-theme="dark"] .bg-\[\#F1F1F1\],
 html[data-theme="dark"] .bg-\[\#E7E9EB\],
 html[data-theme="dark"] .bg-\[\#282a35\],
