@@ -234,9 +234,9 @@ h4 {
   }
 }
 
-.code-font {
-  font-family: Consolas, Menlo, Monaco, "Courier New", monospace;
-  user-select: all;
+html[data-theme="dark"] .bg-slate-950\/60,
+html[data-theme="dark"] .bg-slate-950\/50 {
+  background-color: rgba(2, 6, 23, 0.75) !important;
 }
 
 html[data-theme="dark"] .bg-\[\#F1F1F1\],
