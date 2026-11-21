@@ -1,4 +1,4 @@
-import { Kbd } from "@/components/ui/Kbd";
+import Kbd from "@/components/ui/Kbd";
 
 export default function Shortcut({
   keys,
