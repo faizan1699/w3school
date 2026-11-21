@@ -3,6 +3,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BackToTopButton from "@/components/BackToTopButton";
+import KeyboardShortcutsHelp from "@/components/KeyboardShortcutsHelp";
 import { LearningStateProvider } from "@/components/LearningStateProvider";
 
 export const metadata: Metadata = {
@@ -54,6 +55,7 @@ export default function RootLayout({
           <main id="main-content" className="flex-1">{children}</main>
           <Footer />
           <BackToTopButton />
+          <KeyboardShortcutsHelp />
         </LearningStateProvider>
       </body>
     </html>
