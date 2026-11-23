@@ -1,0 +1,29 @@
+"use client";
+
+import { useState } from "react";
+import type { ReactNode } from "react";
+
+export default function HoverCard({
+  trigger,
+  children,
+}: {
+  trigger: ReactNode;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div
+      className="relative inline-block"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      {trigger}
+      {open && (
+        <div className="absolute left-0 top-full z-20 mt-2 min-w-[12rem] rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
