@@ -324,3 +324,7 @@ select:focus-visible {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+html[data-theme="dark"] .bg-white {
+  background-color: #111c2f !important;
+}
