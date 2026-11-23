@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Play, RotateCcw, Copy, Check, Terminal, Eye, Code2 } from "lucide-react";
+import { useCopy } from "@/hooks/useCopy";
 
 interface CodePlaygroundProps {
   title?: string;
@@ -18,11 +19,11 @@ export default function CodePlayground({
 }: CodePlaygroundProps) {
   const [code, setCode] = useState(initialCode);
   const [output, setOutput] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
   const [viewMode, setViewMode] = useState<"code" | "preview">(
     language === "html" || language === "css" ? "code" : "code"
   );
+  const { copied, copy } = useCopy();
 
   const isWebMarkup = language === "html" || language === "css";
   const previewDocument =
@@ -99,9 +100,7 @@ export default function CodePlayground({
   };
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    copy(code);
   };
 
   return (
