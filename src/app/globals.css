@@ -289,3 +289,8 @@ html[data-theme="dark"] td {
   border-bottom-color: #334155;
   color: #cbd5e1;
 }
+
+html[data-theme="dark"] [role="tooltip"] {
+  background-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
