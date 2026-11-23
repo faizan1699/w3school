@@ -1,0 +1,21 @@
+export default function ProgressLoading() {
+  return (
+    <main className="mx-auto max-w-6xl px-4 py-12 sm:py-16">
+      <div className="h-4 w-36 animate-pulse rounded bg-gray-100" />
+      <div className="mt-4 h-10 w-2/3 animate-pulse rounded bg-gray-100" />
+      <div className="mt-10 h-24 animate-pulse rounded-2xl bg-gray-100" />
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div
+            key={index}
+            className="animate-pulse rounded-2xl border border-gray-200 p-5"
+          >
+            <div className="h-5 w-3/4 rounded bg-gray-100" />
+            <div className="mt-2 h-3 w-1/2 rounded bg-gray-100" />
+          </div>
+        ))}
+      </div>
+      <span className="sr-only">Loading progress…</span>
+    </main>
+  );
+}
