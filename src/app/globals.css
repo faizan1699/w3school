@@ -294,3 +294,10 @@ html[data-theme="dark"] [role="tooltip"] {
   background-color: #334155 !important;
   color: #f1f5f9 !important;
 }
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #34d399;
+  outline-offset: 2px;
+}
