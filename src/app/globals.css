@@ -295,6 +295,11 @@ html[data-theme="dark"] [role="tooltip"] {
   color: #f1f5f9 !important;
 }
 
+html[data-theme="dark"] code {
+  background-color: #1e293b;
+  color: #e2e8f0;
+}
+
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
