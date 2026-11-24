@@ -295,6 +295,10 @@ html[data-theme="dark"] [role="tooltip"] {
   color: #f1f5f9 !important;
 }
 
+html[data-theme="dark"] ::placeholder {
+  color: #64748b;
+}
+
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
