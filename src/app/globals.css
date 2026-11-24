@@ -299,6 +299,10 @@ html[data-theme="dark"] .bg-slate-950\/50 {
   background-color: rgba(2, 6, 23, 0.85) !important;
 }
 
+html[data-theme="dark"] ::placeholder {
+  color: #64748b;
+}
+
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
