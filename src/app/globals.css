@@ -295,6 +295,11 @@ html[data-theme="dark"] [role="tooltip"] {
   color: #f1f5f9 !important;
 }
 
+html[data-theme="dark"] ::selection {
+  color: #ecfdf5;
+  background: #065f46;
+}
+
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
