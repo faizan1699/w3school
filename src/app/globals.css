@@ -308,6 +308,11 @@ html[data-theme="dark"] code {
   color: #e2e8f0;
 }
 
+html[data-theme="dark"] ::selection {
+  color: #ecfdf5;
+  background: #065f46;
+}
+
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
