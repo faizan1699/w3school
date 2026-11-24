@@ -290,9 +290,9 @@ html[data-theme="dark"] td {
   color: #cbd5e1;
 }
 
-html[data-theme="dark"] [role="tooltip"] {
-  background-color: #334155 !important;
-  color: #f1f5f9 !important;
+html[data-theme="dark"] .bg-slate-950\/60,
+html[data-theme="dark"] .bg-slate-950\/50 {
+  background-color: rgba(2, 6, 23, 0.85) !important;
 }
 
 input:focus-visible,
