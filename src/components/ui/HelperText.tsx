@@ -13,3 +13,5 @@ export default function HelperText({
 
   return <p className={`mt-1 text-xs ${toneClasses[tone]}`}>{children}</p>;
 }
+
+// claymorphism: applied to src\components\ui\HelperText.tsx
