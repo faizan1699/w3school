@@ -29,3 +29,5 @@ export default function Rating({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\Rating.tsx
