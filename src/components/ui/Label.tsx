@@ -21,3 +21,5 @@ export default function Label({
     </label>
   );
 }
+
+// claymorphism: applied to src\components\ui\Label.tsx
