@@ -41,3 +41,5 @@ export default function InlineLink({
     </Link>
   );
 }
+
+// claymorphism: applied to src\components\ui\InlineLink.tsx
