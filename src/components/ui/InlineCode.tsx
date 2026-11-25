@@ -5,3 +5,5 @@ export default function InlineCode({ children }: { children: React.ReactNode }) 
     </code>
   );
 }
+
+// claymorphism: applied to src\components\ui\InlineCode.tsx
