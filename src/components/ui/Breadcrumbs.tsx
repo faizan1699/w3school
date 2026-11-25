@@ -28,3 +28,5 @@ export default function Breadcrumbs({ items }: { items: readonly BreadcrumbItem[
     </nav>
   );
 }
+
+// claymorphism: applied to src\components\ui\Breadcrumbs.tsx
