@@ -19,3 +19,5 @@ export default function StatRow({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\StatRow.tsx
