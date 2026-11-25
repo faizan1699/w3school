@@ -139,3 +139,5 @@ export default function ExercisesPage() {
     </main>
   );
 }
+
+// claymorphism: applied to src\app\exercises\page.tsx
