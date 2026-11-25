@@ -318,3 +318,5 @@ export default function ProgressPage() {
     </main>
   );
 }
+
+// claymorphism: applied to src\app\progress\page.tsx
