@@ -34,3 +34,5 @@ export default function Slider({
     </label>
   );
 }
+
+// claymorphism: applied to src\components\ui\Slider.tsx
