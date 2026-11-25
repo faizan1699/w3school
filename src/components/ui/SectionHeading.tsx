@@ -30,3 +30,5 @@ export default function SectionHeading({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\SectionHeading.tsx
