@@ -55,3 +55,5 @@ export default function LessonKeyboardNav({
     </p>
   );
 }
+
+// claymorphism: applied to src\components\LessonKeyboardNav.tsx
