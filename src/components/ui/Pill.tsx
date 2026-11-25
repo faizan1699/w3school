@@ -21,3 +21,5 @@ export default function Pill({
     </span>
   );
 }
+
+// claymorphism: applied to src\components\ui\Pill.tsx
