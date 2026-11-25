@@ -33,3 +33,5 @@ export default function ChapterLoading() {
     </div>
   );
 }
+
+// claymorphism: applied to src/app/tutorials/[language]/[chapter]/loading.tsx
