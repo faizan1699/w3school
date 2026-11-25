@@ -7,3 +7,5 @@ export default function Kbd({ children }: { children: ReactNode }) {
     </kbd>
   );
 }
+
+// claymorphism: applied to src\components\ui\Kbd.tsx
