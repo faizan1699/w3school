@@ -18,3 +18,5 @@ export default function QuizLoading() {
     </main>
   );
 }
+
+// claymorphism: applied to src/app/quizzes/[language]/loading.tsx
