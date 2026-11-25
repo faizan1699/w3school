@@ -16,3 +16,5 @@ export default function ScrollArea({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\ScrollArea.tsx
