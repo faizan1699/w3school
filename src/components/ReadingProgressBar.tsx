@@ -32,3 +32,5 @@ export default function ReadingProgressBar() {
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ReadingProgressBar.tsx
