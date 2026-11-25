@@ -26,3 +26,5 @@ export default function Checkbox({
     </label>
   );
 }
+
+// claymorphism: applied to src\components\ui\Checkbox.tsx
