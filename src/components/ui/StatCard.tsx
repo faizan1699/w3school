@@ -26,3 +26,5 @@ export default function StatCard({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\StatCard.tsx
