@@ -17,3 +17,5 @@ export default function LinkCard({
     </Link>
   );
 }
+
+// claymorphism: applied to src\components\ui\LinkCard.tsx
