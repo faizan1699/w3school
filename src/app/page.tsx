@@ -325,3 +325,5 @@ export default function HomePage() {
     </div>
   );
 }
+
+// claymorphism: applied to src\app\page.tsx
