@@ -72,3 +72,5 @@ export default function ConfirmDialog({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\ConfirmDialog.tsx
