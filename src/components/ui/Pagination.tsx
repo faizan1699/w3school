@@ -50,3 +50,5 @@ export default function Pagination({
     </nav>
   );
 }
+
+// claymorphism: applied to src\components\ui\Pagination.tsx
