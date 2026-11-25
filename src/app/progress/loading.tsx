@@ -19,3 +19,5 @@ export default function ProgressLoading() {
     </main>
   );
 }
+
+// claymorphism: applied to src\app\progress\loading.tsx
