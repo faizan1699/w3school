@@ -47,3 +47,5 @@ export default function Error({
     </main>
   );
 }
+
+// claymorphism: applied to src\app\error.tsx
