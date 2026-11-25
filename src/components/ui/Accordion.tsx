@@ -63,3 +63,5 @@ export default function Accordion({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\Accordion.tsx
