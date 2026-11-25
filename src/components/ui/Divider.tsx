@@ -12,3 +12,5 @@ export default function Divider({ label }: { label?: string }) {
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\Divider.tsx
