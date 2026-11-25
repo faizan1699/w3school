@@ -393,3 +393,5 @@ export default function ReportsPage() {
     </main>
   );
 }
+
+// claymorphism: applied to src\app\reports\page.tsx
