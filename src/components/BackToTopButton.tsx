@@ -37,3 +37,5 @@ export default function BackToTopButton() {
     </button>
   );
 }
+
+// claymorphism: applied to src\components\BackToTopButton.tsx
