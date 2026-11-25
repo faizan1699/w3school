@@ -38,3 +38,5 @@ export default function Collapsible({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\Collapsible.tsx
