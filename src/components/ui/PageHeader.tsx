@@ -26,3 +26,5 @@ export default function PageHeader({
     </header>
   );
 }
+
+// claymorphism: applied to src\components\ui\PageHeader.tsx
