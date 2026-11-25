@@ -6,3 +6,5 @@ export default function VerticalDivider() {
     />
   );
 }
+
+// claymorphism: applied to src\components\ui\VerticalDivider.tsx
