@@ -35,3 +35,5 @@ export default function Avatar({
     </span>
   );
 }
+
+// claymorphism: applied to src\components\ui\Avatar.tsx
