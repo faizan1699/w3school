@@ -17,3 +17,5 @@ export default async function CertificateVerificationPage({
     </main>
   );
 }
+
+// claymorphism: applied to src/app/certificates/verify/[certificateId]/page.tsx
