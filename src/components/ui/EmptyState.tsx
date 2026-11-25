@@ -24,3 +24,5 @@ export default function EmptyState({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\EmptyState.tsx
