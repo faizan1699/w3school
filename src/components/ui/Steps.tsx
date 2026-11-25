@@ -39,3 +39,5 @@ export default function Steps({
     </ol>
   );
 }
+
+// claymorphism: applied to src\components\ui\Steps.tsx
