@@ -17,3 +17,5 @@ export default function BadgeCount({
     </span>
   );
 }
+
+// claymorphism: applied to src\components\ui\BadgeCount.tsx
