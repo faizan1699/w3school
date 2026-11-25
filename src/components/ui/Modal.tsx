@@ -65,3 +65,5 @@ export default function Modal({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\Modal.tsx
