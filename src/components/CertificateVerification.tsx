@@ -222,3 +222,5 @@ export default function CertificateVerification({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\CertificateVerification.tsx
