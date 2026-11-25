@@ -28,3 +28,5 @@ export default function TextArea({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\TextArea.tsx
