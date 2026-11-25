@@ -23,3 +23,5 @@ export default function Banner({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\Banner.tsx
