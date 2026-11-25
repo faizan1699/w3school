@@ -7,3 +7,5 @@ export default function Highlight({ children }: { children: ReactNode }) {
     </mark>
   );
 }
+
+// claymorphism: applied to src\components\ui\Highlight.tsx
