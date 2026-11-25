@@ -41,3 +41,5 @@ export default function Tabs({ items }: { items: readonly TabItem[] }) {
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\Tabs.tsx
