@@ -24,3 +24,5 @@ export default function ExercisesLoading() {
     </main>
   );
 }
+
+// claymorphism: applied to src\app\exercises\loading.tsx
