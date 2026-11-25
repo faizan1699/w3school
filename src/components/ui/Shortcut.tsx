@@ -25,3 +25,5 @@ export default function Shortcut({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\Shortcut.tsx

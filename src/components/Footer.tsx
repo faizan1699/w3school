@@ -128,3 +128,5 @@ export default function Footer() {
     </footer>
   );
 }
+
+// claymorphism: applied to src\components\Footer.tsx

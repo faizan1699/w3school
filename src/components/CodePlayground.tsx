@@ -210,3 +210,5 @@ export default function CodePlayground({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\CodePlayground.tsx

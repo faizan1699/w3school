@@ -21,3 +21,5 @@ export default function CopyButton({ text }: { text: string }) {
     </button>
   );
 }
+
+// claymorphism: applied to src\components\ui\CopyButton.tsx

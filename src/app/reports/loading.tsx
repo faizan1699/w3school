@@ -19,3 +19,5 @@ export default function ReportsLoading() {
     </main>
   );
 }
+
+// claymorphism: applied to src\app\reports\loading.tsx

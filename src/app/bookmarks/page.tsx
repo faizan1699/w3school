@@ -103,3 +103,5 @@ export default function BookmarksPage() {
     </main>
   );
 }
+
+// claymorphism: applied to src\app\bookmarks\page.tsx

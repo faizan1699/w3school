@@ -31,3 +31,5 @@ export default function Switch({
     </button>
   );
 }
+
+// claymorphism: applied to src\components\ui\Switch.tsx

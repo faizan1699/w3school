@@ -23,3 +23,5 @@ export default function Timeline({ items }: { items: readonly TimelineItem[] }) 
     </ol>
   );
 }
+
+// claymorphism: applied to src\components\ui\Timeline.tsx

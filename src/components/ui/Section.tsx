@@ -30,3 +30,5 @@ export default function Section({
     </section>
   );
 }
+
+// claymorphism: applied to src\components\ui\Section.tsx

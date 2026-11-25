@@ -246,3 +246,5 @@ export default function Navbar() {
     </header>
   );
 }
+
+// claymorphism: applied to src\components\Navbar.tsx

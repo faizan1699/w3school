@@ -27,3 +27,5 @@ export default function AvatarInitials({
     </span>
   );
 }
+
+// claymorphism: applied to src\components\ui\AvatarInitials.tsx

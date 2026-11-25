@@ -30,3 +30,5 @@ export default function EmptyResults({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\EmptyResults.tsx

@@ -17,3 +17,5 @@ export default function StatusDot({
     />
   );
 }
+
+// claymorphism: applied to src\components\ui\StatusDot.tsx

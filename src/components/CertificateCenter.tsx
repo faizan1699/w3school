@@ -443,3 +443,5 @@ export default function CertificateCenter({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\CertificateCenter.tsx

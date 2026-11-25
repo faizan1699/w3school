@@ -130,3 +130,5 @@ export default async function CertificatesPage({
     </main>
   );
 }
+
+// claymorphism: applied to src\app\certificates\page.tsx

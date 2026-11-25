@@ -96,3 +96,5 @@ export default function RecentlyViewedLessons() {
     </section>
   );
 }
+
+// claymorphism: applied to src\components\RecentlyViewedLessons.tsx

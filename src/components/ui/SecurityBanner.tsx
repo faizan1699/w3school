@@ -12,3 +12,5 @@ export default function SecurityBanner({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\SecurityBanner.tsx

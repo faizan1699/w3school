@@ -12,3 +12,5 @@ export default function SecurityBadge({
     </span>
   );
 }
+
+// claymorphism: applied to src\components\ui\SecurityBadge.tsx

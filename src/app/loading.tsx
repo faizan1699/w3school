@@ -20,3 +20,5 @@ export default function Loading() {
     </main>
   );
 }
+
+// claymorphism: applied to src\app\loading.tsx

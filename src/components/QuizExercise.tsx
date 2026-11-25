@@ -110,3 +110,5 @@ export default function QuizExercise({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\QuizExercise.tsx

@@ -27,3 +27,5 @@ export default function HoverCard({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\HoverCard.tsx

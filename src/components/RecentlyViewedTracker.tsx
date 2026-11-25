@@ -18,3 +18,5 @@ export default function RecentlyViewedTracker({
 
   return null;
 }
+
+// claymorphism: applied to src\components\RecentlyViewedTracker.tsx

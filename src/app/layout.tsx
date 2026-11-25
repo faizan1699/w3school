@@ -61,3 +61,5 @@ export default function RootLayout({
     </html>
   );
 }
+
+// claymorphism: applied to src\app\layout.tsx

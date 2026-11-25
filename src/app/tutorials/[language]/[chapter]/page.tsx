@@ -271,3 +271,5 @@ export default async function TutorialChapterPage({ params }: PageProps) {
     </div>
   );
 }
+
+// claymorphism: applied to src/app/tutorials/[language]/[chapter]/page.tsx

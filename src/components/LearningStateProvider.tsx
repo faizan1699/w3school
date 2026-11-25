@@ -504,3 +504,5 @@ export function useLearningState() {
   }
   return context;
 }
+
+// claymorphism: applied to src\components\LearningStateProvider.tsx

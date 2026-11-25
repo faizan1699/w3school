@@ -7,3 +7,5 @@ export default function CardFooter({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\CardFooter.tsx

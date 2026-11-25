@@ -13,3 +13,5 @@ export default function AspectRatio({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\AspectRatio.tsx

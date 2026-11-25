@@ -20,3 +20,5 @@ export default function TutorialLanguageLoading() {
     </main>
   );
 }
+
+// claymorphism: applied to src/app/tutorials/[language]/loading.tsx

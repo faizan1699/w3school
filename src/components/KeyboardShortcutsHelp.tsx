@@ -53,3 +53,5 @@ export default function KeyboardShortcutsHelp() {
     </Modal>
   );
 }
+
+// claymorphism: applied to src\components\KeyboardShortcutsHelp.tsx

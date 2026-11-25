@@ -30,3 +30,5 @@ export default async function LanguageIndexPage({ params }: PageProps) {
 
   redirect(`/tutorials/${language}/${langConfig.defaultChapter}`);
 }
+
+// claymorphism: applied to src/app/tutorials/[language]/page.tsx

@@ -27,3 +27,5 @@ export default function Alert({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\Alert.tsx

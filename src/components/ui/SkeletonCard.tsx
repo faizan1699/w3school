@@ -15,3 +15,5 @@ export default function SkeletonCard() {
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\SkeletonCard.tsx

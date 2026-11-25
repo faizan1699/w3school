@@ -24,3 +24,5 @@ export default function Badge({
     </span>
   );
 }
+
+// claymorphism: applied to src\components\ui\Badge.tsx

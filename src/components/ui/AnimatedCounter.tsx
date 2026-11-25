@@ -32,3 +32,5 @@ export default function AnimatedCounter({
 
   return <span>{display}</span>;
 }
+
+// claymorphism: applied to src\components\ui\AnimatedCounter.tsx
