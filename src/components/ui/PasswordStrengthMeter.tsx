@@ -27,3 +27,5 @@ export default function PasswordStrengthMeter({ password }: { password: string }
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\PasswordStrengthMeter.tsx
