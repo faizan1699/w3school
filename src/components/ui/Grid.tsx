@@ -16,3 +16,5 @@ export default function Grid({
 
   return <div className={gridClasses[columns]}>{children}</div>;
 }
+
+// claymorphism: applied to src\components\ui\Grid.tsx
