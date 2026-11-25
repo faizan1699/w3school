@@ -27,3 +27,5 @@ export default function StatDisplay({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\StatDisplay.tsx
