@@ -22,3 +22,5 @@ export default function AvatarGroup({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\AvatarGroup.tsx
