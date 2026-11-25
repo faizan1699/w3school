@@ -16,3 +16,5 @@ export default function Quote({
     </blockquote>
   );
 }
+
+// claymorphism: applied to src\components\ui\Quote.tsx
