@@ -19,3 +19,5 @@ export default function CertificatesLoading() {
     </main>
   );
 }
+
+// claymorphism: applied to src\app\certificates\loading.tsx
