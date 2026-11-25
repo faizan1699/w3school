@@ -20,3 +20,5 @@ export default function LoadingOverlay({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\LoadingOverlay.tsx
