@@ -34,3 +34,5 @@ export default function Spinner({
     </span>
   );
 }
+
+// claymorphism: applied to src\components\ui\Spinner.tsx
