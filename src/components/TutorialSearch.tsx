@@ -156,3 +156,5 @@ export default function TutorialSearch({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\TutorialSearch.tsx
