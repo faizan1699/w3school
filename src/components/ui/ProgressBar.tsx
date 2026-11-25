@@ -30,3 +30,5 @@ export default function ProgressBar({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\ProgressBar.tsx
