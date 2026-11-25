@@ -19,3 +19,5 @@ export default function Card({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\Card.tsx
