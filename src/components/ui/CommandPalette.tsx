@@ -74,3 +74,5 @@ export default function CommandPalette({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\CommandPalette.tsx
