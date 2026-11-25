@@ -77,3 +77,5 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
     </aside>
   );
 }
+
+// claymorphism: applied to src\components\Sidebar.tsx
