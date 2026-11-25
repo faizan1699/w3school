@@ -54,3 +54,5 @@ export default function ProgressRing({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\ProgressRing.tsx
