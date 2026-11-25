@@ -97,3 +97,5 @@ export default async function LanguageQuizPage({ params }: QuizPageProps) {
     </main>
   );
 }
+
+// claymorphism: applied to src/app/quizzes/[language]/page.tsx
