@@ -300,3 +300,5 @@ export default function QuizRunner({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\QuizRunner.tsx
