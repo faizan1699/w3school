@@ -23,3 +23,5 @@ export function SkeletonText({ lines = 3 }: { lines?: number }) {
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\Skeleton.tsx
