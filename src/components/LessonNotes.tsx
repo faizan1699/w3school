@@ -76,3 +76,5 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
     </section>
   );
 }
+
+// claymorphism: applied to src\components\LessonNotes.tsx
