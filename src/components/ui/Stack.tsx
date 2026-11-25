@@ -12,3 +12,5 @@ export default function Stack({
     <div className={`flex flex-col ${gapClasses[gap]}`}>{children}</div>
   );
 }
+
+// claymorphism: applied to src\components\ui\Stack.tsx
