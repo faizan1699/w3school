@@ -29,3 +29,5 @@ export default function Details({
     </details>
   );
 }
+
+// claymorphism: applied to src\components\ui\Details.tsx
