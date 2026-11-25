@@ -53,3 +53,5 @@ export default function ChapterProgressButton({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ChapterProgressButton.tsx
