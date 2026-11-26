@@ -14,3 +14,5 @@ export function usePageTitle(title: string | undefined) {
     };
   }, [title]);
 }
+
+// claymorphism: applied to src\hooks\usePageTitle.ts
