@@ -14,6 +14,8 @@ import RecentlyViewedLessons from "@/components/RecentlyViewedLessons";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: "Home",
   description:
