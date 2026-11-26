@@ -38,3 +38,5 @@ export function useGeolocation() {
 
   return { position, error, loading } as const;
 }
+
+// claymorphism: applied to src\hooks\useGeolocation.ts
