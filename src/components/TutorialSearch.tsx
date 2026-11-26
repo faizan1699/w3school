@@ -59,11 +59,14 @@ export default function TutorialSearch({
   );
 
   const normalizedQuery = query.trim().toLowerCase();
-  const results = normalizedQuery
-    ? allResults
-        .filter((result) => result.searchableText.includes(normalizedQuery))
-        .slice(0, SEARCH_RESULT_LIMIT)
-    : [];
+  const results = useMemo(() => {
+    if (!normalizedQuery) {
+      return [];
+    }
+    return allResults
+      .filter((result) => result.searchableText.includes(normalizedQuery))
+      .slice(0, SEARCH_RESULT_LIMIT);
+  }, [allResults, normalizedQuery]);
 
   const navigateToFirstResult = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

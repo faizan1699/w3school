@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, useMemo } from "react";
 import { ArrowRight, CheckCircle2, Circle, Download, Flame, Trophy, Upload } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
@@ -47,13 +47,17 @@ export default function ProgressPage() {
       total + (TUTORIALS_BY_LANGUAGE[language.slug]?.length ?? 0),
     0,
   );
-  const completedCount = [...completedChapters].filter((slug) =>
-    AVAILABLE_LANGUAGES.some((language) =>
-      TUTORIALS_BY_LANGUAGE[language.slug]?.some(
-        (chapter) => chapter.slug === slug,
-      ),
-    ),
-  ).length;
+  const completedCount = useMemo(
+    () =>
+      [...completedChapters].filter((slug) =>
+        AVAILABLE_LANGUAGES.some((language) =>
+          TUTORIALS_BY_LANGUAGE[language.slug]?.some(
+            (chapter) => chapter.slug === slug,
+          ),
+        ),
+      ).length,
+    [completedChapters],
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dataMessage, setDataMessage] = useState<string | null>(null);
 
