@@ -15,3 +15,5 @@ export function useDocumentVisibility(): "visible" | "hidden" {
 
   return visibility;
 }
+
+// claymorphism: applied to src\hooks\useDocumentVisibility.ts
