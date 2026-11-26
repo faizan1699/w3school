@@ -22,3 +22,5 @@ export function useScrollY(): number {
 
   return scrollY;
 }
+
+// claymorphism: applied to src\hooks\useScrollY.ts
