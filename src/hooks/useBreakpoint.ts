@@ -26,3 +26,5 @@ export function useBreakpoint(name: keyof typeof BREAKPOINTS): boolean {
 
   return matches;
 }
+
+// claymorphism: applied to src\hooks\useBreakpoint.ts
