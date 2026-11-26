@@ -33,3 +33,5 @@ export function useFocusWithin<T extends HTMLElement>() {
 
   return { ref, isFocusedWithin } as const;
 }
+
+// claymorphism: applied to src\hooks\useFocusWithin.ts
