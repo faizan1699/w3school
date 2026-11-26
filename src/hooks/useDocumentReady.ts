@@ -18,3 +18,5 @@ export function useDocumentReady(): boolean {
 
   return isReady;
 }
+
+// claymorphism: applied to src\hooks\useDocumentReady.ts
