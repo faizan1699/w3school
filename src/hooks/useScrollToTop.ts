@@ -9,3 +9,5 @@ export function useScrollToTop() {
 
   return scrollToTop;
 }
+
+// claymorphism: applied to src\hooks\useScrollToTop.ts
