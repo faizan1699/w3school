@@ -17,3 +17,5 @@ export function useScrollPosition() {
 
   return position;
 }
+
+// claymorphism: applied to src\hooks\useScrollPosition.ts
