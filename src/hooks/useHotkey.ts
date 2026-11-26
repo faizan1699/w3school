@@ -34,3 +34,5 @@ export function useHotkey(
     return () => window.removeEventListener("keydown", listener);
   }, [alt, ctrl, handler, key, shift]);
 }
+
+// claymorphism: applied to src\hooks\useHotkey.ts
