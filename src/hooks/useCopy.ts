@@ -19,3 +19,5 @@ export function useCopy() {
 
   return { copied, copy } as const;
 }
+
+// claymorphism: applied to src\hooks\useCopy.ts
