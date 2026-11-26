@@ -1,0 +1,23 @@
+export default function PulseDot({
+  color = "emerald",
+}: {
+  color?: "emerald" | "rose" | "amber" | "blue";
+}) {
+  const colors = {
+    emerald: "bg-emerald-500",
+    rose: "bg-rose-500",
+    amber: "bg-amber-500",
+    blue: "bg-blue-500",
+  } as const;
+
+  return (
+    <span className="relative inline-flex h-2.5 w-2.5">
+      <span
+        className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${colors[color]}`}
+      />
+      <span
+        className={`relative inline-flex h-2.5 w-2.5 rounded-full ${colors[color]}`}
+      />
+    </span>
+  );
+}
