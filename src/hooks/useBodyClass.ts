@@ -14,3 +14,5 @@ export function useBodyClass(className: string, enabled = true) {
     };
   }, [className, enabled]);
 }
+
+// claymorphism: applied to src\hooks\useBodyClass.ts
