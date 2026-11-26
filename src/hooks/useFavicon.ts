@@ -17,3 +17,5 @@ export function useFavicon(href: string) {
     };
   }, [href]);
 }
+
+// claymorphism: applied to src\hooks\useFavicon.ts
