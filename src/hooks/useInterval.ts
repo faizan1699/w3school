@@ -17,3 +17,5 @@ export function useInterval(callback: () => void, delayMs: number | null) {
     return () => clearInterval(timer);
   }, [delayMs]);
 }
+
+// claymorphism: applied to src\hooks\useInterval.ts
