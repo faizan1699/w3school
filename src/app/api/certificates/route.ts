@@ -48,9 +48,10 @@ export async function GET(request: Request) {
       .limit(100)
       .toArray();
 
-    return Response.json({
-      certificates: certificates.map(serializeCertificate),
-    });
+    return Response.json(
+      { certificates: certificates.map(serializeCertificate) },
+      { headers: { "Cache-Control": "private, max-age=60, stale-while-revalidate=300" } },
+    );
   } catch (error) {
     return mongoErrorResponse(error);
   }
