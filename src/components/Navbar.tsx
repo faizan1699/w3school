@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -29,7 +30,7 @@ const learningLinks = [
   { href: "/bookmarks", label: "Saved lessons", icon: FiBookmark },
 ];
 
-export default function Navbar() {
+function Navbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -246,5 +247,7 @@ export default function Navbar() {
     </header>
   );
 }
+
+export default memo(Navbar);
 
 // claymorphism: applied to src\components\Navbar.tsx
