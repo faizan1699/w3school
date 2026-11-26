@@ -22,3 +22,5 @@ export function useOnScreen<T extends Element>(threshold = 0.2) {
 
   return { ref, isOnScreen } as const;
 }
+
+// claymorphism: applied to src\hooks\useOnScreen.ts
