@@ -5,6 +5,10 @@ const nextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
   },
+  compiler: {
+    removeConsole: process.env.NODE_ENV === "production",
+  },
+  poweredByHeader: false,
   async headers() {
     return [
       {
