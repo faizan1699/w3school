@@ -10,3 +10,5 @@ export function useIsFirstRender(): boolean {
   }
   return false;
 }
+
+// claymorphism: applied to src\hooks\useIsFirstRender.ts
