@@ -2,6 +2,8 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+
+export const revalidate = 3600;
 import Sidebar from "@/components/Sidebar";
 import dynamic from "next/dynamic";
 const CodePlayground = dynamic(() => import("@/components/CodePlayground"), {
