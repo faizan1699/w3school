@@ -24,3 +24,5 @@ export function useIntersectionObserver<T extends Element>(
 
   return { ref, entry } as const;
 }
+
+// claymorphism: applied to src\hooks\useIntersectionObserver.ts
