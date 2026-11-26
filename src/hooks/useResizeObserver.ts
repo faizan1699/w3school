@@ -26,3 +26,5 @@ export function useResizeObserver<T extends Element>() {
 
   return { ref, size } as const;
 }
+
+// claymorphism: applied to src\hooks\useResizeObserver.ts
