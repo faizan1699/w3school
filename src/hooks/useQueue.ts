@@ -18,3 +18,5 @@ export function useQueue<T>(initial: T[] = []) {
 
   return { queue, enqueue, dequeue, clear, size: queue.length } as const;
 }
+
+// claymorphism: applied to src\hooks\useQueue.ts
