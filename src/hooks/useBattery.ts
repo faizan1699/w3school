@@ -49,3 +49,5 @@ export function useBattery() {
 
   return info;
 }
+
+// claymorphism: applied to src\hooks\useBattery.ts
