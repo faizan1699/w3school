@@ -11,3 +11,5 @@ export function useMounted(): boolean {
 
   return mounted;
 }
+
+// claymorphism: applied to src\hooks\useMounted.ts
