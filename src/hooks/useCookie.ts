@@ -32,3 +32,5 @@ export function useCookie(name: string) {
 
   return { value, setCookie, removeCookie } as const;
 }
+
+// claymorphism: applied to src\hooks\useCookie.ts
