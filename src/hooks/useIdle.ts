@@ -30,3 +30,5 @@ export function useIdle(timeoutMs = 60_000): boolean {
 
   return isIdle;
 }
+
+// claymorphism: applied to src\hooks\useIdle.ts
