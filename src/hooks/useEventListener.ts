@@ -25,3 +25,5 @@ export function useEventListener<
     return () => element.removeEventListener(eventName, listener);
   }, [eventName, target]);
 }
+
+// claymorphism: applied to src\hooks\useEventListener.ts
