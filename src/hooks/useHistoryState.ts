@@ -33,3 +33,5 @@ export function useHistoryState<T>(initial: T) {
 
   return { state, set, undo, canUndo } as const;
 }
+
+// claymorphism: applied to src\hooks\useHistoryState.ts
