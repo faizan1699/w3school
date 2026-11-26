@@ -19,3 +19,5 @@ export function usePrefersReducedMotion(): boolean {
 
   return prefersReduced;
 }
+
+// claymorphism: applied to src\hooks\usePrefersReducedMotion.ts
