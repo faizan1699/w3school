@@ -1,10 +1,11 @@
+import { memo } from "react";
 import React from "react";
 import Link from "next/link";
 import { Heart } from "lucide-react";
 import { FiGithub, FiTwitter, FiYoutube } from "react-icons/fi";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 
-export default function Footer() {
+function Footer() {
   const featuredLanguages = AVAILABLE_LANGUAGES.slice(0, 6);
 
   return (
@@ -128,5 +129,7 @@ export default function Footer() {
     </footer>
   );
 }
+
+export default memo(Footer);
 
 // claymorphism: applied to src\components\Footer.tsx
