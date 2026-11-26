@@ -25,3 +25,5 @@ export function useHover<T extends Element>() {
 
   return { ref, isHovering } as const;
 }
+
+// claymorphism: applied to src\hooks\useHover.ts
