@@ -31,3 +31,5 @@ export function useAsync<T>(asyncFn: () => Promise<T>) {
 
   return { ...state, run } as const;
 }
+
+// claymorphism: applied to src\hooks\useAsync.ts
