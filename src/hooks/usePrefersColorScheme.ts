@@ -19,3 +19,5 @@ export function usePrefersColorScheme(): "light" | "dark" {
 
   return scheme;
 }
+
+// claymorphism: applied to src\hooks\usePrefersColorScheme.ts
