@@ -31,3 +31,5 @@ export function useCopyToClipboard(resetAfterMs = 2000) {
 
   return { copied, copy } as const;
 }
+
+// claymorphism: applied to src\hooks\useCopyToClipboard.ts
