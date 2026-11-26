@@ -12,3 +12,5 @@ export function useCounter(initial = 0, step = 1) {
 
   return { count, increment, decrement, reset, set } as const;
 }
+
+// claymorphism: applied to src\hooks\useCounter.ts
