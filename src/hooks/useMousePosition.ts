@@ -16,3 +16,5 @@ export function useMousePosition() {
 
   return position;
 }
+
+// claymorphism: applied to src\hooks\useMousePosition.ts
