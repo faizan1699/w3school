@@ -37,3 +37,5 @@ export function useCountdown(initialSeconds: number) {
 
   return { secondsLeft, isRunning, start, reset } as const;
 }
+
+// claymorphism: applied to src\hooks\useCountdown.ts
