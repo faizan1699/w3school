@@ -2,6 +2,7 @@ import { MongoClient, type Db } from "mongodb";
 
 type MongoGlobal = typeof globalThis & {
   _w3schoolMongoClientPromise?: Promise<MongoClient>;
+  _w3schoolMongoIndexesEnsured?: boolean;
 };
 
 const globalForMongo = globalThis as MongoGlobal;
@@ -32,7 +33,21 @@ export async function getMongoDatabase(): Promise<Db> {
   }
 
   const client = await clientPromise;
-  return client.db(process.env.MONGODB_DATABASE?.trim() || "w3school");
+  const db = client.db(process.env.MONGODB_DATABASE?.trim() || "w3school");
+
+  if (!globalForMongo._w3schoolMongoIndexesEnsured) {
+    globalForMongo._w3schoolMongoIndexesEnsured = true;
+    void db
+      .collection("certificates")
+      .createIndex({ learnerId: 1, issuedAt: -1 })
+      .catch(() => undefined);
+    void db
+      .collection("quizAttempts")
+      .createIndex({ learnerId: 1, completedAt: -1 })
+      .catch(() => undefined);
+  }
+
+  return db;
 }
 
 export function mongoErrorResponse(error: unknown): Response {
