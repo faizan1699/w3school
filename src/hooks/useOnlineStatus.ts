@@ -21,3 +21,5 @@ export function useOnlineStatus(): boolean {
 
   return isOnline;
 }
+
+// claymorphism: applied to src\hooks\useOnlineStatus.ts
