@@ -19,3 +19,5 @@ export function useMediaQuery(query: string): boolean {
 
   return matches;
 }
+
+// claymorphism: applied to src\hooks\useMediaQuery.ts
