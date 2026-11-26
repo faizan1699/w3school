@@ -18,3 +18,5 @@ export function useEscapeKey(handler: () => void, enabled = true) {
     return () => document.removeEventListener("keydown", listener);
   }, [enabled, handler]);
 }
+
+// claymorphism: applied to src\hooks\useEscapeKey.ts
