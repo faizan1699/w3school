@@ -25,3 +25,5 @@ export function useMap<K, V>(initial: [K, V][] = []) {
 
   return { map, set, remove, clear, has: (key: K) => map.has(key), get: (key: K) => map.get(key) } as const;
 }
+
+// claymorphism: applied to src\hooks\useMap.ts
