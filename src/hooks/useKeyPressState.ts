@@ -28,3 +28,5 @@ export function useKeyPressState(targetKey: string): boolean {
 
   return pressed;
 }
+
+// claymorphism: applied to src\hooks\useKeyPressState.ts
