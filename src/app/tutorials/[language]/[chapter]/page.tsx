@@ -21,6 +21,15 @@ interface PageProps {
   }>;
 }
 
+export async function generateStaticParams() {
+  return AVAILABLE_LANGUAGES.flatMap((language) =>
+    (TUTORIALS_BY_LANGUAGE[language.slug] ?? []).map((chapter) => ({
+      language: language.slug,
+      chapter: chapter.slug,
+    })),
+  );
+}
+
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
