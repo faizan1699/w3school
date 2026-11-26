@@ -372,3 +372,6 @@ section {
   contain-intrinsic-size: 0 500px;
 }
 
+/* Performance: font display swap */
+.font-display-swap { font-display: swap; }
+
