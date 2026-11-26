@@ -23,3 +23,5 @@ export function useScrollDirection(): "up" | "down" | null {
 
   return direction;
 }
+
+// claymorphism: applied to src\hooks\useScrollDirection.ts
