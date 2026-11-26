@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Chapter } from "@/types/tutorial";
@@ -17,13 +17,17 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
   const { completedChapters } = useLearningState();
 
   // Group chapters by section
-  const sections = chapters.reduce((acc, chap) => {
-    if (!acc[chap.section]) {
-      acc[chap.section] = [];
-    }
-    acc[chap.section].push(chap);
-    return acc;
-  }, {} as Record<string, Chapter[]>);
+  const sections = useMemo(
+    () =>
+      chapters.reduce((acc, chap) => {
+        if (!acc[chap.section]) {
+          acc[chap.section] = [];
+        }
+        acc[chap.section].push(chap);
+        return acc;
+      }, {} as Record<string, Chapter[]>),
+    [chapters],
+  );
 
   return (
     <aside className="w-64 bg-[#F1F1F1] border-r border-[#E7E9EB] min-h-[calc(100vh-88px)] flex-shrink-0 p-4 overflow-y-auto">
