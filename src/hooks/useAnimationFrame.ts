@@ -23,3 +23,5 @@ export function useAnimationFrame(callback: (time: number) => void, enabled = tr
     return () => cancelAnimationFrame(frame);
   }, [enabled]);
 }
+
+// claymorphism: applied to src\hooks\useAnimationFrame.ts
