@@ -44,3 +44,5 @@ export function useConnection(): ConnectionInfo | null {
 
   return info;
 }
+
+// claymorphism: applied to src\hooks\useConnection.ts
