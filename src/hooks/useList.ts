@@ -15,3 +15,5 @@ export function useList<T>(initial: T[] = []) {
 
   return { items, push, removeAt, clear, update, setItems } as const;
 }
+
+// claymorphism: applied to src\hooks\useList.ts
