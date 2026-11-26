@@ -15,3 +15,5 @@ export function useLockBodyScroll(locked: boolean) {
     };
   }, [locked]);
 }
+
+// claymorphism: applied to src\hooks\useLockBodyScroll.ts
