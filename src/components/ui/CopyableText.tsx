@@ -1,6 +1,6 @@
 "use client";
 
-import { CopyButton } from "@/components/ui/CopyButton";
+import CopyButton from "@/components/ui/CopyButton";
 
 export default function CopyableText({ text }: { text: string }) {
   return (
