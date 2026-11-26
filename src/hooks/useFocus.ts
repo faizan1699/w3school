@@ -27,3 +27,5 @@ export function useFocus<T extends HTMLElement>() {
 
   return { ref, isFocused, focus } as const;
 }
+
+// claymorphism: applied to src\hooks\useFocus.ts
