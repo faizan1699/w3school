@@ -23,3 +23,5 @@ export function useOnClickOutside<T extends Element>(
     };
   }, [ref, handler]);
 }
+
+// claymorphism: applied to src\hooks\useOnClickOutside.ts
