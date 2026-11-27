@@ -366,6 +366,10 @@ html[data-clay='on'] body { background: linear-gradient(135deg, #f7f8fc 0%, #eef
 button:not(.no-clay) { box-shadow: 4px 4px 8px rgba(15,23,42,0.06), -4px -4px 8px rgba(255,255,255,0.9), inset 1px 1px 2px rgba(255,255,255,0.6); border-radius: 0.75rem; }
 input, textarea, select { box-shadow: inset 3px 3px 6px rgba(15,23,42,0.06), inset -3px -3px 6px rgba(255,255,255,0.8); border-radius: 0.75rem; }
 
+@media print {
+  @page { size: landscape; }
+}
+
 /* Performance: defer off-screen section rendering */
 section {
   content-visibility: auto;
