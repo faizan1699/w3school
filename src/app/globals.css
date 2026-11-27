@@ -366,6 +366,25 @@ html[data-clay='on'] body { background: linear-gradient(135deg, #f7f8fc 0%, #eef
 button:not(.no-clay) { box-shadow: 4px 4px 8px rgba(15,23,42,0.06), -4px -4px 8px rgba(255,255,255,0.9), inset 1px 1px 2px rgba(255,255,255,0.6); border-radius: 0.75rem; }
 input, textarea, select { box-shadow: inset 3px 3px 6px rgba(15,23,42,0.06), inset -3px -3px 6px rgba(255,255,255,0.8); border-radius: 0.75rem; }
 
+p { text-wrap: pretty; }
+
+.hover-lift { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.hover-lift:hover { transform: translateY(-2px); }
+
+@media print {
+  @page { size: landscape; }
+}
+
+html[data-theme="dark"] .shadow-sm,
+html[data-theme="dark"] .shadow-md {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+:focus-visible {
+  outline: 3px solid #059669;
+  outline-offset: 3px;
+}
+
 /* Performance: defer off-screen section rendering */
 section {
   content-visibility: auto;
