@@ -371,6 +371,10 @@ p { text-wrap: pretty; }
 .hover-lift { transition: transform 0.2s ease, box-shadow 0.2s ease; }
 .hover-lift:hover { transform: translateY(-2px); }
 
+@media print {
+  @page { size: landscape; }
+}
+
 /* Performance: defer off-screen section rendering */
 section {
   content-visibility: auto;
