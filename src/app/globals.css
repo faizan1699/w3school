@@ -368,6 +368,9 @@ input, textarea, select { box-shadow: inset 3px 3px 6px rgba(15,23,42,0.06), ins
 
 p { text-wrap: pretty; }
 
+.hover-lift { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.hover-lift:hover { transform: translateY(-2px); }
+
 /* Performance: defer off-screen section rendering */
 section {
   content-visibility: auto;
