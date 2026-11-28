@@ -10,3 +10,5 @@ export function useFirstMountState(): boolean {
   }
   return false;
 }
+
+// claymorphism: applied to src\hooks\useFirstMountState.ts
