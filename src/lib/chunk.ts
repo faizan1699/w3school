@@ -8,3 +8,5 @@ export function chunk<T>(items: readonly T[], size: number): T[][] {
   }
   return batches;
 }
+
+// claymorphism: applied to src\lib\chunk.ts
