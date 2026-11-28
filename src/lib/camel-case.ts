@@ -13,3 +13,5 @@ export function toCamelCase(text: string): string {
     )
     .join("");
 }
+
+// claymorphism: applied to src\lib\camel-case.ts
