@@ -11,3 +11,5 @@ export function usePreferredLanguage(): string {
 
   return language;
 }
+
+// claymorphism: applied to src\hooks\usePreferredLanguage.ts
