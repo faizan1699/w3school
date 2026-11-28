@@ -32,3 +32,5 @@ export function useSessionStorage<T>(key: string, initialValue: T) {
 
   return { value, update, isReady } as const;
 }
+
+// claymorphism: applied to src\hooks\useSessionStorage.ts
