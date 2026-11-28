@@ -13,3 +13,5 @@ export function useDebouncedState<T>(initial: T, delayMs = 300) {
 
   return { value, debounced, setValue } as const;
 }
+
+// claymorphism: applied to src\hooks\useDebouncedState.ts
