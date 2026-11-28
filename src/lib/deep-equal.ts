@@ -24,3 +24,5 @@ export function deepEqual(a: unknown, b: unknown): boolean {
     ),
   );
 }
+
+// claymorphism: applied to src\lib\deep-equal.ts
