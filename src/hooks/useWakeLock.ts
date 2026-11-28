@@ -32,3 +32,5 @@ export function useWakeLock() {
 
   return { isActive, request, release } as const;
 }
+
+// claymorphism: applied to src\hooks\useWakeLock.ts
