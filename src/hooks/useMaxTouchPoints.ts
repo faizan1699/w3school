@@ -11,3 +11,5 @@ export function useMaxTouchPoints(): number {
 
   return points;
 }
+
+// claymorphism: applied to src\hooks\useMaxTouchPoints.ts
