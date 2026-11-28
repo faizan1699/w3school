@@ -23,3 +23,5 @@ export function useOrientation(): "portrait" | "landscape" {
 
   return orientation;
 }
+
+// claymorphism: applied to src\hooks\useOrientation.ts
