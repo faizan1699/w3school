@@ -22,3 +22,5 @@ export function useThrottledValue<T>(value: T, intervalMs = 200): T {
 
   return throttled;
 }
+
+// claymorphism: applied to src\hooks\useThrottledValue.ts
