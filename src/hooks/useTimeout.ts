@@ -17,3 +17,5 @@ export function useTimeout(callback: () => void, delayMs: number | null) {
     return () => clearTimeout(timer);
   }, [delayMs]);
 }
+
+// claymorphism: applied to src\hooks\useTimeout.ts
