@@ -14,3 +14,5 @@ export function useDevicePixelRatio(): number {
 
   return ratio;
 }
+
+// claymorphism: applied to src\hooks\useDevicePixelRatio.ts
