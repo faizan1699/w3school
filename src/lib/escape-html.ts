@@ -6,3 +6,5 @@ export function escapeHtml(text: string): string {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 }
+
+// claymorphism: applied to src\lib\escape-html.ts
