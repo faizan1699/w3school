@@ -37,3 +37,5 @@ export function useSet<T>(initial: T[] = []) {
 
   return { set, add, remove, toggle, clear, has: (value: T) => set.has(value) } as const;
 }
+
+// claymorphism: applied to src\hooks\useSet.ts
