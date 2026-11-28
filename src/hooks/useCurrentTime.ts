@@ -12,3 +12,5 @@ export function useCurrentTime(intervalMs = 1000): Date {
 
   return time;
 }
+
+// claymorphism: applied to src\hooks\useCurrentTime.ts
