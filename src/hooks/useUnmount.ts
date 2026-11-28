@@ -10,3 +10,5 @@ export function useUnmount(callback: () => void) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 }
+
+// claymorphism: applied to src\hooks\useUnmount.ts
