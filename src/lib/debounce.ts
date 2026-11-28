@@ -11,3 +11,5 @@ export function debounce<Args extends unknown[]>(
     timer = setTimeout(() => fn(...args), delayMs);
   };
 }
+
+// claymorphism: applied to src\lib\debounce.ts
