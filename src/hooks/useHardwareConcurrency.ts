@@ -11,3 +11,5 @@ export function useHardwareConcurrency(): number {
 
   return count;
 }
+
+// claymorphism: applied to src\hooks\useHardwareConcurrency.ts
