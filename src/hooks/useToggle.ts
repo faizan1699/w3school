@@ -9,3 +9,5 @@ export function useToggle(initial = false) {
   const setFalse = useCallback(() => setValue(false), []);
   return { value, toggle, setTrue, setFalse, setValue } as const;
 }
+
+// claymorphism: applied to src\hooks\useToggle.ts
