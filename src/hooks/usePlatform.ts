@@ -11,3 +11,5 @@ export function usePlatform(): string {
 
   return platform;
 }
+
+// claymorphism: applied to src\hooks\usePlatform.ts
