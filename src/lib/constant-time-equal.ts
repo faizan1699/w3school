@@ -9,3 +9,5 @@ export function constantTimeEqual(a: string, b: string): boolean {
   }
   return result === 0;
 }
+
+// claymorphism: applied to src\lib\constant-time-equal.ts
