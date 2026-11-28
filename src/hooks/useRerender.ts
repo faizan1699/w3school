@@ -7,3 +7,5 @@ export function useRerender() {
   const rerender = useCallback(() => setTick((value) => value + 1), []);
   return rerender;
 }
+
+// claymorphism: applied to src\hooks\useRerender.ts
