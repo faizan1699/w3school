@@ -14,3 +14,5 @@ export function useUpdateEffect(callback: () => void, deps: unknown[]) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 }
+
+// claymorphism: applied to src\hooks\useUpdateEffect.ts
