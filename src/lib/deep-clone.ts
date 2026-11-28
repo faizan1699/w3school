@@ -5,3 +5,5 @@ export function deepClone<T>(value: T): T {
 
   return JSON.parse(JSON.stringify(value)) as T;
 }
+
+// claymorphism: applied to src\lib\deep-clone.ts
