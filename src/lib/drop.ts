@@ -4,3 +4,5 @@ export function drop<T>(items: readonly T[], count: number): T[] {
   }
   return items.slice(count);
 }
+
+// claymorphism: applied to src\lib\drop.ts
