@@ -35,3 +35,5 @@ export function useUndo<T>(initial: T) {
 
   return { present, set, undo, redo, canUndo: past.length > 0, canRedo: future.length > 0 } as const;
 }
+
+// claymorphism: applied to src\hooks\useUndo.ts
