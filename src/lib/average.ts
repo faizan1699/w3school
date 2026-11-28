@@ -5,3 +5,5 @@ export function average(values: readonly number[]): number {
   const sum = values.reduce((total, value) => total + value, 0);
   return sum / values.length;
 }
+
+// claymorphism: applied to src\lib\average.ts
