@@ -29,3 +29,5 @@ export function useMemory(): MemoryInfo | null {
 
   return info;
 }
+
+// claymorphism: applied to src\hooks\useMemory.ts
