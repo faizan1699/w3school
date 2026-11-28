@@ -3,3 +3,5 @@ export function addDays(date: Date, days: number): Date {
   next.setDate(next.getDate() + days);
   return next;
 }
+
+// claymorphism: applied to src\lib\add-days.ts
