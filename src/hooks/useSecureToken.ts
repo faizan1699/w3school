@@ -12,3 +12,5 @@ export function useSecureToken(length = 16) {
 
   return { token, regenerate } as const;
 }
+
+// claymorphism: applied to src\hooks\useSecureToken.ts
