@@ -8,3 +8,5 @@ export function daysBetween(start: Date, end: Date): number {
   const endDay = Date.UTC(end.getFullYear(), end.getMonth(), end.getDate());
   return Math.round((endDay - startDay) / msPerDay);
 }
+
+// claymorphism: applied to src\lib\days-between.ts
