@@ -17,3 +17,5 @@ export function useWindowSize() {
 
   return size;
 }
+
+// claymorphism: applied to src\hooks\useWindowSize.ts
