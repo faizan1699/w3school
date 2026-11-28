@@ -17,3 +17,5 @@ export function useViewport() {
 
   return viewport;
 }
+
+// claymorphism: applied to src\hooks\useViewport.ts
