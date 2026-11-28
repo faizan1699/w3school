@@ -13,3 +13,5 @@ export function useThrottledState<T>(initial: T, intervalMs = 200) {
 
   return { value, throttled, setValue } as const;
 }
+
+// claymorphism: applied to src\hooks\useThrottledState.ts
