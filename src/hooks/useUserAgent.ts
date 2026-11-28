@@ -11,3 +11,5 @@ export function useUserAgent(): string {
 
   return userAgent;
 }
+
+// claymorphism: applied to src\hooks\useUserAgent.ts
