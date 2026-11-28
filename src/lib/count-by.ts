@@ -9,3 +9,5 @@ export function countBy<T>(
   }
   return counts;
 }
+
+// claymorphism: applied to src\lib\count-by.ts
