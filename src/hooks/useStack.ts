@@ -18,3 +18,5 @@ export function useStack<T>(initial: T[] = []) {
 
   return { stack, push, pop, clear, size: stack.length } as const;
 }
+
+// claymorphism: applied to src\hooks\useStack.ts
