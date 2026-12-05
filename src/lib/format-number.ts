@@ -7,3 +7,5 @@ export function formatCount(value: number): string {
   }
   return `${(value / 1_000_000).toFixed(1)}M`;
 }
+
+// claymorphism: applied to src\lib\format-number.ts
