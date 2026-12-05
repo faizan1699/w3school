@@ -7,3 +7,5 @@ export default function GradientText({ children }: { children: ReactNode }) {
     </span>
   );
 }
+
+// claymorphism: applied to src\components\ui\GradientText.tsx
