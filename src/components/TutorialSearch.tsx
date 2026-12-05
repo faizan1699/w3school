@@ -125,7 +125,7 @@ export default function TutorialSearch({
           id="tutorial-search-results"
           role="listbox"
           aria-label="Tutorial search results"
-          className="absolute left-0 right-0 top-full z-[60] mt-2 max-h-96 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 text-left text-slate-900 shadow-xl"
+          className="absolute left-0 right-0 top-full z-[60] mt-2 max-h-96 overflow-y-auto rounded-2xl border border-white/70 bg-white/90 p-2 backdrop-blur-xl text-left text-slate-900 shadow-[0_30px_80px_-40px_rgba(15,23,42,0.5)]"
         >
           {results.length > 0 ? (
             results.map((result, index) => (
