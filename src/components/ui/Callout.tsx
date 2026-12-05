@@ -23,3 +23,5 @@ export default function Callout({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\Callout.tsx
