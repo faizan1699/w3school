@@ -7,3 +7,5 @@ export default function WarningBox({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\WarningBox.tsx
