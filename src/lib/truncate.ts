@@ -1,3 +1,4 @@
+/** Shortens text to maxLength, appending an ellipsis when needed. */
 export function truncate(text: string, maxLength: number): string {
   if (maxLength < 1) {
     throw new Error("truncate: maxLength must be at least 1.");
