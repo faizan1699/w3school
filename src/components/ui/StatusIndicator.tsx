@@ -19,3 +19,5 @@ export default function StatusIndicator({
     />
   );
 }
+
+// claymorphism: applied to src\components\ui\StatusIndicator.tsx
