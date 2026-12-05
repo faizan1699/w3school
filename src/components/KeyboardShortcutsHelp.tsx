@@ -41,7 +41,7 @@ export default function KeyboardShortcutsHelp() {
 
   return (
     <Modal open={open} onClose={() => setOpen(false)} title="Keyboard shortcuts">
-      <div className="space-y-3">
+      <div className="space-y-3 rounded-2xl border border-white/60 bg-white/50 p-4 backdrop-blur">
         {SHORTCUTS.map((shortcut) => (
           <Shortcut
             key={shortcut.label}
