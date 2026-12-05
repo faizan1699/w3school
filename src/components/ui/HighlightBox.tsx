@@ -7,3 +7,5 @@ export default function HighlightBox({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\HighlightBox.tsx
