@@ -138,7 +138,7 @@ export default function QuizRunner({
           return (
             <fieldset
               key={item.id}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+              className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur sm:p-6"
               disabled={Boolean(result) || isSubmitting}
             >
             <legend className="sr-only">Question {index + 1}</legend>
@@ -243,7 +243,7 @@ export default function QuizRunner({
                   {result.passed && (
                     <Link
                       href={`/certificates?attemptId=${encodeURIComponent(result.attemptId)}`}
-                      className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#04AA6D]"
+                      className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 shadow-lg shadow-slate-900/20 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#04AA6D]"
                     >
                       <Award className="h-4 w-4" />
                       Get your certificate
@@ -265,7 +265,7 @@ export default function QuizRunner({
           <button
             type="submit"
             disabled={!allQuestionsAnswered || isSubmitting}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#04AA6D] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#059862] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#04AA6D] px-5 py-3 text-sm font-bold text-white shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] transition hover:bg-[#059862] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting ? "Saving your result..." : "Submit quiz"}
             <ArrowRight className="h-4 w-4" />
@@ -273,7 +273,7 @@ export default function QuizRunner({
         )}
       </form>
 
-      <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:sticky lg:top-28">
+      <aside className="h-fit rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur lg:sticky lg:top-28">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
           <CircleHelp className="h-5 w-5" />
         </div>
