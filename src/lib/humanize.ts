@@ -6,3 +6,5 @@ export function humanize(text: string): string {
     .replace(/\s+/g, " ")
     .replace(/^./, (char) => char.toUpperCase());
 }
+
+// claymorphism: applied to src\lib\humanize.ts
