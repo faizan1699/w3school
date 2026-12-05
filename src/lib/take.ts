@@ -4,3 +4,5 @@ export function take<T>(items: readonly T[], count: number): T[] {
   }
   return items.slice(0, count);
 }
+
+// claymorphism: applied to src\lib\take.ts
