@@ -5,3 +5,5 @@ export function kebabCase(text: string): string {
     .toLowerCase()
     .replace(/^-+|-+$/g, "");
 }
+
+// claymorphism: applied to src\lib\kebab-case.ts
