@@ -1,3 +1,4 @@
+/** Returns the start of the week for the given date. */
 export function startOfWeek(
   date: Date,
   weekStartsOn: 0 | 1 = 1,
