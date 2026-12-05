@@ -103,7 +103,7 @@ export default function CertificateVerification({
 
   if (state.status === "loading") {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+      <div className="rounded-3xl border border-white/70 bg-white/85 p-8 text-center shadow-[0_30px_80px_-40px_rgba(15,23,42,0.5)] ring-1 ring-slate-900/5 backdrop-blur">
         <p className="text-sm font-semibold text-slate-600">
           Checking certificate...
         </p>
@@ -115,7 +115,7 @@ export default function CertificateVerification({
     return (
       <div
         role="status"
-        className="rounded-3xl border border-red-200 bg-white p-8 text-center shadow-sm"
+        className="rounded-3xl border border-red-200/80 bg-red-50/70 p-8 text-center shadow-[0_30px_80px_-40px_rgba(127,29,29,0.35)] ring-1 ring-red-900/5 backdrop-blur"
       >
         <CircleAlert className="mx-auto h-10 w-10 text-red-600" />
         <h1 className="mt-4 text-2xl font-black text-slate-900">
@@ -139,7 +139,7 @@ export default function CertificateVerification({
     return (
       <div
         role="alert"
-        className="rounded-3xl border border-amber-200 bg-white p-8 text-center shadow-sm"
+        className="rounded-3xl border border-amber-200 bg-white p-8 text-center shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)]"
       >
         <CircleAlert className="mx-auto h-10 w-10 text-amber-600" />
         <h1 className="mt-4 text-2xl font-black text-slate-900">
