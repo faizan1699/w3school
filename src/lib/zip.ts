@@ -6,3 +6,5 @@ export function zip<A, B>(a: readonly A[], b: readonly B[]): Array<[A, B]> {
   }
   return result;
 }
+
+// claymorphism: applied to src\lib\zip.ts
