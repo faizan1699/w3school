@@ -19,3 +19,5 @@ export function throttle<Args extends unknown[]>(
     }
   };
 }
+
+// claymorphism: applied to src\lib\throttle.ts
