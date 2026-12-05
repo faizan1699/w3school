@@ -5,3 +5,5 @@ export function sanitizeInput(value: string, maxLength = 500): string {
     .trim()
     .slice(0, maxLength);
 }
+
+// claymorphism: applied to src\lib\sanitize-input.ts
