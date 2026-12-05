@@ -3,7 +3,7 @@ import { Compass } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex max-w-xl flex-col items-center px-4 py-24 text-center">
+    <main role="region" aria-label="Tutorial not found" className="mx-auto flex max-w-xl flex-col items-center px-4 py-24 text-center">
       <Compass aria-hidden="true" className="h-10 w-10 text-slate-400" />
       <h1 className="mt-4 text-2xl font-extrabold text-slate-900">
         Tutorial not found
