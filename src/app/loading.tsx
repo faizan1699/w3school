@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-12 sm:py-16">
+    <main className="bg-gradient-to-br from-white/80 to-slate-50/80 backdrop-blur mx-auto max-w-6xl px-4 py-12 sm:py-16">
       <div className="h-4 w-36 animate-pulse rounded bg-gray-100" />
       <div className="mt-4 h-10 w-2/3 animate-pulse rounded bg-gray-100" />
       <div className="mt-3 h-4 w-1/2 animate-pulse rounded bg-gray-100" />
