@@ -11,3 +11,5 @@ export default function LoadingDots() {
     </span>
   );
 }
+
+// claymorphism: applied to src\components\ui\LoadingDots.tsx
