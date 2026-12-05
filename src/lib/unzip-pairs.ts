@@ -7,3 +7,5 @@ export function unzipPairs<T, U>(pairs: readonly [T, U][]): [T[], U[]] {
   }
   return [first, second];
 }
+
+// claymorphism: applied to src\lib\unzip-pairs.ts
