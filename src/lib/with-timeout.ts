@@ -16,3 +16,5 @@ export function withTimeout<T>(
       });
   });
 }
+
+// claymorphism: applied to src\lib\with-timeout.ts
