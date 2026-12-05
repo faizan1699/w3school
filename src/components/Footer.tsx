@@ -9,12 +9,12 @@ function Footer() {
   const featuredLanguages = AVAILABLE_LANGUAGES.slice(0, 6);
 
   return (
-    <footer className="mt-auto border-t border-slate-200 bg-white text-slate-600">
+    <footer className="mt-auto border-t border-white/60 bg-white/80 backdrop-blur-xl text-slate-600">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <div className="mb-3 flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-sm font-black text-white">
+              <div className="flex h-8 w-8 items-center justify-center rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 shadow-lg shadow-emerald-600/25 text-sm font-black text-white">
                 W3
               </div>
               <span className="text-base font-extrabold tracking-tight text-slate-900">
@@ -109,7 +109,7 @@ function Footer() {
               </p>
               <Link
                 href="/tutorials/python/python-intro"
-                className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700"
+                className="mt-3 inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 shadow-lg shadow-emerald-600/25 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700"
               >
                 Start learning
               </Link>
