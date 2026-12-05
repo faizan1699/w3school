@@ -1,3 +1,4 @@
+/** Splits an array of pairs into two parallel arrays. */
 export function unzipPairs<T, U>(pairs: readonly [T, U][]): [T[], U[]] {
   const first: T[] = [];
   const second: U[] = [];
