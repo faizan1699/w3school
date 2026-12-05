@@ -10,3 +10,5 @@ export function pickBy<T extends object>(
   }
   return result;
 }
+
+// claymorphism: applied to src\lib\pick-by.ts
