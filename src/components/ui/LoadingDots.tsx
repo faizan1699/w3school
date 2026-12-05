@@ -1,6 +1,6 @@
 export default function LoadingDots() {
   return (
-    <span className="inline-flex items-center gap-1" aria-label="Loading">
+    <span className="shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)] ring-1 ring-white/60 inline-flex items-center gap-1" aria-label="Loading">
       {[0, 1, 2].map((index) => (
         <span
           key={index}
