@@ -43,7 +43,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-screen flex flex-col bg-white text-gray-900 antialiased">
+      <body className="min-h-screen flex flex-col bg-gradient-to-b from-white via-slate-50/60 to-white text-slate-900 antialiased">
         <LearningStateProvider>
           <a
             href="#main-content"
