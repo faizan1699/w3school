@@ -26,7 +26,7 @@ export default function ReadingProgressBar() {
       className="fixed inset-x-0 top-0 z-[60] h-1 bg-transparent"
     >
       <div
-        className="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-[width] duration-150 ease-out"
+        className="h-full bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-400 shadow-[0_0_12px_rgba(16,185,129,0.8)] transition-[width] duration-150 ease-out"
         style={{ width: `${progress * 100}%` }}
       />
     </div>
