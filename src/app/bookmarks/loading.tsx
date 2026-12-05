@@ -1,6 +1,6 @@
 export default function BookmarksLoading() {
   return (
-    <main className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
+    <main aria-busy="true" role="status" className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
       <div className="h-4 w-36 animate-pulse rounded bg-gray-100" />
       <div className="mt-4 h-10 w-2/3 animate-pulse rounded bg-gray-100" />
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
