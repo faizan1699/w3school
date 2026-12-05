@@ -7,3 +7,5 @@ export default function SuccessBox({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\SuccessBox.tsx
