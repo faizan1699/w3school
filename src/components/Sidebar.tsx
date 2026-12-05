@@ -30,7 +30,7 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
   );
 
   return (
-    <aside className="w-64 bg-[#F1F1F1] border-r border-[#E7E9EB] min-h-[calc(100vh-88px)] flex-shrink-0 p-4 overflow-y-auto">
+    <aside className="w-64 bg-white/70 backdrop-blur-xl border-r border-white/60 min-h-[calc(100vh-88px)] flex-shrink-0 p-4 overflow-y-auto">
       <div className="mb-4">
         <h2 className="text-xl font-bold text-gray-900 capitalize tracking-tight flex items-center space-x-2">
           <span>{languageSlug} Tutorial</span>
@@ -58,7 +58,7 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
                       href={targetUrl}
                       className={`block px-3 py-1.5 text-sm rounded font-medium transition ${
                         isActive
-                          ? "bg-[#04AA6D] text-white shadow-sm"
+                          ? "bg-[#04AA6D] text-white shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)]"
                           : "text-gray-700 hover:bg-[#E7E9EB] hover:text-black"
                       }`}
                     >
