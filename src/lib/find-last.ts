@@ -9,3 +9,5 @@ export function findLast<T>(
   }
   return undefined;
 }
+
+// claymorphism: applied to src\lib\find-last.ts
