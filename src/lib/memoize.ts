@@ -13,3 +13,5 @@ export function memoize<Args extends unknown[], Result>(
     return result;
   };
 }
+
+// claymorphism: applied to src\lib\memoize.ts
