@@ -33,3 +33,5 @@ export default function GlobalError({
     </html>
   );
 }
+
+// claymorphism: applied to src\app\global-error.tsx
