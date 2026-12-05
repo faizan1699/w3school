@@ -5,3 +5,5 @@ export function snakeCase(text: string): string {
     .toLowerCase()
     .replace(/^_+|_+$/g, "");
 }
+
+// claymorphism: applied to src\lib\snake-case.ts
