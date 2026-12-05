@@ -9,3 +9,5 @@ export default function robots(): MetadataRoute.Robots {
     sitemap: `${siteUrl}/sitemap.xml`,
   };
 }
+
+// claymorphism: applied to src\app\robots.ts
