@@ -5,3 +5,5 @@ export function isPlainObject(value: unknown): value is Record<string, unknown> 
   const proto = Object.getPrototypeOf(value);
   return proto === Object.prototype || proto === null;
 }
+
+// claymorphism: applied to src\lib\is-plain-object.ts
