@@ -104,9 +104,9 @@ export default function CodePlayground({
   };
 
   return (
-    <div className="my-6 rounded-lg border border-[#E7E9EB] bg-[#F1F1F1] shadow-sm overflow-hidden">
+    <div className="my-6 rounded-2xl border border-white/60 bg-slate-50/70 shadow-[0_24px_60px_-36px_rgba(15,23,42,0.4)] backdrop-blur overflow-hidden">
       {/* Example Header */}
-      <div className="flex items-center justify-between px-4 py-2.5 bg-[#E7E9EB] border-b border-gray-300">
+      <div className="flex items-center justify-between px-4 py-2.5 bg-white/60 border-b border-white/60 backdrop-blur">
         <div className="flex items-center space-x-2">
           <h4 className="font-bold text-gray-800 text-sm">{title}</h4>
           <span className="text-[10px] bg-white border border-gray-300 px-2 py-0.5 rounded uppercase font-mono font-bold text-gray-600">
