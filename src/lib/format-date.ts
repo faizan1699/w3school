@@ -12,3 +12,5 @@ export function formatDate(
     options ?? { year: "numeric", month: "short", day: "numeric" },
   ).format(date);
 }
+
+// claymorphism: applied to src\lib\format-date.ts
