@@ -15,7 +15,7 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body className="flex min-h-screen flex-col items-center justify-center bg-white px-4 text-center">
+      <body role="alert" aria-live="assertive" className="flex min-h-screen flex-col items-center justify-center bg-white px-4 text-center">
         <h1 className="text-2xl font-extrabold text-slate-900">
           Application error
         </h1>
