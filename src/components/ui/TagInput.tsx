@@ -23,7 +23,7 @@ export default function TagInput({
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2">
+    <div className="shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)] ring-1 ring-white/60 flex flex-wrap items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2">
       {value.map((tag) => (
         <Tag
           key={tag}
