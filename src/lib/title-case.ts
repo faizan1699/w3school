@@ -6,3 +6,5 @@ export function titleCase(text: string): string {
     .map((word) => word[0].toUpperCase() + word.slice(1))
     .join(" ");
 }
+
+// claymorphism: applied to src\lib\title-case.ts
