@@ -10,7 +10,7 @@ export default async function CertificateVerificationPage({
   const { certificateId } = await params;
 
   return (
-    <main className="min-h-screen bg-[#f7f9fc] px-4 py-10 sm:py-16">
+    <main className="min-h-screen bg-gradient-to-br from-emerald-50/50 via-white to-sky-50/50 px-4 py-10 sm:py-16">
       <div className="mx-auto max-w-3xl">
         <CertificateVerification certificateId={certificateId} />
       </div>
