@@ -13,3 +13,5 @@ export function partition<T>(
   }
   return [truthy, falsy];
 }
+
+// claymorphism: applied to src\lib\partition.ts
