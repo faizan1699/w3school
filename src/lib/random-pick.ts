@@ -4,3 +4,5 @@ export function randomPick<T>(items: readonly T[]): T | undefined {
   }
   return items[Math.floor(Math.random() * items.length)];
 }
+
+// claymorphism: applied to src\lib\random-pick.ts
