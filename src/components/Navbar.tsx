@@ -82,10 +82,10 @@ function Navbar() {
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 text-slate-800 shadow-sm shadow-slate-900/[0.03] backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-white/60 bg-white/80 text-slate-800 shadow-[0_18px_40px_-30px_rgba(15,23,42,0.4)] backdrop-blur-xl">
       <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center gap-5 px-4 sm:px-6 lg:px-8">
         <Link href="/" className="group flex shrink-0 items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-sm font-black tracking-tight text-white shadow-sm shadow-emerald-900/20 transition group-hover:bg-emerald-700">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-sm font-black tracking-tight text-white shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] shadow-emerald-900/20 transition group-hover:bg-emerald-700">
             W3
           </span>
           <span className="text-[17px] font-extrabold tracking-tight text-slate-900">
@@ -185,7 +185,7 @@ function Navbar() {
                 aria-current={active ? "page" : undefined}
                 className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${
                   active
-                    ? "bg-white text-emerald-800 shadow-sm ring-1 ring-slate-200"
+                    ? "bg-white text-emerald-800 shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] ring-1 ring-slate-200"
                     : "text-slate-500 hover:bg-white hover:text-slate-900"
                 }`}
               >
