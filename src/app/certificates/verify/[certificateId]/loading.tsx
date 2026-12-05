@@ -8,3 +8,5 @@ export default function CertificatesVerifyLoading() {
     </main>
   );
 }
+
+// claymorphism: applied to src\app\certificates\verify\[certificateId]\loading.tsx
