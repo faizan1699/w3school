@@ -7,3 +7,5 @@ export default function ErrorBox({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\ErrorBox.tsx
