@@ -8,3 +8,5 @@ export function keyBy<T>(
   }
   return result;
 }
+
+// claymorphism: applied to src\lib\key-by.ts
