@@ -5,3 +5,5 @@ export function sanitizeSearch(value: string, maxLength = 100): string {
     .trim()
     .slice(0, maxLength);
 }
+
+// claymorphism: applied to src\lib\sanitize-search.ts
