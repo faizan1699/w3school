@@ -60,7 +60,7 @@ const learningFeatures = [
 export default function HomePage() {
   return (
     <div className="overflow-hidden bg-[#f8fafc]">
-      <section className="home-hero relative isolate border-b border-emerald-100/80 bg-gradient-to-br from-[#f0fbf6] via-white to-[#f2f8ff] px-4 py-16 sm:py-20 lg:py-24">
+      <section className="home-hero relative isolate border-b border-white/60 bg-gradient-to-br from-emerald-50 via-white to-sky-50 px-4 py-16 sm:py-20 lg:py-24">
         <div
           aria-hidden="true"
           className="absolute -right-36 -top-32 -z-10 h-[32rem] w-[32rem] rounded-full bg-emerald-200/35 blur-3xl"
@@ -72,7 +72,7 @@ export default function HomePage() {
 
         <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/80 px-3.5 py-1.5 text-xs font-bold text-emerald-800 shadow-sm">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/80 px-3.5 py-1.5 text-xs font-bold text-emerald-800 shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)]">
               <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
               A clearer way to learn to code
             </div>
@@ -86,7 +86,7 @@ export default function HomePage() {
               you.
             </p>
 
-            <div className="mt-8 max-w-xl rounded-2xl border border-slate-200/80 bg-white p-2 shadow-lg shadow-slate-900/[0.06]">
+            <div className="mt-8 max-w-xl rounded-3xl border border-white/70 bg-white/80 p-2 shadow-[0_30px_70px_-40px_rgba(15,23,42,0.5)] ring-1 ring-white/60 backdrop-blur">
               <TutorialSearch
                 inputClassName="w-full rounded-xl bg-transparent py-3 pl-4 pr-12 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                 placeholder="What do you want to learn?"
@@ -229,7 +229,7 @@ export default function HomePage() {
           </div>
           <Link
             href="/certificates"
-            className="inline-flex items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-700 sm:self-auto"
+            className="inline-flex items-center gap-2 self-start rounded-2xl border border-white/70 bg-white/85 ring-1 ring-slate-900/5 shadow-[0_18px_44px_-28px_rgba(15,23,42,0.4)] backdrop-blur px-4 py-2.5 text-sm font-bold text-slate-700 shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] transition hover:border-emerald-300 hover:text-emerald-700 sm:self-auto"
           >
             <Award aria-hidden="true" className="h-4 w-4" />
             Explore certificates
@@ -242,7 +242,7 @@ export default function HomePage() {
             <Link
               key={feature.title}
               href={feature.href}
-              className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl hover:shadow-slate-200/60"
+              className="group rounded-3xl border border-white/70 bg-white/85 p-6 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur transition duration-200 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl hover:shadow-slate-200/60"
             >
               <span
                 className={`flex h-12 w-12 items-center justify-center rounded-2xl ${feature.tint} transition group-hover:scale-105`}
@@ -267,7 +267,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="border-y border-slate-200/80 bg-white px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+      <section className="border-y border-white/60 bg-white/80 backdrop-blur px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
