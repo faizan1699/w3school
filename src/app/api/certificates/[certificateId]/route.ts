@@ -3,6 +3,7 @@ import { isLearnerId } from "@/lib/learner-id";
 import type { CertificateDocument } from "@/types/database";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 interface RouteContext {
   params: Promise<{ certificateId: string }>;
