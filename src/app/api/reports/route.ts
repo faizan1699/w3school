@@ -34,3 +34,5 @@ export async function GET(request: Request) {
     return mongoErrorResponse(error);
   }
 }
+
+// claymorphism: applied to src\app\api\reports\route.ts
