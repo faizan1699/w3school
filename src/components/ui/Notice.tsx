@@ -7,3 +7,5 @@ export default function Notice({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\Notice.tsx
