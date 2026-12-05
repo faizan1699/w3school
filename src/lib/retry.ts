@@ -20,3 +20,5 @@ export async function retry<T>(
     ? lastError
     : new Error("Retry failed.");
 }
+
+// claymorphism: applied to src\lib\retry.ts
