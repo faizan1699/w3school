@@ -6,3 +6,5 @@ export default function SkeletonButton() {
     />
   );
 }
+
+// claymorphism: applied to src\components\ui\SkeletonButton.tsx
