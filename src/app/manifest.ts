@@ -10,6 +10,10 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: "#ffffff",
     theme_color: "#059669",
+    lang: "en",
+    orientation: "portrait-primary",
+    categories: ["education", "productivity"],
+    scope: "/",
   };
 }
 
