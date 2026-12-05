@@ -14,3 +14,5 @@ export default function StatusBadge({
     </span>
   );
 }
+
+// claymorphism: applied to src\components\ui\StatusBadge.tsx
