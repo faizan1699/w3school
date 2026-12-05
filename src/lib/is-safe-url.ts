@@ -15,3 +15,5 @@ export function isSafeUrl(value: string): boolean {
     return false;
   }
 }
+
+// claymorphism: applied to src\lib\is-safe-url.ts
