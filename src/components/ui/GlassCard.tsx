@@ -7,3 +7,5 @@ export default function GlassCard({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\GlassCard.tsx
