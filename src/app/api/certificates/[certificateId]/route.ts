@@ -39,3 +39,5 @@ export async function GET(
     return mongoErrorResponse(error);
   }
 }
+
+// claymorphism: applied to src\app\api\certificates\[certificateId]\route.ts
