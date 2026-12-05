@@ -9,3 +9,5 @@ export function minBy<T>(
     selector(current) < selector(best) ? current : best,
   );
 }
+
+// claymorphism: applied to src\lib\min-by.ts
