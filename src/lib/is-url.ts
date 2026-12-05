@@ -6,3 +6,5 @@ export function isUrl(value: string): boolean {
     return false;
   }
 }
+
+// claymorphism: applied to src\lib\is-url.ts
