@@ -20,3 +20,5 @@ export default function NotFound() {
     </main>
   );
 }
+
+// claymorphism: applied to src\app\tutorials\not-found.tsx
