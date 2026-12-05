@@ -5,3 +5,5 @@ export function isPromise(value: unknown): value is Promise<unknown> {
     typeof (value as { then?: unknown }).then === "function"
   );
 }
+
+// claymorphism: applied to src\lib\is-promise.ts
