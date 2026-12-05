@@ -9,3 +9,5 @@ export function flatten<T>(items: readonly (T | T[])[]): T[] {
   }
   return result;
 }
+
+// claymorphism: applied to src\lib\flatten.ts
