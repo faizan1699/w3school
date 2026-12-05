@@ -94,7 +94,7 @@ export default async function TutorialChapterPage({ params }: PageProps) {
   const nextChapter = currentChapterIndex < chapters.length - 1 ? chapters[currentChapterIndex + 1] : null;
 
   return (
-    <div className="flex flex-col md:flex-row min-h-[calc(100vh-88px)] bg-white">
+    <div className="flex flex-col md:flex-row min-h-[calc(100vh-88px)] bg-gradient-to-b from-white via-white to-emerald-50/30">
       <ReadingProgressBar />
       <RecentlyViewedTracker chapterPath={`${language}/${chapter}`} />
       <LessonKeyboardNav
@@ -127,7 +127,7 @@ export default async function TutorialChapterPage({ params }: PageProps) {
           {prevChapter ? (
             <Link
               href={`/tutorials/${language}/${prevChapter.slug}`}
-              className="bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-bold px-4 py-2 rounded flex items-center space-x-1 transition shadow-sm"
+              className="bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-bold px-4 py-2 rounded flex items-center space-x-1 transition shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)]"
             >
               <ChevronLeft className="w-4 h-4" />
               <span>❮ Previous</span>
@@ -139,7 +139,7 @@ export default async function TutorialChapterPage({ params }: PageProps) {
           {nextChapter && (
             <Link
               href={`/tutorials/${language}/${nextChapter.slug}`}
-              className="bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-bold px-4 py-2 rounded flex items-center space-x-1 transition shadow-sm ml-auto"
+              className="bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-bold px-4 py-2 rounded flex items-center space-x-1 transition shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] ml-auto"
             >
               <span>Next ❯</span>
               <ChevronRight className="w-4 h-4" />
@@ -262,7 +262,7 @@ export default async function TutorialChapterPage({ params }: PageProps) {
           {prevChapter ? (
             <Link
               href={`/tutorials/${language}/${prevChapter.slug}`}
-              className="bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-bold px-4 py-2 rounded flex items-center space-x-1 transition shadow-sm"
+              className="bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-bold px-4 py-2 rounded flex items-center space-x-1 transition shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)]"
             >
               <ChevronLeft className="w-4 h-4" />
               <span>❮ Previous</span>
@@ -274,7 +274,7 @@ export default async function TutorialChapterPage({ params }: PageProps) {
           {nextChapter && (
             <Link
               href={`/tutorials/${language}/${nextChapter.slug}`}
-              className="bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-bold px-4 py-2 rounded flex items-center space-x-1 transition shadow-sm ml-auto"
+              className="bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-bold px-4 py-2 rounded flex items-center space-x-1 transition shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] ml-auto"
             >
               <span>Next ❯</span>
               <ChevronRight className="w-4 h-4" />
