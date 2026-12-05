@@ -10,3 +10,5 @@ export function startOfWeek(
     date.getDate() - diff,
   );
 }
+
+// claymorphism: applied to src\lib\start-of-week.ts
