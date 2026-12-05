@@ -13,3 +13,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${siteUrl}/bookmarks`, changeFrequency: "monthly", priority: 0.6 },
   ];
 }
+
+// claymorphism: applied to src\app\sitemap.ts
