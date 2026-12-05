@@ -6,3 +6,5 @@ export function sanitizeFilename(value: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 255) || "file";
 }
+
+// claymorphism: applied to src\lib\sanitize-filename.ts
