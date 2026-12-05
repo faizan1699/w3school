@@ -10,3 +10,5 @@ export function omitBy<T extends object>(
   }
   return result;
 }
+
+// claymorphism: applied to src\lib\omit-by.ts
