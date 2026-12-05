@@ -20,7 +20,7 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
         onClick={cycleFontSize}
         title={`Text size: ${SIZE_LABELS[fontSize] ?? fontSize}`}
         aria-label={`Text size: ${SIZE_LABELS[fontSize] ?? fontSize}. Click to change.`}
-        className="inline-flex h-9 items-center justify-center rounded-xl border border-slate-200 bg-white px-2 text-xs font-black tracking-tight text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+        className="inline-flex h-9 items-center justify-center rounded-xl border border-white/70 bg-white/80 px-2 shadow-[0_10px_24px_-18px_rgba(15,23,42,0.35)] backdrop-blur text-xs font-black tracking-tight text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
       >
         A{fontSize === "large" ? "＋" : fontSize === "small" ? "−" : "±"}
       </button>
@@ -30,10 +30,10 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
         aria-checked={isDark}
         aria-label={`Switch to ${isDark ? "light" : "dark"} theme`}
         onClick={toggleTheme}
-        className="group inline-flex h-9 w-[4.25rem] shrink-0 items-center rounded-full border border-slate-200 bg-slate-100 p-1 transition-colors duration-300 hover:border-slate-300"
+        className="group inline-flex h-9 w-[4.25rem] shrink-0 items-center rounded-full border border-white/70 bg-slate-100/80 p-1 shadow-inner backdrop-blur transition-colors duration-300 hover:border-slate-300"
       >
         <span
-          className={`relative flex h-7 w-7 items-center justify-center rounded-full shadow-sm transition-transform duration-300 ${
+          className={`relative flex h-7 w-7 items-center justify-center rounded-full shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] transition-transform duration-300 ${
             isDark
               ? "translate-x-[2.125rem] bg-slate-900 text-amber-300"
               : "translate-x-0 bg-white text-amber-500"
