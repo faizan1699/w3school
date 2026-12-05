@@ -9,3 +9,5 @@ export function formatPercentage(
   const percent = (value / total) * 100;
   return `${percent.toFixed(decimals)}%`;
 }
+
+// claymorphism: applied to src\lib\percentage.ts
