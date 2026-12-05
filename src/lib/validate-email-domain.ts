@@ -1,3 +1,4 @@
+/** Checks that an email belongs to one of the allowed domains. */
 export function validateEmailDomain(email: string, allowedDomains: readonly string[]): boolean {
   const atIndex = email.lastIndexOf("@");
   if (atIndex < 0) {
