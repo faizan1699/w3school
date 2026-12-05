@@ -26,3 +26,5 @@ export function formatRelativeTime(
 
   return "just now";
 }
+
+// claymorphism: applied to src\lib\relative-time.ts
