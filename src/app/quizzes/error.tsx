@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export default function Error() {
   return (
-    <main className="mx-auto max-w-xl px-4 py-24 text-center">
+    <main role="alert" aria-live="assertive" className="mx-auto max-w-xl px-4 py-24 text-center">
       <h1 className="text-2xl font-extrabold text-slate-900">Quiz unavailable</h1>
       <p className="mt-2 text-sm leading-6 text-slate-600">
         We couldn't load this quiz. Please try again.
