@@ -6,3 +6,5 @@ export function pluralize(
   const word = count === 1 ? singular : (plural ?? `${singular}s`);
   return `${count} ${word}`;
 }
+
+// claymorphism: applied to src\lib\pluralize.ts
