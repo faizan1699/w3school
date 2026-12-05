@@ -7,3 +7,5 @@ export function formatTime(totalSeconds: number): string {
   const seconds = Math.floor(totalSeconds % 60);
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
+
+// claymorphism: applied to src\lib\format-time.ts
