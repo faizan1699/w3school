@@ -1,3 +1,4 @@
+/** Converts text to title case while keeping single spacing. */
 export function titleCase(text: string): string {
   return text
     .toLowerCase()
