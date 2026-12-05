@@ -39,7 +39,7 @@ export default function BookmarksPage() {
       </header>
 
       {!hasLoaded ? (
-        <p className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
+        <p className="rounded-3xl border border-white/70 bg-white/85 ring-1 ring-slate-900/5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] backdrop-blur p-6 text-sm text-slate-600">
           Loading your saved lessons…
         </p>
       ) : savedLessons.length > 0 ? (
@@ -47,7 +47,7 @@ export default function BookmarksPage() {
           {savedLessons.map(({ chapter, language }) => (
             <li
               key={chapter.slug}
-              className="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="flex items-start gap-4 rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur"
             >
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-xl">
                 {language.icon}
@@ -94,7 +94,7 @@ export default function BookmarksPage() {
           </p>
           <Link
             href="/"
-            className="mt-5 inline-flex rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700"
+            className="mt-5 inline-flex rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 shadow-lg shadow-emerald-600/25 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700"
           >
             Explore tutorials
           </Link>
