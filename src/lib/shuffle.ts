@@ -6,3 +6,5 @@ export function shuffle<T>(items: readonly T[]): T[] {
   }
   return result;
 }
+
+// claymorphism: applied to src\lib\shuffle.ts
