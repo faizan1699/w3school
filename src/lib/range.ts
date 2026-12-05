@@ -8,3 +8,5 @@ export function range(start: number, end: number, step = 1): number[] {
   }
   return result;
 }
+
+// claymorphism: applied to src\lib\range.ts
