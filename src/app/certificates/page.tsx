@@ -28,8 +28,8 @@ export default async function CertificatesPage({
     typeof attemptId === "string" ? attemptId : undefined;
 
   return (
-    <main className="min-h-screen bg-[#f7f9fc]">
-      <section className="relative isolate overflow-hidden bg-[#101b2d] px-4 py-12 text-white sm:py-16">
+    <main className="min-h-screen bg-gradient-to-br from-emerald-50/50 via-white to-sky-50/50">
+      <section className="relative isolate overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 px-4 py-12 text-white sm:py-16">
         <div
           aria-hidden="true"
           className="absolute -right-32 -top-32 -z-10 h-80 w-80 rounded-full bg-emerald-400/20 blur-3xl"
