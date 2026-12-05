@@ -21,3 +21,5 @@ export default function EmptyPlaceholder({
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\EmptyPlaceholder.tsx
