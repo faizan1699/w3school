@@ -36,9 +36,9 @@ export default function RecentlyViewedLessons() {
       aria-labelledby="recent-lessons-heading"
       className="mx-auto max-w-7xl px-4 pt-10"
     >
-      <div className="rounded-3xl border border-emerald-100 bg-white p-6 shadow-sm sm:p-8">
+      <div className="rounded-3xl border border-white/70 bg-gradient-to-br from-emerald-50/80 via-white to-sky-50/60 p-6 shadow-[0_30px_80px_-40px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur sm:p-8">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-600/25">
             <Clock3 aria-hidden="true" className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1">
