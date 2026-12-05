@@ -15,3 +15,5 @@ export function formatBytes(bytes: number, decimals = 1): string {
   const value = bytes / 1024 ** index;
   return `${value.toFixed(decimals)} ${UNITS[index]}`;
 }
+
+// claymorphism: applied to src\lib\format-bytes.ts
