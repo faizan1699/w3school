@@ -7,3 +7,5 @@ export default function InfoBox({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\InfoBox.tsx
