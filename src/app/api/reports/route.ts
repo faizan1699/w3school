@@ -3,6 +3,7 @@ import { isLearnerId } from "@/lib/learner-id";
 import type { QuizAttemptDocument } from "@/types/database";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const learnerId = new URL(request.url).searchParams.get("learnerId");
