@@ -13,3 +13,5 @@ export function formatDuration(totalMs: number): string {
   }
   return `${minutes}m ${String(seconds).padStart(2, "0")}s`;
 }
+
+// claymorphism: applied to src\lib\format-duration.ts
