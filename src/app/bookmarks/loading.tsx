@@ -19,3 +19,5 @@ export default function BookmarksLoading() {
     </main>
   );
 }
+
+// claymorphism: applied to src\app\bookmarks\loading.tsx
