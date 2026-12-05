@@ -6,3 +6,5 @@ export function hashString(value: string): number {
   }
   return hash >>> 0;
 }
+
+// claymorphism: applied to src\lib\hash-string.ts
