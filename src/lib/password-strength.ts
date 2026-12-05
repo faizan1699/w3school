@@ -16,3 +16,5 @@ export function passwordStrength(password: string): {
 
   return { score, strength };
 }
+
+// claymorphism: applied to src\lib\password-strength.ts
