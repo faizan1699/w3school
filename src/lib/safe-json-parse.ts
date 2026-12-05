@@ -10,3 +10,5 @@ export function safeJsonParse<T = unknown>(
     };
   }
 }
+
+// claymorphism: applied to src\lib\safe-json-parse.ts
