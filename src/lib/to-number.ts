@@ -10,3 +10,5 @@ export function toNumber(value: unknown, fallback = 0): number {
   }
   return fallback;
 }
+
+// claymorphism: applied to src\lib\to-number.ts
