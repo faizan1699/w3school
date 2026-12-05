@@ -21,3 +21,5 @@ export default function PulseDot({
     </span>
   );
 }
+
+// claymorphism: applied to src\components\ui\PulseDot.tsx
