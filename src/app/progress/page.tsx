@@ -143,7 +143,7 @@ export default function ProgressPage() {
 
       <section
         aria-labelledby="weekly-goal-heading"
-        className="mb-8 rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm sm:p-6"
+        className="mb-8 rounded-2xl border border-emerald-100 bg-white p-5 shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] sm:p-6"
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -168,7 +168,7 @@ export default function ProgressPage() {
               value={weeklyGoal}
               disabled={!hasLoaded}
               onChange={(event) => setWeeklyGoal(Number(event.target.value))}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:cursor-wait disabled:opacity-60"
+              className="rounded-2xl border border-slate-200 bg-white/70 backdrop-blur bg-white px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:cursor-wait disabled:opacity-60"
             >
               {Array.from({ length: 20 }, (_, index) => index + 1).map(
                 (goal) => (
@@ -203,7 +203,7 @@ export default function ProgressPage() {
 
       <section
         aria-labelledby="backup-heading"
-        className="mb-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+        className="mb-8 rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur sm:p-6"
       >
         <h2 id="backup-heading" className="text-lg font-bold text-slate-900">
           Backup &amp; restore
@@ -217,7 +217,7 @@ export default function ProgressPage() {
             type="button"
             onClick={handleExport}
             disabled={!hasLoaded}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 shadow-lg shadow-emerald-600/25 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:opacity-60"
           >
             <Download aria-hidden="true" className="h-4 w-4" />
             Export backup
@@ -226,7 +226,7 @@ export default function ProgressPage() {
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={!hasLoaded}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white/70 backdrop-blur px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 disabled:opacity-60"
           >
             <Upload aria-hidden="true" className="h-4 w-4" />
             Import backup
@@ -262,7 +262,7 @@ export default function ProgressPage() {
           return (
             <section
               key={language.id}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+              className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur sm:p-6"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-3">
