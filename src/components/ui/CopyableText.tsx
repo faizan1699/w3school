@@ -12,3 +12,5 @@ export default function CopyableText({ text }: { text: string }) {
     </div>
   );
 }
+
+// claymorphism: applied to src\components\ui\CopyableText.tsx
