@@ -6,3 +6,5 @@ export function validateEmailDomain(email: string, allowedDomains: readonly stri
   const domain = email.slice(atIndex + 1).toLowerCase();
   return allowedDomains.map((item) => item.toLowerCase()).includes(domain);
 }
+
+// claymorphism: applied to src\lib\validate-email-domain.ts
