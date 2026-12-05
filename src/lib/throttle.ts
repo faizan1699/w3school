@@ -1,3 +1,4 @@
+/** Limits how often the wrapped function can run during the interval. */
 export function throttle<Args extends unknown[]>(
   fn: (...args: Args) => void,
   intervalMs: number,
