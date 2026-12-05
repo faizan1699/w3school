@@ -16,3 +16,5 @@ export function isEmpty(value: unknown): boolean {
   }
   return false;
 }
+
+// claymorphism: applied to src\lib\is-empty.ts
