@@ -7,3 +7,5 @@ export default function SkeletonAvatar({ size = 40 }: { size?: number }) {
     />
   );
 }
+
+// claymorphism: applied to src\components\ui\SkeletonAvatar.tsx
