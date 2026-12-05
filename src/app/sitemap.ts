@@ -5,12 +5,12 @@ const siteUrl =
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    { url: `${siteUrl}/`, changeFrequency: "weekly", priority: 1 },
-    { url: `${siteUrl}/exercises`, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${siteUrl}/progress`, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${siteUrl}/certificates`, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${siteUrl}/reports`, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${siteUrl}/bookmarks`, changeFrequency: "monthly", priority: 0.6 },
+    { lastModified: new Date(), url: `${siteUrl}/`, changeFrequency: "weekly", priority: 1 },
+    { lastModified: new Date(), url: `${siteUrl}/exercises`, changeFrequency: "weekly", priority: 0.8 },
+    { lastModified: new Date(), url: `${siteUrl}/progress`, changeFrequency: "monthly", priority: 0.7 },
+    { lastModified: new Date(), url: `${siteUrl}/certificates`, changeFrequency: "monthly", priority: 0.7 },
+    { lastModified: new Date(), url: `${siteUrl}/reports`, changeFrequency: "monthly", priority: 0.6 },
+    { lastModified: new Date(), url: `${siteUrl}/bookmarks`, changeFrequency: "monthly", priority: 0.6 },
   ];
 }
 
