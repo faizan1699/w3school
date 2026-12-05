@@ -140,8 +140,8 @@ export default function ReportsPage() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-[#f7f9fc]">
-      <section className="bg-[#101b2d] px-4 py-10 text-white sm:py-14">
+    <main className="min-h-screen bg-gradient-to-br from-emerald-50/50 via-white to-sky-50/50">
+      <section className="bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 px-4 py-10 text-white sm:py-14">
         <div className="mx-auto max-w-6xl">
           <div className="flex items-center gap-3 text-emerald-300">
             <ClipboardList className="h-6 w-6" />
@@ -185,7 +185,7 @@ export default function ReportsPage() {
         )}
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <article className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-slate-600">
                 Lessons completed
@@ -202,7 +202,7 @@ export default function ReportsPage() {
               Tracked locally on this device
             </p>
           </article>
-          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <article className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-slate-600">
                 Assessments passed
@@ -216,7 +216,7 @@ export default function ReportsPage() {
               Unique language quizzes passed
             </p>
           </article>
-          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <article className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-slate-600">
                 Best quiz score
@@ -233,7 +233,7 @@ export default function ReportsPage() {
         </div>
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <section className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur sm:p-6">
             <div className="flex items-end justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold text-slate-900">
@@ -294,7 +294,7 @@ export default function ReportsPage() {
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <section className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur sm:p-6">
             <div className="flex items-end justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold text-slate-900">
