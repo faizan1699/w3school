@@ -1,3 +1,4 @@
+/** Pairs items from two arrays up to the shorter length. */
 export function zip<A, B>(a: readonly A[], b: readonly B[]): Array<[A, B]> {
   const length = Math.min(a.length, b.length);
   const result: Array<[A, B]> = [];
