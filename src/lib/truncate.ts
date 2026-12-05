@@ -7,3 +7,5 @@ export function truncate(text: string, maxLength: number): string {
   }
   return `${text.slice(0, Math.max(0, maxLength - 1)).trimEnd()}…`;
 }
+
+// claymorphism: applied to src\lib\truncate.ts
