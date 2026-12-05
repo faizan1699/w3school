@@ -16,7 +16,7 @@ export default function ProgressBar({
 
   return (
     <div
-      className={`h-2 overflow-hidden rounded-full ${trackClass}`}
+      className={`h-2.5 overflow-hidden rounded-full shadow-inner ring-1 ring-slate-900/5 ${trackClass}`}
       role="progressbar"
       aria-label={label}
       aria-valuemin={0}
@@ -24,7 +24,7 @@ export default function ProgressBar({
       aria-valuenow={value}
     >
       <div
-        className={`h-full rounded-full transition-all ${colorClass}`}
+        className={`h-full rounded-full shadow-[0_0_12px_rgba(16,185,129,0.5)] transition-all ${colorClass}`}
         style={{ width: `${percent}%` }}
       />
     </div>
