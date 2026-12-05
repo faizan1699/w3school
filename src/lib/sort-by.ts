@@ -17,3 +17,5 @@ export function sortBy<T>(
   });
   return result;
 }
+
+// claymorphism: applied to src\lib\sort-by.ts
