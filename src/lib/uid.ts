@@ -5,3 +5,5 @@ export function createUid(prefix = "id"): string {
       : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
   return `${prefix}-${unique}`;
 }
+
+// claymorphism: applied to src\lib\uid.ts
