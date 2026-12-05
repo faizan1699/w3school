@@ -23,3 +23,5 @@ export class RateLimiter {
     return false;
   }
 }
+
+// claymorphism: applied to src\lib\rate-limiter.ts
