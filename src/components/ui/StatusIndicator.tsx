@@ -13,7 +13,7 @@ export default function StatusIndicator({
   return (
     <span
       aria-hidden="true"
-      className={`inline-block h-2 w-2 rounded-full ${colors[status]} ${
+      className={`shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)] ring-1 ring-white/60 inline-block h-2 w-2 rounded-full ${colors[status]} ${
         status === "loading" ? "animate-pulse" : ""
       }`}
     />
