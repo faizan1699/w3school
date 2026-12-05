@@ -10,3 +10,5 @@ export function pick<T extends object, K extends keyof T>(
   }
   return result;
 }
+
+// claymorphism: applied to src\lib\pick.ts
