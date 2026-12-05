@@ -7,9 +7,9 @@ type ButtonSize = "sm" | "md";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-emerald-600 text-white shadow-sm hover:bg-emerald-700 active:scale-[0.98]",
+    "bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-lg shadow-emerald-600/25 hover:from-emerald-500 hover:to-teal-400 active:scale-[0.98]",
   secondary:
-    "border border-slate-300 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800",
+    "border border-white/70 bg-white/80 text-slate-700 shadow-[0_10px_24px_-18px_rgba(15,23,42,0.35)] backdrop-blur hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800",
   ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
 };
 
@@ -31,7 +31,7 @@ export default function Button({
 }) {
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-lg font-bold transition disabled:cursor-wait disabled:opacity-60 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl font-bold transition disabled:cursor-wait disabled:opacity-60 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
       {...rest}
     >
       {children}
