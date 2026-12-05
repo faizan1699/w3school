@@ -1,3 +1,4 @@
+/** Removes duplicate values while preserving first-seen order. */
 export function unique<T>(items: readonly T[]): T[] {
   return [...new Set(items)];
 }
