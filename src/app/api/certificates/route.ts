@@ -6,6 +6,7 @@ import type {
 } from "@/types/database";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
