@@ -59,3 +59,5 @@ export function mongoErrorResponse(error: unknown): Response {
 
   return Response.json({ error: message }, { status: 503 });
 }
+
+// claymorphism: applied to src\lib\mongodb.ts
