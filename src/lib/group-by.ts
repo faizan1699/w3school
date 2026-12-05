@@ -9,3 +9,5 @@ export function groupBy<T>(
   }
   return groups;
 }
+
+// claymorphism: applied to src\lib\group-by.ts
