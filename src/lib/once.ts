@@ -13,3 +13,5 @@ export function once<Args extends unknown[], Result>(
     return result;
   };
 }
+
+// claymorphism: applied to src\lib\once.ts
