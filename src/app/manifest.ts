@@ -12,3 +12,5 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#059669",
   };
 }
+
+// claymorphism: applied to src\app\manifest.ts
