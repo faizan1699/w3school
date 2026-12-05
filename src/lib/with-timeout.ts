@@ -1,3 +1,4 @@
+/** Rejects a promise when it takes longer than the given timeout. */
 export function withTimeout<T>(
   promise: Promise<T>,
   ms: number,
