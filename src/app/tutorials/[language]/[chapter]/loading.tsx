@@ -19,7 +19,9 @@ export default function Loading() {
       <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-8">
         <div className="mb-6 h-4 w-40 animate-pulse rounded bg-slate-200/60" />
         <div className="mb-4 h-10 w-3/4 animate-pulse rounded bg-slate-200/60" />
-        <ContentCard className="mb-6 h-24 animate-pulse" />
+        <ContentCard className="mb-6 h-24 animate-pulse">
+          <span className="sr-only">Loading lesson</span>
+        </ContentCard>
         <div className="mb-10 grid gap-2 sm:grid-cols-2">
           {Array.from({ length: 4 }).map((_, index) => (
             <div
