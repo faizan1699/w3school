@@ -38,7 +38,7 @@ export default function RecentlyViewedLessons() {
     >
       <div className="rounded-3xl border border-white/70 bg-gradient-to-br from-emerald-50/80 via-white to-sky-50/60 p-6 shadow-[0_30px_80px_-40px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur sm:p-8">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-600/25">
+          <span className="flex h-11 w-11 items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-600/25">
             <Clock3 aria-hidden="true" className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1">
@@ -55,7 +55,7 @@ export default function RecentlyViewedLessons() {
           <button
             type="button"
             onClick={clearRecentChapters}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
           >
             <Trash2 aria-hidden="true" className="h-4 w-4" />
             Clear history
@@ -67,11 +67,11 @@ export default function RecentlyViewedLessons() {
             <li key={href}>
               <Link
                 href={href}
-                className="group flex h-full items-center gap-3 rounded-2xl border border-slate-200 bg-[#fbfcfe] p-4 transition hover:border-emerald-300 hover:bg-emerald-50/50"
+                className="group flex h-full items-center gap-3 rounded-3xl border border-white/70 bg-[#fbfcfe] p-4 transition hover:border-emerald-300 hover:bg-emerald-50/50"
               >
                 <span
                   aria-hidden="true"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-lg"
                   style={{ backgroundColor: `${language.color}25` }}
                 >
                   {language.icon}
