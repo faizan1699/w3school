@@ -5,7 +5,7 @@ type BadgeVariant = "emerald" | "amber" | "slate" | "rose";
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
   emerald: "bg-emerald-50 text-emerald-800 border-emerald-100",
   amber: "bg-amber-50 text-amber-800 border-amber-100",
-  slate: "bg-slate-50 text-slate-700 border-slate-200",
+  slate: "bg-slate-50 text-slate-700 border-white/70",
   rose: "bg-rose-50 text-rose-800 border-rose-100",
 };
 
