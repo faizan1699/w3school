@@ -55,9 +55,9 @@ export default function Modal({
             type="button"
             aria-label="Close"
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+            className="rounded-xl p-1 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
           >
-            ×
+            Ã—
           </button>
         </div>
         {children}
