@@ -8,7 +8,7 @@ export default function Fieldset({
   children: ReactNode;
 }) {
   return (
-    <fieldset className="rounded-xl border border-slate-200 bg-white p-4">
+    <fieldset className="rounded-2xl border border-white/70 bg-white p-4">
       <legend className="px-2 text-xs font-bold uppercase tracking-wider text-slate-600">
         {legend}
       </legend>
