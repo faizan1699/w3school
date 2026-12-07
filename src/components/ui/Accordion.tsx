@@ -31,7 +31,7 @@ export default function Accordion({
   };
 
   return (
-    <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+    <div className="divide-y divide-slate-200 rounded-2xl border border-white/70 bg-white">
       {items.map((item) => {
         const isOpen = openIds.has(item.id);
         return (
@@ -49,7 +49,7 @@ export default function Accordion({
                   isOpen ? "rotate-180" : ""
                 }`}
               >
-                ▾
+                â–¾
               </span>
             </button>
             {isOpen && (
