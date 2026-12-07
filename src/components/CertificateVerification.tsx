@@ -126,7 +126,7 @@ export default function CertificateVerification({
         </p>
         <Link
           href="/certificates"
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white"
+          className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to certificates
@@ -167,7 +167,7 @@ export default function CertificateVerification({
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+          className="inline-flex items-center gap-2 rounded-2xl border border-white/70 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
         >
           <Printer className="h-4 w-4" />
           Print
@@ -176,7 +176,7 @@ export default function CertificateVerification({
 
       <div className="mt-8 border-y-2 border-emerald-100 py-10 text-center sm:py-14">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-3xl">
-          {language?.icon ?? "🏅"}
+          {language?.icon ?? "ðŸ…"}
         </div>
         <p className="mt-6 text-xs font-bold uppercase tracking-[0.24em] text-emerald-700">
           Certificate of completion
