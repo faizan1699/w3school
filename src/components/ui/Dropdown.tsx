@@ -11,7 +11,7 @@ export default function Dropdown({
   options,
   value,
   onChange,
-  placeholder = "Select…",
+  placeholder = "Selectâ€¦",
 }: {
   options: readonly DropdownOption[];
   value: string;
@@ -26,15 +26,15 @@ export default function Dropdown({
       <button
         type="button"
         onClick={() => setOpen((current) => !current)}
-        className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 transition hover:border-emerald-300"
+        className="flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 transition hover:border-emerald-300"
       >
         {selected?.label ?? placeholder}
         <span aria-hidden="true" className="text-slate-400">
-          ▾
+          â–¾
         </span>
       </button>
       {open && (
-        <div className="absolute left-0 top-full z-20 mt-1 min-w-[10rem] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+        <div className="absolute left-0 top-full z-20 mt-1 min-w-[10rem] overflow-hidden rounded-2xl border border-white/70 bg-white shadow-lg">
           {options.map((option) => (
             <button
               key={option.value}
