@@ -8,7 +8,7 @@ export default function EmptyResults({
   onClear?: () => void;
 }) {
   return (
-    <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+    <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
       <SearchX aria-hidden="true" className="mx-auto h-8 w-8 text-slate-400" />
       <h2 className="mt-4 text-lg font-bold text-slate-900">
         No results found
@@ -22,7 +22,7 @@ export default function EmptyResults({
         <button
           type="button"
           onClick={onClear}
-          className="mt-5 inline-flex rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700"
+          className="mt-5 inline-flex rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700"
         >
           Clear search
         </button>
