@@ -19,7 +19,7 @@ export default function IconContainer({
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center rounded-xl ${sizes[size]} ${tones[tone]}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-2xl ${sizes[size]} ${tones[tone]}`}
     >
       {children}
     </span>
