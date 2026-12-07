@@ -16,7 +16,7 @@ export default function IconButton({
       type="button"
       aria-label={label}
       title={label}
-      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-60 ${className}`}
+      className={`inline-flex h-9 w-9 items-center justify-center rounded-2xl border border-white/70 text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-60 ${className}`}
       {...rest}
     >
       {children}
