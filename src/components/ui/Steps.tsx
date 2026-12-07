@@ -18,7 +18,7 @@ export default function Steps({
                 ? "border-emerald-300 bg-emerald-50 text-emerald-800"
                 : isDone
                   ? "border-emerald-200 bg-white text-emerald-700"
-                  : "border-slate-200 bg-white text-slate-400"
+                  : "border-white/70 bg-white text-slate-400"
             }`}
           >
             <span
@@ -30,7 +30,7 @@ export default function Steps({
                     : "bg-slate-100 text-slate-400"
               }`}
             >
-              {isDone ? "✓" : index + 1}
+              {isDone ? "âœ“" : index + 1}
             </span>
             {item}
           </li>
