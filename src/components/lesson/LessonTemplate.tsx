@@ -1,5 +1,6 @@
 import type { Chapter } from "@/types/tutorial";
 import LessonBreadcrumbs from "./LessonBreadcrumbs";
+import OfflineLessonNotice from "@/components/OfflineLessonNotice";
 import LessonFooterNav from "./LessonFooterNav";
 import LessonHeader from "./LessonHeader";
 import LessonNavigation from "./LessonNavigation";
@@ -44,6 +45,7 @@ export default function LessonTemplate({
           languageName={content.languageName}
           chapterTitle={content.title}
         />
+        <OfflineLessonNotice />
         <LessonNavigation
           prevHref={prevHref}
           nextHref={nextHref}
