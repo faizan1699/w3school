@@ -27,7 +27,7 @@ export default function ChapterProgressButton({
         disabled={!hasLoaded}
         aria-pressed={isComplete}
         onClick={() => toggleChapterComplete(chapterSlug, chapterPath)}
-        className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold shadow-[0_10px_24px_-16px_rgba(15,23,42,0.3)] transition disabled:cursor-wait disabled:opacity-60 ${
+        className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2 text-sm font-semibold shadow-[0_10px_24px_-16px_rgba(15,23,42,0.3)] transition disabled:cursor-wait disabled:opacity-60 ${
           isComplete
             ? "border-emerald-200/80 bg-emerald-50/80 text-emerald-800 backdrop-blur hover:bg-emerald-100"
             : "border-white/70 bg-white/80 text-slate-700 backdrop-blur hover:border-emerald-400 hover:text-emerald-700"
@@ -41,7 +41,7 @@ export default function ChapterProgressButton({
         disabled={!hasLoaded}
         aria-pressed={isBookmarked}
         onClick={() => toggleChapterBookmark(chapterSlug)}
-        className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold shadow-[0_10px_24px_-16px_rgba(15,23,42,0.3)] transition disabled:cursor-wait disabled:opacity-60 ${
+        className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2 text-sm font-semibold shadow-[0_10px_24px_-16px_rgba(15,23,42,0.3)] transition disabled:cursor-wait disabled:opacity-60 ${
           isBookmarked
             ? "border-amber-200/80 bg-amber-50/80 text-amber-800 backdrop-blur hover:bg-amber-100"
             : "border-white/70 bg-white/80 text-slate-700 backdrop-blur hover:border-amber-400 hover:text-amber-700"
