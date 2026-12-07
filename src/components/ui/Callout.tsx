@@ -17,7 +17,7 @@ export default function Callout({
   } as const;
 
   return (
-    <div className={`shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)] ring-1 ring-white/60 rounded-xl border p-4 text-sm leading-6 ${tones[tone]}`}>
+    <div className={`shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)] ring-1 ring-white/60 rounded-2xl border p-4 text-sm leading-6 ${tones[tone]}`}>
       <p className="font-bold">{title}</p>
       <div className="mt-1">{children}</div>
     </div>
