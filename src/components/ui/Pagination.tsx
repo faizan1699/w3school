@@ -20,7 +20,7 @@ export default function Pagination({
       {currentPage > 1 && (
         <Link
           href={buildHref(currentPage - 1)}
-          className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-emerald-200 hover:text-emerald-800"
+          className="rounded-xl border border-white/70 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-emerald-200 hover:text-emerald-800"
         >
           Prev
         </Link>
@@ -30,10 +30,10 @@ export default function Pagination({
           key={page}
           href={buildHref(page)}
           aria-current={page === currentPage ? "page" : undefined}
-          className={`min-w-[2rem] rounded-lg px-2.5 py-1.5 text-center text-xs font-bold transition ${
+          className={`min-w-[2rem] rounded-xl px-2.5 py-1.5 text-center text-xs font-bold transition ${
             page === currentPage
               ? "bg-emerald-600 text-white"
-              : "border border-slate-200 text-slate-600 hover:border-emerald-200 hover:text-emerald-800"
+              : "border border-white/70 text-slate-600 hover:border-emerald-200 hover:text-emerald-800"
           }`}
         >
           {page}
@@ -42,7 +42,7 @@ export default function Pagination({
       {currentPage < totalPages && (
         <Link
           href={buildHref(currentPage + 1)}
-          className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-emerald-200 hover:text-emerald-800"
+          className="rounded-xl border border-white/70 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-emerald-200 hover:text-emerald-800"
         >
           Next
         </Link>
