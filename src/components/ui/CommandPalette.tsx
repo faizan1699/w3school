@@ -40,13 +40,13 @@ export default function CommandPalette({
 
   return (
     <div className="fixed inset-0 z-[70] flex items-start justify-center bg-slate-950/60 p-4 pt-24">
-      <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-xl">
+      <div className="w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-xl">
         <input
           autoFocus
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search commands…"
-          className="w-full border-b border-slate-200 px-4 py-3 text-sm text-slate-900 focus:outline-none"
+          placeholder="Search commandsâ€¦"
+          className="w-full border-b border-white/70 px-4 py-3 text-sm text-slate-900 focus:outline-none"
         />
         <ul className="max-h-72 overflow-auto py-2">
           {filtered.map((item) => (
