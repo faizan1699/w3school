@@ -12,7 +12,7 @@ export default function EmptyState({
   children?: ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+    <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
       {icon && <div className="flex justify-center text-slate-400">{icon}</div>}
       <h2 className="mt-4 text-lg font-bold text-slate-900">{title}</h2>
       {description && (
