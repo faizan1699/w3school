@@ -5,7 +5,7 @@ import Modal from "@/components/ui/Modal";
 import Shortcut from "@/components/ui/Shortcut";
 
 const SHORTCUTS = [
-  { keys: ["←", "→"], label: "Navigate between lessons" },
+  { keys: ["â†", "â†’"], label: "Navigate between lessons" },
   { keys: ["Ctrl", "Shift", "L"], label: "Toggle light/dark theme" },
   { keys: ["Ctrl", "K"], label: "Focus lesson search" },
   { keys: ["?"], label: "Show this shortcuts help" },
@@ -41,7 +41,7 @@ export default function KeyboardShortcutsHelp() {
 
   return (
     <Modal open={open} onClose={() => setOpen(false)} title="Keyboard shortcuts">
-      <div className="space-y-3 rounded-2xl border border-white/60 bg-white/50 p-4 backdrop-blur">
+      <div className="space-y-3 rounded-3xl border border-white/60 bg-white/50 p-4 backdrop-blur">
         {SHORTCUTS.map((shortcut) => (
           <Shortcut
             key={shortcut.label}
