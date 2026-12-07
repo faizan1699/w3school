@@ -44,7 +44,7 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
   return (
     <section
       aria-labelledby="lesson-notes-heading"
-      className="mt-6 rounded-2xl border border-white/70 bg-white/60 p-4 shadow-[0_18px_44px_-30px_rgba(15,23,42,0.35)] ring-1 ring-slate-900/5 backdrop-blur"
+      className="mt-6 rounded-3xl border border-white/70 bg-white/60 p-4 shadow-[0_18px_44px_-30px_rgba(15,23,42,0.35)] ring-1 ring-slate-900/5 backdrop-blur"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="lesson-notes-heading" className="font-bold text-slate-900">
@@ -68,7 +68,7 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
         rows={4}
         placeholder="Write down key ideas or questions to revisit..."
         disabled={!hasLoaded || !canSave}
-        className="mt-3 w-full resize-y rounded-2xl border border-white/70 bg-white/85 ring-1 ring-slate-900/5 shadow-[0_18px_44px_-28px_rgba(15,23,42,0.4)] backdrop-blur/80 p-3 text-sm leading-6 text-slate-800 shadow-inner placeholder:text-slate-400 backdrop-blur focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:bg-slate-100"
+        className="mt-3 w-full resize-y rounded-3xl border border-white/70 bg-white/85 ring-1 ring-slate-900/5 shadow-[0_18px_44px_-28px_rgba(15,23,42,0.4)] backdrop-blur/80 p-3 text-sm leading-6 text-slate-800 shadow-inner placeholder:text-slate-400 backdrop-blur focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:bg-slate-100"
       />
       <p className="mt-1 text-right text-xs text-slate-500">
         {note.length}/{NOTE_LIMIT}
