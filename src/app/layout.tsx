@@ -5,13 +5,29 @@ import Footer from "@/components/Footer";
 import BackToTopButton from "@/components/BackToTopButton";
 import KeyboardShortcutsHelp from "@/components/KeyboardShortcutsHelp";
 import { LearningStateProvider } from "@/components/LearningStateProvider";
+import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
+import OfflineBanner from "@/components/OfflineBanner";
+import InstallPrompt from "@/components/InstallPrompt";
+import CacheWarmup from "@/components/CacheWarmup";
 
 export const metadata: Metadata = {
+  applicationName: "W3Schools Learning Platform",
   title: {
     default: "W3Schools Learning Platform",
     template: "%s | W3Schools Learning Platform",
   },
-  description: "Learn programming with interactive tutorials, exercises, saved lessons, and progress tracking.",
+  description:
+    "Learn programming with interactive tutorials, exercises, saved lessons, and progress tracking.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "W3Clone",
+    statusBarStyle: "default",
+  },
+  icons: {
+    icon: [{ url: "/icons/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/icons/apple-touch-icon.svg", type: "image/svg+xml" }],
+  },
   openGraph: {
     title: "W3Schools Learning Platform",
     description:
@@ -52,14 +68,18 @@ export default function RootLayout({
             Skip to content
           </a>
           <Navbar />
-          <main id="main-content" className="flex-1">{children}</main>
+          <OfflineBanner />
+          <main id="main-content" className="flex-1">
+            {children}
+          </main>
           <Footer />
           <BackToTopButton />
           <KeyboardShortcutsHelp />
+          <ServiceWorkerRegister />
+          <CacheWarmup />
+          <InstallPrompt />
         </LearningStateProvider>
       </body>
     </html>
   );
 }
-
-// claymorphism: applied to src\app\layout.tsx
