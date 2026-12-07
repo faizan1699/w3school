@@ -17,6 +17,7 @@ import {
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import TutorialSearch from "@/components/TutorialSearch";
 import ThemeToggle from "@/components/ThemeToggle";
+import OfflineStatusBadge from "@/components/OfflineStatusBadge";
 
 const primaryLinks = [
   { href: "/tutorials/python/python-intro", label: "Learn", icon: FiBookOpen },
@@ -143,6 +144,7 @@ function Navbar() {
         </div>
 
         <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
+          <OfflineStatusBadge className="hidden sm:inline-flex" />
           <ThemeToggle />
           <button
             type="button"
