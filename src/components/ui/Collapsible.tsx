@@ -15,7 +15,7 @@ export default function Collapsible({
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white">
+    <div className="rounded-2xl border border-white/70 bg-white">
       <button
         type="button"
         aria-expanded={open}
@@ -27,7 +27,7 @@ export default function Collapsible({
           aria-hidden="true"
           className={`text-slate-400 transition-transform ${open ? "rotate-180" : ""}`}
         >
-          ▾
+          â–¾
         </span>
       </button>
       {open && (
