@@ -1,6 +1,6 @@
 export default function Divider({ label }: { label?: string }) {
   if (!label) {
-    return <hr className="border-t border-slate-200" />;
+    return <hr className="border-t border-white/70" />;
   }
   return (
     <div className="flex items-center gap-3">
