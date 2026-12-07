@@ -20,7 +20,7 @@ export default function Alert({
   return (
     <div
       role="alert"
-      className={`rounded-2xl border p-4 text-sm leading-6 shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] backdrop-blur ${VARIANT_CLASSES[variant]}`}
+      className={`rounded-3xl border p-4 text-sm leading-6 shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] backdrop-blur ${VARIANT_CLASSES[variant]}`}
     >
       <p className="font-bold">{title}</p>
       {children && <div className="mt-1">{children}</div>}
