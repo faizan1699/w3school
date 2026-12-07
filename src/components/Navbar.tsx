@@ -86,7 +86,7 @@ function Navbar() {
     <header className="sticky top-0 z-50 border-b border-white/60 bg-white/80 text-slate-800 shadow-[0_18px_40px_-30px_rgba(15,23,42,0.4)] backdrop-blur-xl">
       <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center gap-5 px-4 sm:px-6 lg:px-8">
         <Link href="/" className="group flex shrink-0 items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-sm font-black tracking-tight text-white shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] shadow-emerald-900/20 transition group-hover:bg-emerald-700">
+          <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-emerald-600 text-sm font-black tracking-tight text-white shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] shadow-emerald-900/20 transition group-hover:bg-emerald-700">
             W3
           </span>
           <span className="text-[17px] font-extrabold tracking-tight text-slate-900">
@@ -107,7 +107,7 @@ function Navbar() {
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition ${
+                className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition ${
                   active
                     ? "bg-emerald-50 text-emerald-800"
                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
@@ -124,7 +124,7 @@ function Navbar() {
               key={href}
               href={href}
               aria-current={pathname.startsWith(href) ? "page" : undefined}
-              className={`rounded-lg px-2.5 py-2 text-sm font-medium transition ${
+              className={`rounded-xl px-2.5 py-2 text-sm font-medium transition ${
                 pathname.startsWith(href)
                   ? "text-emerald-800"
                   : "text-slate-500 hover:text-slate-900"
@@ -138,7 +138,7 @@ function Navbar() {
         <div className="ml-auto hidden w-full max-w-[15rem] lg:block">
           <TutorialSearch
             className="w-full"
-            inputClassName="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-3.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-emerald-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+            inputClassName="w-full rounded-2xl border border-white/70 bg-slate-50 py-2 pl-3.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-emerald-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
             placeholder="Search lessons..."
           />
         </div>
@@ -151,7 +151,7 @@ function Navbar() {
             onClick={() => setMobileMenuOpen((open) => !open)}
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileMenuOpen}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50 xl:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-2xl border border-white/70 text-slate-700 transition hover:bg-slate-50 xl:hidden"
           >
             {mobileMenuOpen ? (
               <FiX aria-hidden="true" className="h-4 w-4" />
@@ -170,7 +170,7 @@ function Navbar() {
           <Link
             href="/"
             aria-current={pathname === "/" ? "page" : undefined}
-            className={`mr-1 rounded-lg px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider transition ${
+            className={`mr-1 rounded-xl px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider transition ${
               pathname === "/"
                 ? "bg-emerald-600 text-white"
                 : "text-slate-500 hover:bg-white hover:text-slate-900"
@@ -185,7 +185,7 @@ function Navbar() {
                 key={language.id}
                 href={`/tutorials/${language.slug}/${language.defaultChapter}`}
                 aria-current={active ? "page" : undefined}
-                className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${
+                className={`whitespace-nowrap rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition ${
                   active
                     ? "bg-white text-emerald-800 shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] ring-1 ring-slate-200"
                     : "text-slate-500 hover:bg-white hover:text-slate-900"
@@ -199,11 +199,11 @@ function Navbar() {
       </nav>
 
       {mobileMenuOpen && (
-        <div className="max-h-[calc(100vh-4.25rem)] overflow-y-auto border-t border-slate-200 bg-white p-4 shadow-xl xl:hidden">
+        <div className="max-h-[calc(100vh-4.25rem)] overflow-y-auto border-t border-white/70 bg-white p-4 shadow-xl xl:hidden">
           <div className="mb-4">
             <TutorialSearch
               className="w-full"
-              inputClassName="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-400 focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+              inputClassName="w-full rounded-2xl border border-white/70 bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-400 focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
               placeholder="Search any lesson..."
             />
           </div>
@@ -214,7 +214,7 @@ function Navbar() {
                   key={href}
                   href={href}
                   onClick={closeMobileMenu}
-                  className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
+                  className="flex items-center gap-2 rounded-2xl border border-white/70 px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
                 >
                   <Icon aria-hidden="true" className="h-4 w-4" />
                   {label}
@@ -231,14 +231,14 @@ function Navbar() {
                 key={language.id}
                 href={`/tutorials/${language.slug}/${language.defaultChapter}`}
                 onClick={closeMobileMenu}
-                className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-800"
+                className="flex items-center gap-2 rounded-2xl bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-800"
               >
                 <span aria-hidden="true">{language.icon}</span>
                 {language.name}
               </Link>
             ))}
           </div>
-          <div className="mt-5 flex items-center justify-between border-t border-slate-200 pt-4">
+          <div className="mt-5 flex items-center justify-between border-t border-white/70 pt-4">
             <span className="text-sm font-semibold text-slate-700">
               Color theme
             </span>
