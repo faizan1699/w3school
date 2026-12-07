@@ -6,7 +6,7 @@ export default function CodeBlock({
   language?: string;
 }) {
   return (
-    <div className="my-4 overflow-hidden rounded-lg border border-slate-700 bg-slate-900">
+    <div className="my-4 overflow-hidden rounded-xl border border-slate-700 bg-slate-900">
       {language && (
         <div className="border-b border-slate-700 bg-slate-800 px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
           {language}
