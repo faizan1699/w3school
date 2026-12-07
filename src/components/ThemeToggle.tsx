@@ -20,9 +20,9 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
         onClick={cycleFontSize}
         title={`Text size: ${SIZE_LABELS[fontSize] ?? fontSize}`}
         aria-label={`Text size: ${SIZE_LABELS[fontSize] ?? fontSize}. Click to change.`}
-        className="inline-flex h-9 items-center justify-center rounded-xl border border-white/70 bg-white/80 px-2 shadow-[0_10px_24px_-18px_rgba(15,23,42,0.35)] backdrop-blur text-xs font-black tracking-tight text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+        className="inline-flex h-9 items-center justify-center rounded-2xl border border-white/70 bg-white/80 px-2 shadow-[0_10px_24px_-18px_rgba(15,23,42,0.35)] backdrop-blur text-xs font-black tracking-tight text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
       >
-        A{fontSize === "large" ? "＋" : fontSize === "small" ? "−" : "±"}
+        A{fontSize === "large" ? "ï¼‹" : fontSize === "small" ? "âˆ’" : "Â±"}
       </button>
       <button
         type="button"
