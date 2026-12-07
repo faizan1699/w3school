@@ -44,7 +44,7 @@ export default function QuizExercise({
 
       {/* Code Snippet Box */}
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="rounded-2xl border border-white/10 bg-slate-950/70 p-4 backdrop-blur-sm font-mono text-sm text-slate-200 backdrop-blur">
+        <div className="rounded-3xl border border-white/10 bg-slate-950/70 p-4 backdrop-blur-sm font-mono text-sm text-slate-200 backdrop-blur">
           <pre className="whitespace-pre-wrap">
             {codeSnippet.split("___").map((part, index, arr) => (
               <React.Fragment key={index}>
@@ -58,7 +58,7 @@ export default function QuizExercise({
                       if (status !== "idle") setStatus("idle");
                     }}
                     placeholder="..."
-                    className="inline-block w-28 mx-1 px-2 py-0.5 text-center rounded-lg border border-emerald-400/40 bg-slate-900/80 text-emerald-300 font-bold focus:outline-none focus:border-[#04AA6D]"
+                    className="inline-block w-28 mx-1 px-2 py-0.5 text-center rounded-xl border border-emerald-400/40 bg-slate-900/80 text-emerald-300 font-bold focus:outline-none focus:border-[#04AA6D]"
                   />
                 )}
               </React.Fragment>
@@ -70,9 +70,9 @@ export default function QuizExercise({
           <div className="flex items-center space-x-3">
             <button
               type="submit"
-              className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 px-5 py-2 text-sm font-bold text-white shadow-lg shadow-emerald-900/30 transition hover:from-emerald-500 hover:to-teal-400"
+              className="rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 px-5 py-2 text-sm font-bold text-white shadow-lg shadow-emerald-900/30 transition hover:from-emerald-500 hover:to-teal-400"
             >
-              Submit Answer »
+              Submit Answer Â»
             </button>
             {hint && (
               <button
@@ -102,7 +102,7 @@ export default function QuizExercise({
         </div>
 
         {showHint && hint && (
-          <div className="rounded-2xl border border-amber-700/40 bg-amber-950/30 p-3 text-xs text-amber-200 backdrop-blur mt-2">
+          <div className="rounded-3xl border border-amber-700/40 bg-amber-950/30 p-3 text-xs text-amber-200 backdrop-blur mt-2">
             <strong>Hint:</strong> {hint}
           </div>
         )}
