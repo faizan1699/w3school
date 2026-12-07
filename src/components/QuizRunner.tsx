@@ -157,14 +157,14 @@ export default function QuizRunner({
                     return (
                       <label
                         key={option}
-                        className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition ${
+                        className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3 text-sm transition ${
                           result && isCorrectAnswer
                             ? "border-emerald-500 bg-emerald-50 text-emerald-950"
                             : result && selected
                               ? "border-red-300 bg-red-50 text-red-900"
                               : selected
                                 ? "border-emerald-500 bg-emerald-50 text-emerald-950"
-                                : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white"
+                                : "border-white/70 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white"
                         }`}
                       >
                         <input
@@ -207,7 +207,7 @@ export default function QuizRunner({
         {error && (
           <p
             role="alert"
-            className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+            className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
           >
             {error}
           </p>
@@ -216,7 +216,7 @@ export default function QuizRunner({
         {result ? (
           <section
             aria-live="polite"
-            className={`rounded-2xl border p-5 sm:p-6 ${
+            className={`rounded-3xl border p-5 sm:p-6 ${
               result.passed
                 ? "border-emerald-200 bg-emerald-50"
                 : "border-amber-200 bg-amber-50"
@@ -243,7 +243,7 @@ export default function QuizRunner({
                   {result.passed && (
                     <Link
                       href={`/certificates?attemptId=${encodeURIComponent(result.attemptId)}`}
-                      className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 shadow-lg shadow-slate-900/20 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#04AA6D]"
+                      className="inline-flex items-center gap-2 rounded-3xl bg-gradient-to-r from-slate-900 to-slate-800 shadow-lg shadow-slate-900/20 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#04AA6D]"
                     >
                       <Award className="h-4 w-4" />
                       Get your certificate
@@ -253,7 +253,7 @@ export default function QuizRunner({
                   <button
                     type="button"
                     onClick={retryQuiz}
-                    className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-slate-400"
+                    className="rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-slate-400"
                   >
                     Try again
                   </button>
@@ -265,7 +265,7 @@ export default function QuizRunner({
           <button
             type="submit"
             disabled={!allQuestionsAnswered || isSubmitting}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#04AA6D] px-5 py-3 text-sm font-bold text-white shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] transition hover:bg-[#059862] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-2xl bg-[#04AA6D] px-5 py-3 text-sm font-bold text-white shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] transition hover:bg-[#059862] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting ? "Saving your result..." : "Submit quiz"}
             <ArrowRight className="h-4 w-4" />
@@ -274,7 +274,7 @@ export default function QuizRunner({
       </form>
 
       <aside className="h-fit rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur lg:sticky lg:top-28">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
+        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
           <CircleHelp className="h-5 w-5" />
         </div>
         <h2 className="mt-4 font-bold text-slate-900">About this quiz</h2>
