@@ -104,7 +104,7 @@ export default function CodePlayground({
   };
 
   return (
-    <div className="my-6 rounded-2xl border border-white/60 bg-slate-50/70 shadow-[0_24px_60px_-36px_rgba(15,23,42,0.4)] backdrop-blur overflow-hidden">
+    <div className="my-6 rounded-3xl border border-white/60 bg-slate-50/70 shadow-[0_24px_60px_-36px_rgba(15,23,42,0.4)] backdrop-blur overflow-hidden">
       {/* Example Header */}
       <div className="flex items-center justify-between px-4 py-2.5 bg-white/60 border-b border-white/60 backdrop-blur">
         <div className="flex items-center space-x-2">
@@ -159,12 +159,12 @@ export default function CodePlayground({
 
       {/* Editor or Preview View */}
       {viewMode === "preview" && isWebMarkup ? (
-        <div className="border-b border-gray-200 bg-white p-2">
+        <div className="border-b border-white/70 bg-white p-2">
           <iframe
             title={`${title} live preview`}
             sandbox=""
             srcDoc={previewDocument}
-            className="min-h-[240px] w-full rounded border border-gray-200 bg-white"
+            className="min-h-[240px] w-full rounded border border-white/70 bg-white"
           />
         </div>
       ) : (
@@ -173,7 +173,7 @@ export default function CodePlayground({
             value={code}
             onChange={(e) => setCode(e.target.value)}
             rows={Math.max(4, code.split("\n").length + 1)}
-            className="w-full font-mono text-sm leading-relaxed text-gray-900 bg-transparent resize-y focus:outline-none focus:ring-1 focus:ring-[#04AA6D] rounded p-2 border border-gray-200"
+            className="w-full font-mono text-sm leading-relaxed text-gray-900 bg-transparent resize-y focus:outline-none focus:ring-1 focus:ring-[#04AA6D] rounded p-2 border border-white/70"
             spellCheck={false}
           />
         </div>
@@ -187,7 +187,7 @@ export default function CodePlayground({
           className="flex items-center space-x-2 bg-[#04AA6D] hover:bg-[#059862] text-white font-bold text-sm px-5 py-2 rounded shadow transition transform active:scale-95 disabled:opacity-50"
         >
           <Play className="w-4 h-4 fill-white" />
-          <span>{isRunning ? "Running..." : "Try it Yourself »"}</span>
+          <span>{isRunning ? "Running..." : "Try it Yourself Â»"}</span>
         </button>
 
         <span className="text-xs text-gray-500 italic">
