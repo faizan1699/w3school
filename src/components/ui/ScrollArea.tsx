@@ -9,7 +9,7 @@ export default function ScrollArea({
 }) {
   return (
     <div
-      className="overflow-auto rounded-xl border border-slate-200"
+      className="overflow-auto rounded-2xl border border-white/70"
       style={{ maxHeight: height }}
     >
       {children}
