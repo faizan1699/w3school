@@ -14,7 +14,7 @@ function Footer() {
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <div className="mb-3 flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 shadow-lg shadow-emerald-600/25 text-sm font-black text-white">
+              <div className="flex h-8 w-8 items-center justify-center rounded-3xl bg-gradient-to-r from-emerald-600 to-teal-500 shadow-lg shadow-emerald-600/25 text-sm font-black text-white">
                 W3
               </div>
               <span className="text-base font-extrabold tracking-tight text-slate-900">
@@ -31,7 +31,7 @@ function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="GitHub"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/70 text-slate-500 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
               >
                 <FiGithub aria-hidden="true" className="h-4 w-4" />
               </a>
@@ -40,7 +40,7 @@ function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Twitter"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/70 text-slate-500 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
               >
                 <FiTwitter aria-hidden="true" className="h-4 w-4" />
               </a>
@@ -49,7 +49,7 @@ function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="YouTube"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/70 text-slate-500 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
               >
                 <FiYoutube aria-hidden="true" className="h-4 w-4" />
               </a>
@@ -100,7 +100,7 @@ function Footer() {
             <p className="mb-3 text-xs leading-6 text-slate-500">
               Explore the source code and follow project changes on GitHub.
             </p>
-            <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-4">
+            <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
               <p className="text-xs font-bold text-emerald-900">
                 Ready to keep learning?
               </p>
@@ -109,7 +109,7 @@ function Footer() {
               </p>
               <Link
                 href="/tutorials/python/python-intro"
-                className="mt-3 inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 shadow-lg shadow-emerald-600/25 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700"
+                className="mt-3 inline-flex items-center gap-1.5 rounded-3xl bg-gradient-to-r from-emerald-600 to-teal-500 shadow-lg shadow-emerald-600/25 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700"
               >
                 Start learning
               </Link>
@@ -117,8 +117,8 @@ function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row">
-          <p>© {new Date().getFullYear()} W3Schools Learning Platform.</p>
+        <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-white/70 pt-6 text-xs text-slate-500 sm:flex-row">
+          <p>Â© {new Date().getFullYear()} W3Schools Learning Platform.</p>
           <p className="flex items-center space-x-1 mt-2 sm:mt-0">
             <span>Built with Next.js & Tailwind CSS for</span>
             <Heart className="mx-1 h-3.5 w-3.5 fill-rose-500 text-rose-500" />
