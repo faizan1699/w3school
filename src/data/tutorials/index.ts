@@ -16,8 +16,17 @@ import { RUBY_CHAPTERS } from "./ruby";
 import { KOTLIN_CHAPTERS } from "./kotlin";
 import { SWIFT_CHAPTERS } from "./swift";
 import { R_CHAPTERS } from "./r";
+import { BASH_CHAPTERS, POWERSHELL_CHAPTERS } from "./tooling";
+import { NODE_CHAPTERS, REACT_CHAPTERS } from "./web-paths";
+import { MONGODB_CHAPTERS } from "./data-paths";
+import {
+  ARTIFICIAL_INTELLIGENCE_CHAPTERS,
+  MACHINE_LEARNING_CHAPTERS,
+} from "./ml-ai-paths";
+import { LLM_ENGINEERING_CHAPTERS } from "./llm-path";
+import { ADVANCED_CHAPTERS_BY_LANGUAGE } from "./advanced";
 
-export const TUTORIALS_BY_LANGUAGE: Record<string, Chapter[]> = {
+const BASE_TUTORIALS_BY_LANGUAGE: Record<string, Chapter[]> = {
   python: PYTHON_CHAPTERS,
   javascript: JAVASCRIPT_CHAPTERS,
   html: HTML_CHAPTERS,
@@ -35,7 +44,26 @@ export const TUTORIALS_BY_LANGUAGE: Record<string, Chapter[]> = {
   kotlin: KOTLIN_CHAPTERS,
   swift: SWIFT_CHAPTERS,
   r: R_CHAPTERS,
+  bash: BASH_CHAPTERS,
+  powershell: POWERSHELL_CHAPTERS,
+  react: REACT_CHAPTERS,
+  node: NODE_CHAPTERS,
+  mongodb: MONGODB_CHAPTERS,
+  "machine-learning": MACHINE_LEARNING_CHAPTERS,
+  "artificial-intelligence": ARTIFICIAL_INTELLIGENCE_CHAPTERS,
+  "llm-engineering": LLM_ENGINEERING_CHAPTERS,
 };
+
+export const TUTORIALS_BY_LANGUAGE: Record<string, Chapter[]> =
+  Object.fromEntries(
+    Object.entries(BASE_TUTORIALS_BY_LANGUAGE).map(([language, chapters]) => {
+      const advancedChapter = ADVANCED_CHAPTERS_BY_LANGUAGE[language];
+      return [
+        language,
+        advancedChapter ? [...chapters, advancedChapter] : chapters,
+      ];
+    }),
+  );
 
 export {
   PYTHON_CHAPTERS,
@@ -55,4 +83,12 @@ export {
   KOTLIN_CHAPTERS,
   SWIFT_CHAPTERS,
   R_CHAPTERS,
+  BASH_CHAPTERS,
+  POWERSHELL_CHAPTERS,
+  REACT_CHAPTERS,
+  NODE_CHAPTERS,
+  MONGODB_CHAPTERS,
+  MACHINE_LEARNING_CHAPTERS,
+  ARTIFICIAL_INTELLIGENCE_CHAPTERS,
+  LLM_ENGINEERING_CHAPTERS,
 };

@@ -1,0 +1,161 @@
+import { createChapters } from "./helpers";
+
+export const BASH_CHAPTERS = createChapters([
+  {
+    id: "bash-intro",
+    title: "Bash Introduction",
+    section: "Bash Tutorial",
+    summary: "Run commands, store values in variables, and build your first shell script.",
+    sections: [
+      {
+        heading: "Run your first command",
+        description: [
+          "Bash is a command-line shell for Linux, macOS, and Windows development environments. A command is a program name followed by arguments.",
+          "Use echo to print text and pwd to show the current directory.",
+        ],
+        code: `echo "Hello, shell!"\npwd`,
+        output: "Hello, shell!\n/home/student",
+        exercise: {
+          question: "Which command prints text to the terminal?",
+          codeSnippet: '___ "Hello"',
+          correctAnswer: "echo",
+          hint: "It repeats the value back to you.",
+        },
+      },
+      {
+        heading: "Variables and arguments",
+        description: [
+          "Assign a value without spaces around the equals sign. Read it with a dollar sign prefix.",
+          "A script can read positional arguments from $1, $2, and so on. Quote variables to preserve spaces.",
+        ],
+        code: `name="Ada"\necho "Hello, $name"\necho "Script name: $0"`,
+        output: "Hello, Ada\nScript name: ./hello.sh",
+        exercise: {
+          question: "Which character reads the value of a Bash variable named name?",
+          codeSnippet: 'echo "Hello, ___name"',
+          correctAnswer: "$",
+          hint: "It is the sigil used for shell expansion.",
+        },
+      },
+    ],
+  },
+  {
+    id: "bash-advanced",
+    title: "Bash Advanced Scripting",
+    section: "Bash Advanced Topics",
+    summary: "Combine commands with pipes, handle failures, and write reusable functions.",
+    sections: [
+      {
+        heading: "Pipes and redirection",
+        description: [
+          "The pipe operator sends the output of one command into another. Redirection writes output to a file.",
+          "This composition keeps small tools focused while still solving larger tasks.",
+        ],
+        code: `ls | sort\nwc -l notes.txt > line-count.txt\ncat line-count.txt`,
+        output: "3 line-count.txt",
+        notes: ["Use >> to append instead of overwrite a file."],
+        exercise: {
+          question: "Which operator sends one command's output into another command?",
+          codeSnippet: "ls ___ sort",
+          correctAnswer: "|",
+          hint: "It is a vertical bar.",
+        },
+      },
+      {
+        heading: "Safe scripts with functions",
+        description: [
+          "Start scripts with a shebang and use set -euo pipefail so errors do not silently continue.",
+          "Functions group reusable steps. local keeps temporary variables inside the function.",
+        ],
+        code: `#!/usr/bin/env bash\nset -euo pipefail\n\ngreet() {\n  local name="$1"\n  echo "Hello, $name"\n}\n\ngreet "student"`,
+        output: "Hello, student",
+        notes: ["Exit with a non-zero status when a script cannot continue."],
+        exercise: {
+          question: "Which option makes Bash stop when a command fails?",
+          codeSnippet: "set -___o pipefail",
+          correctAnswer: "e",
+          hint: "The e stands for errexit.",
+        },
+      },
+    ],
+  },
+]);
+
+export const POWERSHELL_CHAPTERS = createChapters([
+  {
+    id: "powershell-intro",
+    title: "PowerShell Introduction",
+    section: "PowerShell Tutorial",
+    summary: "Use cmdlets, variables, and objects to automate Windows and cloud tasks.",
+    sections: [
+      {
+        heading: "Run a cmdlet",
+        description: [
+          "PowerShell commands are called cmdlets and use a Verb-Noun naming style, such as Get-Date or Write-Output.",
+          "Cmdlet names are easy to discover with Get-Command and Get-Help.",
+        ],
+        code: `Write-Output "Hello, PowerShell!"\nGet-Date -Format "yyyy-MM-dd"`,
+        output: "Hello, PowerShell!\n2026-12-08",
+        exercise: {
+          question: "Which cmdlet writes text to the pipeline?",
+          codeSnippet: '___ "Hello"',
+          correctAnswer: "Write-Output",
+          hint: "It follows the Verb-Noun pattern.",
+        },
+      },
+      {
+        heading: "Variables and objects",
+        description: [
+          "Variables start with a dollar sign. PowerShell passes objects through its pipeline, not just plain text.",
+          "A PSCustomObject gives a small record named fields that are easy to read and filter.",
+        ],
+        code: `$student = [pscustomobject]@{\n  Name = "Ada"\n  Score = 92\n}\n$student.Name\n$student.Score`,
+        output: "Ada\n92",
+        exercise: {
+          question: "Which character begins a PowerShell variable name?",
+          codeSnippet: "___student = \"Ada\"",
+          correctAnswer: "$",
+          hint: "It is the same sigil used for expansion.",
+        },
+      },
+    ],
+  },
+  {
+    id: "powershell-advanced",
+    title: "PowerShell Advanced Automation",
+    section: "PowerShell Advanced Topics",
+    summary: "Filter objects in pipelines and handle failures with try/catch.",
+    sections: [
+      {
+        heading: "Object pipelines",
+        description: [
+          "Pipeline stages pass rich objects. Sort-Object, Where-Object, and Select-Object transform those objects without parsing text.",
+          "Use Get-Member to inspect the properties available on an object.",
+        ],
+        code: `Get-Process |\n  Sort-Object CPU -Descending |\n  Select-Object -First 3 Name, CPU`,
+        output: "Name       CPU\n----       ---\nBrowser  182.4\nEditor    94.1\nTerminal  31.7",
+        exercise: {
+          question: "Which cmdlet filters objects in a pipeline by a condition?",
+          codeSnippet: "Get-Process | ___ CPU -gt 50",
+          correctAnswer: "Where-Object",
+          hint: "It answers where the condition is true.",
+        },
+      },
+      {
+        heading: "Try/catch and errors",
+        description: [
+          "Use try/catch to handle failures and -ErrorAction Stop to turn a non-terminating error into a catchable one.",
+          "Write a clear message and return a non-zero exit code when automation cannot finish.",
+        ],
+        code: `try {\n  Get-Item "missing.txt" -ErrorAction Stop\n} catch {\n  Write-Output "Could not open file"\n  Write-Output $_.Exception.Message\n}`,
+        output: "Could not open file\nCannot find path 'missing.txt' because it does not exist.",
+        exercise: {
+          question: "Which parameter turns an error into a terminating error?",
+          codeSnippet: "Get-Item missing.txt -ErrorAction ___",
+          correctAnswer: "Stop",
+          hint: "It is the opposite of Continue.",
+        },
+      },
+    ],
+  },
+]);

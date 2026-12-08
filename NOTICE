@@ -1,0 +1,15 @@
+W3Schools Clone — Interactive Learning Platform
+Copyright (c) 2026 Faizan Rasheed
+
+Author: Faizan Rasheed
+GitHub: https://github.com/faizan1699
+Email: faizanrasheed169@gmail.com
+Repository: https://github.com/faizan1699/w3school
+
+This project is licensed under the MIT License. The copyright notice, this
+attribution notice, the author's GitHub link, and the author's email must be
+kept in all copies, forks, redistributions, and substantial portions of the
+software and documentation.
+
+If you clone or reuse this project, please keep the visible footer credit and
+the author metadata in `src/data/author.ts`, `package.json`, and the README.
