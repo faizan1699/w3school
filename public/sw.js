@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const STATIC_CACHE = `w3school-static-${CACHE_VERSION}`;
 const PAGE_CACHE = `w3school-pages-${CACHE_VERSION}`;
 const DATA_CACHE = `w3school-data-${CACHE_VERSION}`;

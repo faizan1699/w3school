@@ -11,6 +11,10 @@
     "type": "git",
     "url": "git+https://github.com/faizan1699/w3school.git"
   },
+  "homepage": "https://github.com/faizan1699/w3school#readme",
+  "bugs": {
+    "url": "https://github.com/faizan1699/w3school/issues"
+  },
   "keywords": [
     "w3schools",
     "nextjs",
@@ -18,9 +22,17 @@
     "python",
     "javascript",
     "html",
-    "css"
+    "css",
+    "machine-learning",
+    "artificial-intelligence",
+    "llm-engineering",
+    "student-learning"
   ],
-  "author": "faizan1699",
+  "author": {
+    "name": "Faizan Rasheed",
+    "email": "faizanrasheed169@gmail.com",
+    "url": "https://github.com/faizan1699"
+  },
   "license": "MIT",
   "dependencies": {
     "@types/node": "^26.6.6",

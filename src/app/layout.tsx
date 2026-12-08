@@ -9,8 +9,10 @@ import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import OfflineBanner from "@/components/OfflineBanner";
 import InstallPrompt from "@/components/InstallPrompt";
 import CacheWarmup from "@/components/CacheWarmup";
+import { AUTHOR } from "@/data/author";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(AUTHOR.repo),
   applicationName: "W3Schools Learning Platform",
   title: {
     default: "W3Schools Learning Platform",
@@ -18,6 +20,23 @@ export const metadata: Metadata = {
   },
   description:
     "Learn programming with interactive tutorials, exercises, saved lessons, and progress tracking.",
+  authors: [{ name: AUTHOR.name, url: AUTHOR.github }],
+  creator: AUTHOR.name,
+  publisher: AUTHOR.name,
+  keywords: [
+    "programming tutorials",
+    "learn to code",
+    "JavaScript",
+    "Python",
+    "machine learning",
+    "LLM engineering",
+    "student learning hub",
+  ],
+  other: {
+    author: AUTHOR.name,
+    github: AUTHOR.github,
+    contact: AUTHOR.email,
+  },
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
@@ -50,7 +69,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script
           // Applies the saved (or system) theme before first paint to avoid a flash of light theme.

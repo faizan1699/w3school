@@ -1,0 +1,159 @@
+import { createChapters } from "./helpers";
+
+export const REACT_CHAPTERS = createChapters([
+  {
+    id: "react-intro",
+    title: "React Introduction",
+    section: "React Tutorial",
+    summary: "Build your first component and learn how props and state make interfaces interactive.",
+    sections: [
+      {
+        heading: "Your first component",
+        description: [
+          "React builds user interfaces from components. A component is a JavaScript function that returns JSX.",
+          "JSX looks like HTML, but it lives inside JavaScript. Component names start with a capital letter.",
+        ],
+        code: `function Welcome() {\n  return <h1>Hello, React!</h1>;\n}\n\nexport default Welcome;`,
+        output: "Hello, React!",
+        exercise: {
+          question: "What must a React component return?",
+          codeSnippet: "function Card() { return ___; }",
+          correctAnswer: "JSX",
+          hint: "It looks like HTML inside JavaScript.",
+        },
+      },
+      {
+        heading: "Props and state",
+        description: [
+          "Props pass data into a component. State stores values that can change over time.",
+          "Call the useState hook to create a state value and its setter. Updating state tells React to re-render.",
+        ],
+        code: `import { useState } from "react";\n\nfunction Counter() {\n  const [count, setCount] = useState(0);\n  return (\n    <button onClick={() => setCount(count + 1)}>\n      Count: {count}\n    </button>\n  );\n}`,
+        output: "Count: 0",
+        exercise: {
+          question: "Which hook creates local component state?",
+          codeSnippet: "const [value, setValue] = ___(0);",
+          correctAnswer: "useState",
+          hint: "It is named after the state it manages.",
+        },
+      },
+    ],
+  },
+  {
+    id: "react-advanced",
+    title: "React Advanced Patterns",
+    section: "React Advanced Topics",
+    summary: "Render lists safely and synchronize components with effects.",
+    sections: [
+      {
+        heading: "Lists and keys",
+        description: [
+          "Use map to transform data into elements. Every item needs a stable key so React can track it efficiently.",
+          "Keys should be unique among siblings. Prefer database ids over array indexes when the list can change.",
+        ],
+        code: `const lessons = ["JSX", "Props", "State"];\n\nfunction LessonList() {\n  return (\n    <ul>\n      {lessons.map((lesson) => (\n        <li key={lesson}>{lesson}</li>\n      ))}\n    </ul>\n  );\n}`,
+        output: "JSX\nProps\nState",
+        exercise: {
+          question: "Which prop helps React identify each item in a list?",
+          codeSnippet: "<li ___={lesson.id}>{lesson.name}</li>",
+          correctAnswer: "key",
+          hint: "It must be unique among siblings.",
+        },
+      },
+      {
+        heading: "Effects and cleanup",
+        description: [
+          "useEffect runs side effects after rendering, such as timers or subscriptions.",
+          "Return a cleanup function from the effect so React can remove the effect when the component unmounts.",
+        ],
+        code: `import { useEffect, useState } from "react";\n\nfunction Clock() {\n  const [seconds, setSeconds] = useState(0);\n  useEffect(() => {\n    const id = setInterval(() => setSeconds((s) => s + 1), 1000);\n    return () => clearInterval(id);\n  }, []);\n  return <p>Seconds: {seconds}</p>;\n}`,
+        output: "Seconds: 0",
+        exercise: {
+          question: "What should an effect return to clean up a subscription?",
+          codeSnippet: "useEffect(() => { return ___; }, []);",
+          correctAnswer: "cleanup function",
+          hint: "It runs before the effect is removed.",
+        },
+      },
+    ],
+  },
+]);
+
+export const NODE_CHAPTERS = createChapters([
+  {
+    id: "node-intro",
+    title: "Node.js Introduction",
+    section: "Node.js Tutorial",
+    summary: "Run JavaScript on the server and work with Node's built-in modules.",
+    sections: [
+      {
+        heading: "Run JavaScript with Node",
+        description: [
+          "Node.js runs the V8 JavaScript engine outside the browser. It is used for APIs, tools, and automation.",
+          "Create a file named app.js and run it with node app.js. console.log writes to the terminal.",
+        ],
+        code: `console.log("Hello, Node.js!");\nconsole.log("The server is ready.");`,
+        output: "Hello, Node.js!\nThe server is ready.",
+        exercise: {
+          question: "Which command runs a Node.js file named app.js?",
+          codeSnippet: "___ app.js",
+          correctAnswer: "node",
+          hint: "It is the runtime command.",
+        },
+      },
+      {
+        heading: "Modules and the file system",
+        description: [
+          "Use require in CommonJS files to load built-in modules. The fs module reads and writes files.",
+          "Always handle file errors in production code so a missing file does not crash the process silently.",
+        ],
+        code: `const fs = require("fs");\n\nfs.writeFileSync("note.txt", "Hello, Node!");\nconst text = fs.readFileSync("note.txt", "utf8");\nconsole.log(text);`,
+        output: "Hello, Node!",
+        exercise: {
+          question: "Which built-in module reads and writes files in Node.js?",
+          codeSnippet: 'const fs = require("___");',
+          correctAnswer: "fs",
+          hint: "It stands for file system.",
+        },
+      },
+    ],
+  },
+  {
+    id: "node-advanced",
+    title: "Node.js APIs and Async I/O",
+    section: "Node.js Advanced Topics",
+    summary: "Create an HTTP server and use promises plus environment variables for production-ready APIs.",
+    sections: [
+      {
+        heading: "Build an HTTP server",
+        description: [
+          "The http module creates servers without an extra framework. The callback receives request and response objects.",
+          "Set the status code and content type before ending the response.",
+        ],
+        code: `const http = require("http");\n\nconst server = http.createServer((req, res) => {\n  res.writeHead(200, { "Content-Type": "application/json" });\n  res.end(JSON.stringify({ ok: true }));\n});\n\nserver.listen(3000, () => console.log("Listening on port 3000"));`,
+        output: "Listening on port 3000",
+        exercise: {
+          question: "Which method starts an HTTP server listening on a port?",
+          codeSnippet: "server.___(3000);",
+          correctAnswer: "listen",
+          hint: "It tells the server to wait for requests.",
+        },
+      },
+      {
+        heading: "Promises and environment variables",
+        description: [
+          "The fs/promises API returns promises that work with async and await.",
+          "Environment variables configure secrets and deployment settings. Never commit a real API key to source control.",
+        ],
+        code: `const fs = require("fs/promises");\n\nasync function main() {\n  const port = process.env.PORT || 3000;\n  await fs.writeFile("log.txt", "Server starting");\n  console.log("Starting on port " + port);\n}\n\nmain();`,
+        output: "Starting on port 3000",
+        exercise: {
+          question: "Which object reads environment variables in Node.js?",
+          codeSnippet: "const port = ___.PORT || 3000;",
+          correctAnswer: "process.env",
+          hint: "It is a property of the process object.",
+        },
+      },
+    ],
+  },
+]);

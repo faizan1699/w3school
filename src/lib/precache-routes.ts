@@ -1,6 +1,7 @@
 export const PRECACHE_ROUTES = [
   "/",
   "/offline",
+  "/courses",
   "/exercises",
   "/progress",
   "/bookmarks",
@@ -13,4 +14,12 @@ export const PRECACHE_ROUTES = [
   "/tutorials/sql/sql-intro",
   "/tutorials/python/python-syntax",
   "/tutorials/javascript/js-syntax",
+  "/tutorials/bash/bash-intro",
+  "/tutorials/powershell/powershell-intro",
+  "/tutorials/react/react-intro",
+  "/tutorials/node/node-intro",
+  "/tutorials/mongodb/mongodb-intro",
+  "/tutorials/machine-learning/ml-intro",
+  "/tutorials/artificial-intelligence/ai-intro",
+  "/tutorials/llm-engineering/llm-intro",
 ];

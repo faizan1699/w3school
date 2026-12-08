@@ -24,6 +24,17 @@ export interface Chapter {
   }[];
 }
 
+export type LearningCategory =
+  | "foundations"
+  | "web"
+  | "systems"
+  | "mobile"
+  | "data"
+  | "ai"
+  | "tooling";
+
+export type LearningLevel = "Beginner" | "Intermediate" | "Advanced";
+
 export interface LanguageInfo {
   id: string;
   slug: string;
@@ -36,4 +47,7 @@ export interface LanguageInfo {
   badge?: string;
   defaultChapter: string;
   chaptersCount: number;
+  category?: LearningCategory;
+  level?: LearningLevel;
+  advancedTopics?: string[];
 }

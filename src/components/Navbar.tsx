@@ -4,16 +4,7 @@ import { memo } from "react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  FiAward,
-  FiBarChart2,
-  FiBookOpen,
-  FiBookmark,
-  FiClipboard,
-  FiCode,
-  FiMenu,
-  FiX,
-} from "react-icons/fi";
+import { FiAward, FiBarChart2, FiBookOpen, FiBookmark, FiClipboard, FiCode, FiCompass, FiMenu, FiX } from "react-icons/fi";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import TutorialSearch from "@/components/TutorialSearch";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -21,6 +12,7 @@ import OfflineStatusBadge from "@/components/OfflineStatusBadge";
 
 const primaryLinks = [
   { href: "/tutorials/python/python-intro", label: "Learn", icon: FiBookOpen },
+  { href: "/courses", label: "Student hub", icon: FiCompass },
   { href: "/exercises", label: "Practice", icon: FiCode },
   { href: "/progress", label: "Progress", icon: FiBarChart2 },
   { href: "/certificates", label: "Certificates", icon: FiAward },
@@ -251,5 +243,3 @@ function Navbar() {
 }
 
 export default memo(Navbar);
-
-// claymorphism: applied to src\components\Navbar.tsx
