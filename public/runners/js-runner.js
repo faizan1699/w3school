@@ -96,6 +96,48 @@ self.onmessage = function (event) {
     );
   };
 
+  // Best-effort hardening: user code can otherwise reach the real network APIs
+  // through self/globalThis even though the local parameters above are shadowed.
+  // This is not a security boundary; never execute code from untrusted sources.
+  const blockProperty = (target, name, replacement) => {
+    try {
+      Object.defineProperty(target, name, {
+        value: replacement,
+        writable: false,
+        configurable: false,
+      });
+    } catch (error) {
+      // Some worker globals are read-only; the own-property shadow still applies.
+    }
+  };
+  const blockedGlobals = [
+    "fetch",
+    "XMLHttpRequest",
+    "WebSocket",
+    "EventSource",
+    "Worker",
+    "SharedWorker",
+    "importScripts",
+  ];
+  let workerPrototype = self;
+  while (workerPrototype) {
+    for (const name of blockedGlobals) {
+      if (name in workerPrototype) {
+        blockProperty(
+          workerPrototype,
+          name,
+          name === "importScripts" ? blockedRequire : blockedNetwork,
+        );
+      }
+    }
+    workerPrototype = Object.getPrototypeOf(workerPrototype);
+  }
+  blockProperty(self, "indexedDB", undefined);
+  blockProperty(self, "caches", undefined);
+  if (self.navigator) {
+    blockProperty(self.navigator, "sendBeacon", blockedNetwork);
+  }
+
   try {
     const run = new Function(
       "console",

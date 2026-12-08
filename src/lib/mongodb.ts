@@ -51,7 +51,15 @@ export async function getMongoDatabase(): Promise<Db> {
 }
 
 export function mongoErrorResponse(error: unknown): Response {
-  console.error("Cloud learning data request failed.", error);
+  const errorName = error instanceof Error ? error.name : "UnknownError";
+  const errorCode =
+    typeof error === "object" && error !== null && "code" in error
+      ? String((error as { code?: unknown }).code)
+      : "unknown";
+  // Log only non-sensitive identifiers; Mongo errors can contain connection details.
+  console.error(
+    `Cloud learning data request failed (${errorName}, code ${errorCode}).`,
+  );
   const message =
     error instanceof MongoConfigurationError
       ? error.message

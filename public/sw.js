@@ -1,7 +1,6 @@
-const CACHE_VERSION = "v3";
+const CACHE_VERSION = "v4";
 const STATIC_CACHE = `w3school-static-${CACHE_VERSION}`;
 const PAGE_CACHE = `w3school-pages-${CACHE_VERSION}`;
-const DATA_CACHE = `w3school-data-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline";
 const CORE_ASSETS = [
   "/",
@@ -33,7 +32,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      const keep = new Set([STATIC_CACHE, PAGE_CACHE, DATA_CACHE]);
+      const keep = new Set([STATIC_CACHE, PAGE_CACHE]);
       const keys = await caches.keys();
       await Promise.all(
         keys
@@ -71,8 +70,9 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Never cache API responses. They can contain a learner's private reports
+  // and certificates, and Cache Storage is shared by every profile on this origin.
   if (url.pathname.startsWith("/api/")) {
-    event.respondWith(networkFirst(request, DATA_CACHE));
     return;
   }
 
@@ -136,29 +136,6 @@ async function cacheFirst(request, cacheName) {
     return response;
   } catch (error) {
     return new Response("", { status: 504 });
-  }
-}
-
-async function networkFirst(request, cacheName) {
-  const cache = await caches.open(cacheName);
-  try {
-    const response = await fetch(request);
-    if (response && response.ok) {
-      cache.put(request, response.clone());
-    }
-    return response;
-  } catch (error) {
-    const cached = await cache.match(request);
-    if (cached) {
-      return cached;
-    }
-    return new Response(
-      JSON.stringify({ error: "You are offline and this request is not cached." }),
-      {
-        status: 503,
-        headers: { "Content-Type": "application/json; charset=utf-8" },
-      },
-    );
   }
 }
 

@@ -1,4 +1,5 @@
 import { AUTHOR } from "@/data/author";
+import { isSafeUrl } from "@/lib/is-safe-url";
 import type {
   CommunityArticleDto,
   GitHubRepoStatsDto,
@@ -114,7 +115,18 @@ export async function getDevToArticles(
       return DEV_TO_FALLBACK.slice(0, limit);
     }
 
-    return data.slice(0, limit).map((article) => ({
+    const safeArticles = data.filter(
+      (article) =>
+        typeof article?.url === "string" &&
+        isSafeUrl(article.url) &&
+        typeof article.title === "string" &&
+        Array.isArray(article.tag_list),
+    );
+    if (safeArticles.length === 0) {
+      return DEV_TO_FALLBACK.slice(0, limit);
+    }
+
+    return safeArticles.slice(0, limit).map((article) => ({
       id: article.id,
       title: article.title,
       description:
@@ -150,7 +162,10 @@ export async function getGitHubRepoStats(): Promise<GitHubRepoStatsDto | null> {
       stars: data.stargazers_count,
       forks: data.forks_count,
       openIssues: data.open_issues_count,
-      url: data.html_url || AUTHOR.repo,
+      url:
+        typeof data.html_url === "string" && isSafeUrl(data.html_url)
+          ? data.html_url
+          : AUTHOR.repo,
       description: data.description || "Interactive programming learning platform.",
       updatedAt: data.updated_at,
     };
