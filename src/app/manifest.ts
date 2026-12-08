@@ -45,6 +45,12 @@ export default function manifest(): MetadataRoute.Manifest {
         ],
       },
       {
+        name: "Student hub",
+        short_name: "Student",
+        description: "Learning methods, courses, and advanced paths",
+        url: "/courses",
+      },
+      {
         name: "Practice exercises",
         short_name: "Practice",
         description: "Solve interactive exercises",

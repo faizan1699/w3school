@@ -28,6 +28,7 @@ export type LearningCategory =
   | "foundations"
   | "web"
   | "systems"
+  | "mobile"
   | "data"
   | "ai"
   | "tooling";

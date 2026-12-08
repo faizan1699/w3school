@@ -226,6 +226,7 @@ export const LEARNING_CATEGORY_LABELS: Record<LearningCategory, string> = {
   foundations: "Programming foundations",
   web: "Web development",
   systems: "Systems and compiled languages",
+  mobile: "Mobile development",
   data: "Data and databases",
   ai: "AI, ML, and LLMs",
   tooling: "Shell and automation",

@@ -2,7 +2,8 @@ import { memo } from "react";
 import React from "react";
 import Link from "next/link";
 import { Heart } from "lucide-react";
-import { FiGithub, FiTwitter, FiYoutube } from "react-icons/fi";
+import { FiGithub, FiMail } from "react-icons/fi";
+import { AUTHOR } from "@/data/author";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 
 function Footer() {
@@ -27,31 +28,20 @@ function Footer() {
             </p>
             <div className="mt-4 flex items-center gap-2">
               <a
-                href="https://github.com/faizan1699/w3school"
+                href={AUTHOR.github}
                 target="_blank"
                 rel="noreferrer"
-                aria-label="GitHub"
+                aria-label={`${AUTHOR.name} on GitHub`}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/70 text-slate-500 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
               >
                 <FiGithub aria-hidden="true" className="h-4 w-4" />
               </a>
               <a
-                href="https://twitter.com"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Twitter"
+                href={`mailto:${AUTHOR.email}`}
+                aria-label={`Email ${AUTHOR.name}`}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/70 text-slate-500 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
               >
-                <FiTwitter aria-hidden="true" className="h-4 w-4" />
-              </a>
-              <a
-                href="https://youtube.com"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="YouTube"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/70 text-slate-500 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
-              >
-                <FiYoutube aria-hidden="true" className="h-4 w-4" />
+                <FiMail aria-hidden="true" className="h-4 w-4" />
               </a>
             </div>
           </div>
@@ -84,6 +74,7 @@ function Footer() {
               Learning tools
             </h4>
             <ul className="space-y-2 text-xs text-slate-500">
+              <li><Link href="/courses" className="transition hover:text-emerald-700">Student hub &amp; courses</Link></li>
               <li><Link href="/exercises" className="transition hover:text-emerald-700">Exercises</Link></li>
               <li><Link href="/quizzes" className="transition hover:text-emerald-700">Quizzes</Link></li>
               <li><Link href="/certificates" className="transition hover:text-emerald-700">Certificates</Link></li>
@@ -98,7 +89,8 @@ function Footer() {
               Repository
             </h4>
             <p className="mb-3 text-xs leading-6 text-slate-500">
-              Explore the source code and follow project changes on GitHub.
+              Created by {AUTHOR.name}. Explore the source code, report issues,
+              and follow project changes on GitHub.
             </p>
             <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
               <p className="text-xs font-bold text-emerald-900">
@@ -108,21 +100,35 @@ function Footer() {
                 Pick a learning path and track your streak today.
               </p>
               <Link
-                href="/tutorials/python/python-intro"
-                className="mt-3 inline-flex items-center gap-1.5 rounded-3xl bg-gradient-to-r from-emerald-600 to-teal-500 shadow-lg shadow-emerald-600/25 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700"
+                href="/courses"
+                className="mt-3 inline-flex items-center gap-1.5 rounded-3xl bg-gradient-to-r from-emerald-600 to-teal-500 px-3 py-1.5 text-xs font-bold text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-700"
               >
-                Start learning
+                Open the student hub
               </Link>
             </div>
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-white/70 pt-6 text-xs text-slate-500 sm:flex-row">
-          <p>Â© {new Date().getFullYear()} W3Schools Learning Platform.</p>
-          <p className="flex items-center space-x-1 mt-2 sm:mt-0">
-            <span>Built with Next.js & Tailwind CSS for</span>
-            <Heart className="mx-1 h-3.5 w-3.5 fill-rose-500 text-rose-500" />
-            <span>Faizan</span>
+        <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-white/70 pt-6 text-xs text-slate-500 sm:flex-row">
+          <p>© {new Date().getFullYear()} W3Schools Learning Platform.</p>
+          <p className="flex flex-wrap items-center justify-center gap-1.5">
+            <span>Built with Next.js &amp; Tailwind CSS by</span>
+            <Heart className="h-3.5 w-3.5 fill-rose-500 text-rose-500" />
+            <a
+              href={AUTHOR.github}
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-emerald-700 hover:underline"
+            >
+              {AUTHOR.name}
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href={`mailto:${AUTHOR.email}`}
+              className="text-slate-500 hover:text-emerald-700 hover:underline"
+            >
+              {AUTHOR.email}
+            </a>
           </p>
         </div>
       </div>

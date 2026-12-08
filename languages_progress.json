@@ -2,15 +2,32 @@
   "current_language": "all_languages_live",
   "completed_languages": [
     "python",
+    "r",
     "javascript",
     "html",
     "css",
     "sql",
     "typescript",
     "cpp",
-    "java"
+    "java",
+    "go",
+    "rust",
+    "c",
+    "csharp",
+    "php",
+    "ruby",
+    "kotlin",
+    "swift",
+    "bash",
+    "powershell",
+    "react",
+    "node",
+    "mongodb",
+    "machine-learning",
+    "artificial-intelligence",
+    "llm-engineering"
   ],
   "queue": [],
-  "last_run": "2026-11-04T02:49:00+05:00",
-  "notes": "All 8 major languages now fully implemented with interactive W3Schools-style tutorials, code playgrounds, exercises, and quizzes."
+  "last_run": "2026-12-08T00:00:00+05:00",
+  "notes": "All 25 learning paths are live with lessons, advanced topics, quizzes, categorized navigation, and a student hub with learning methods, free courses, and free API-backed community resources."
 }
