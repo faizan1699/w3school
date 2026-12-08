@@ -173,6 +173,78 @@ export const QUIZZES_BY_LANGUAGE: Record<string, LanguageQuiz> = {
       question("swift-4", "Which literal creates an array of integers?", ["(1, 2, 3)", "{1, 2, 3}", "[1, 2, 3]", "array(1, 2, 3)"], 2),
     ],
   },
+  bash: {
+    title: "Bash Fundamentals",
+    questions: [
+      question("bash-1", "Which command prints text in Bash?", ["echo", "print", "write", "say"], 0),
+      question("bash-2", "Which character reads a shell variable named name?", ["@", "$", "#", "%"], 1),
+      question("bash-3", "Which operator sends one command's output into another command?", ["|", ">", ">>", "&&"], 0),
+      question("bash-4", "Which option makes Bash exit when a command fails?", ["set -e", "set -x", "set -v", "set +e"], 0),
+    ],
+  },
+  powershell: {
+    title: "PowerShell Fundamentals",
+    questions: [
+      question("powershell-1", "Which cmdlet writes text to the pipeline?", ["Write-Output", "echo", "print", "Console.Log"], 0),
+      question("powershell-2", "Which character begins a PowerShell variable?", ["@", "$", "#", "%"], 1),
+      question("powershell-3", "Which cmdlet filters objects in a pipeline?", ["Sort-Object", "Where-Object", "Select-Object", "Get-Object"], 1),
+      question("powershell-4", "Which parameter turns a non-terminating error into a catchable one?", ["-ErrorAction Stop", "-ErrorAction Continue", "-Silent", "-NoError"], 0),
+    ],
+  },
+  react: {
+    title: "React Fundamentals",
+    questions: [
+      question("react-1", "What syntax lets React components describe UI with HTML-like markup?", ["JSX", "SQL", "YAML", "Pug"], 0),
+      question("react-2", "Which hook creates local component state?", ["useEffect", "useState", "useMemo", "useRef"], 1),
+      question("react-3", "Which prop helps React identify each item in a list?", ["id", "key", "ref", "name"], 1),
+      question("react-4", "Which hook runs side effects after rendering?", ["useState", "useEffect", "useContext", "useReducer"], 1),
+    ],
+  },
+  node: {
+    title: "Node.js Fundamentals",
+    questions: [
+      question("node-1", "Which command runs a Node.js file named app.js?", ["npm app.js", "node app.js", "run app.js", "js app.js"], 1),
+      question("node-2", "Which function loads a CommonJS module?", ["import()", "require()", "load()", "use()"], 1),
+      question("node-3", "Which built-in module reads and writes files?", ["path", "http", "fs", "os"], 2),
+      question("node-4", "Which object reads environment variables in Node.js?", ["process.env", "env.config", "os.env", "global.env"], 0),
+    ],
+  },
+  mongodb: {
+    title: "MongoDB Fundamentals",
+    questions: [
+      question("mongodb-1", "What is a group of MongoDB documents called?", ["table", "collection", "folder", "schema"], 1),
+      question("mongodb-2", "Which method inserts a single document?", ["insert()", "insertOne()", "addOne()", "create()"], 1),
+      question("mongodb-3", "Which operator matches values greater than or equal to a number?", ["$gt", "$gte", "$eq", "$in"], 1),
+      question("mongodb-4", "Which aggregation stage groups documents by a field?", ["$match", "$project", "$group", "$sort"], 2),
+    ],
+  },
+  "machine-learning": {
+    title: "Machine Learning Fundamentals",
+    questions: [
+      question("ml-1", "Which learning style uses labeled examples?", ["Unsupervised", "Supervised", "Reinforcement", "Clustering"], 1),
+      question("ml-2", "What do we call the input columns used by a model?", ["Labels", "Features", "Weights", "Predictions"], 1),
+      question("ml-3", "Why do we keep a separate test set?", ["To train faster", "To evaluate on unseen data", "To increase features", "To remove labels"], 1),
+      question("ml-4", "What problem occurs when a model memorizes training data?", ["Underfitting", "Overfitting", "Clustering", "Regularization"], 1),
+    ],
+  },
+  "artificial-intelligence": {
+    title: "Artificial Intelligence Fundamentals",
+    questions: [
+      question("ai-1", "Which AI area explores states to reach a goal?", ["Search", "Compilation", "Styling", "Indexing"], 0),
+      question("ai-2", "Which data structure does breadth-first search use?", ["Stack", "Queue", "Tree", "Heap"], 1),
+      question("ai-3", "Which function introduces non-linearity in a neural network?", ["Loss", "Activation", "Bias", "Weight"], 1),
+      question("ai-4", "What should remain in the loop for high-impact AI decisions?", ["Human review", "More ads", "Hidden data", "No monitoring"], 0),
+    ],
+  },
+  "llm-engineering": {
+    title: "LLM Engineering Fundamentals",
+    questions: [
+      question("llm-1", "What does a language model predict next?", ["Pixel", "Token", "Database row", "CSS rule"], 1),
+      question("llm-2", "What does RAG add to an LLM prompt?", ["Retrieved documents", "More ads", "A compiler", "A database index"], 0),
+      question("llm-3", "What should every LLM feature have before release?", ["An evaluation set", "Unlimited tools", "No logs", "A single prompt"], 0),
+      question("llm-4", "Which risk should prompt safety defend against?", ["Prompt injection", "CSS nesting", "Disk defragmentation", "DNS caching"], 0),
+    ],
+  },
 };
 
 export function getPublicQuiz(language: string) {

@@ -1,0 +1,159 @@
+import { createChapters } from "./helpers";
+
+export const MACHINE_LEARNING_CHAPTERS = createChapters([
+  {
+    id: "ml-intro",
+    title: "Machine Learning Introduction",
+    section: "Machine Learning Tutorial",
+    summary: "Understand how models learn from examples and make predictions from data.",
+    sections: [
+      {
+        heading: "What is machine learning?",
+        description: [
+          "Machine learning teaches computers to find patterns in data instead of following only hand-written rules.",
+          "Supervised learning uses labeled examples. Unsupervised learning looks for structure without labels. Reinforcement learning learns from rewards.",
+        ],
+        code: `from sklearn.linear_model import LinearRegression\n\nmodel = LinearRegression()\nmodel.fit([[1], [2], [3]], [2, 4, 6])\nprint(model.predict([[4]]))`,
+        output: "[8.]",
+        exercise: {
+          question: "Which learning style uses labeled examples?",
+          codeSnippet: "___ learning maps inputs to known answers.",
+          correctAnswer: "Supervised",
+          hint: "A teacher provides the correct answers.",
+        },
+      },
+      {
+        heading: "Features and labels",
+        description: [
+          "Features are the input measurements. Labels are the answers the model should learn to predict.",
+          "Good features are relevant, measurable, and available when predictions are made. Data quality matters as much as model choice.",
+        ],
+        code: `features = [[1200, 3], [1500, 4], [900, 2]]\nlabels = [250000, 320000, 190000]\nprint("Training rows:", len(features))`,
+        output: "Training rows: 3",
+        exercise: {
+          question: "What do we call the input columns used by a model?",
+          codeSnippet: "The input columns are called ___.",
+          correctAnswer: "features",
+          hint: "They describe each example.",
+        },
+      },
+    ],
+  },
+  {
+    id: "ml-advanced",
+    title: "Machine Learning Evaluation",
+    section: "Machine Learning Advanced Topics",
+    summary: "Split data correctly, measure model quality, and recognize overfitting.",
+    sections: [
+      {
+        heading: "Train/test split",
+        description: [
+          "Evaluate a model on data it did not train on. A train/test split simulates how the model will behave on new examples.",
+          "Never tune against the test set. Use a validation set or cross-validation for model selection.",
+        ],
+        code: `from sklearn.model_selection import train_test_split\n\nX_train, X_test, y_train, y_test = train_test_split(\n    features, labels, test_size=0.2, random_state=42\n)\nprint(len(X_train), len(X_test))`,
+        output: "2 1",
+        exercise: {
+          question: "Why do we keep a separate test set?",
+          codeSnippet: "We test on ___ data.",
+          correctAnswer: "unseen",
+          hint: "The model should not memorize the answers.",
+        },
+      },
+      {
+        heading: "Metrics and overfitting",
+        description: [
+          "Choose a metric that matches the goal: accuracy for balanced classes, precision/recall for rare events, or mean absolute error for regression.",
+          "Overfitting happens when training performance is much better than validation performance. Simplify the model, add data, or regularize.",
+        ],
+        code: `from sklearn.metrics import mean_absolute_error\n\npredictions = [200000, 310000, 205000]\nprint(mean_absolute_error(labels, predictions))`,
+        output: "15000.0",
+        exercise: {
+          question: "What problem occurs when a model memorizes training data?",
+          codeSnippet: "The model is ___-fitting.",
+          correctAnswer: "over",
+          hint: "It performs poorly on new data.",
+        },
+      },
+    ],
+  },
+]);
+
+export const ARTIFICIAL_INTELLIGENCE_CHAPTERS = createChapters([
+  {
+    id: "ai-intro",
+    title: "Artificial Intelligence Introduction",
+    section: "AI Tutorial",
+    summary: "Explore the goals of AI and how search helps agents make decisions.",
+    sections: [
+      {
+        heading: "What is artificial intelligence?",
+        description: [
+          "Artificial intelligence is the study of building systems that perceive, reason, learn, and act.",
+          "Modern AI includes search, planning, machine learning, natural language processing, robotics, and computer vision.",
+        ],
+        code: `def is_goal(state):\n    return state == "goal"\n\nprint(is_goal("goal"))`,
+        output: "True",
+        exercise: {
+          question: "Which AI area studies how agents choose actions to reach a goal?",
+          codeSnippet: "___ and planning",
+          correctAnswer: "Search",
+          hint: "It explores possible states.",
+        },
+      },
+      {
+        heading: "Search with BFS",
+        description: [
+          "Breadth-first search explores states level by level. It finds the shortest path when every action has the same cost.",
+          "A queue stores frontier states. A visited set prevents repeating work and infinite loops.",
+        ],
+        code: `from collections import deque\n\ndef bfs(graph, start, goal):\n    queue = deque([start])\n    seen = {start}\n    while queue:\n        node = queue.popleft()\n        if node == goal:\n            return True\n        for neighbor in graph[node]:\n            if neighbor not in seen:\n                seen.add(neighbor)\n                queue.append(neighbor)\n    return False\n\nprint(bfs({"A": ["B"], "B": ["C"], "C": []}, "A", "C"))`,
+        output: "True",
+        exercise: {
+          question: "Which data structure does breadth-first search use?",
+          codeSnippet: "BFS uses a ___.",
+          correctAnswer: "queue",
+          hint: "First in, first out.",
+        },
+      },
+    ],
+  },
+  {
+    id: "ai-advanced",
+    title: "AI Neural Networks and Ethics",
+    section: "AI Advanced Topics",
+    summary: "See how neurons combine inputs and why responsible AI matters.",
+    sections: [
+      {
+        heading: "Neural networks",
+        description: [
+          "A neural network stacks layers of small units. Each unit multiplies inputs by weights, adds a bias, and applies an activation function.",
+          "Training adjusts weights to reduce a loss function. Deep learning uses many layers to learn complex representations.",
+        ],
+        code: `import math\n\ndef sigmoid(x):\n    return 1 / (1 + math.exp(-x))\n\ninputs = [0.5, 0.8]\nweights = [0.4, -0.2]\nbias = 0.1\noutput = sigmoid(sum(i * w for i, w in zip(inputs, weights)) + bias)\nprint(round(output, 3))`,
+        output: "0.559",
+        exercise: {
+          question: "Which function introduces non-linearity in a neural network?",
+          codeSnippet: "The ___ function transforms the weighted sum.",
+          correctAnswer: "activation",
+          hint: "It activates the neuron.",
+        },
+      },
+      {
+        heading: "Responsible AI",
+        description: [
+          "AI systems can amplify bias, leak private data, or make mistakes with real consequences.",
+          "Responsible AI includes clear goals, diverse data, human review, privacy protection, transparency, and monitoring after deployment.",
+        ],
+        code: `risks = ["bias", "privacy", "misuse"]\nfor risk in risks:\n    print("Review:", risk)`,
+        output: "Review: bias\nReview: privacy\nReview: misuse",
+        exercise: {
+          question: "What should remain in the loop for high-impact AI decisions?",
+          codeSnippet: "Keep a ___ in the loop.",
+          correctAnswer: "human",
+          hint: "People should review consequential outcomes.",
+        },
+      },
+    ],
+  },
+]);
