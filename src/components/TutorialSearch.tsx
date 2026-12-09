@@ -110,8 +110,15 @@ export default function TutorialSearch({
             setActiveIndex(0);
           }}
           onKeyDown={handleKeyDown}
+          role="combobox"
+          aria-autocomplete="list"
           aria-expanded={normalizedQuery.length > 0}
           aria-controls="tutorial-search-results"
+          aria-activedescendant={
+            normalizedQuery && results.length > 0
+              ? `tutorial-search-option-${activeIndex}`
+              : undefined
+          }
           className={inputClassName}
         />
         <Search
@@ -119,6 +126,17 @@ export default function TutorialSearch({
           className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
         />
       </form>
+
+      <p
+        className="sr-only"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {normalizedQuery
+          ? `${results.length} search result${results.length === 1 ? "" : "s"} available.`
+          : ""}
+      </p>
 
       {normalizedQuery && (
         <div
@@ -131,6 +149,7 @@ export default function TutorialSearch({
             results.map((result, index) => (
               <button
                 key={result.href}
+                id={`tutorial-search-option-${index}`}
                 type="button"
                 role="option"
                 aria-selected={activeIndex === index}
