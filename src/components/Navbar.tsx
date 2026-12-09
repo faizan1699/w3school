@@ -39,11 +39,27 @@ function Navbar() {
 
   useEffect(() => {
     const handleSearchShortcut = (event: KeyboardEvent) => {
+      const isCommandShortcut =
+        (event.ctrlKey || event.metaKey) &&
+        !event.altKey &&
+        !event.shiftKey &&
+        event.key.toLowerCase() === "k";
+      const isSlashShortcut =
+        event.key === "/" &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey &&
+        !event.shiftKey;
+
+      if (!isCommandShortcut && !isSlashShortcut) {
+        return;
+      }
+
+      const target = event.target as HTMLElement | null;
       if (
-        (!event.ctrlKey && !event.metaKey) ||
-        event.altKey ||
-        event.shiftKey ||
-        event.key.toLowerCase() !== "k"
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.isContentEditable
       ) {
         return;
       }
@@ -141,7 +157,7 @@ function Navbar() {
           <TutorialSearch
             className="w-full"
             inputClassName="w-full rounded-2xl border border-white/70 bg-slate-50 py-2 pl-3.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-emerald-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
-            placeholder="Search lessons..."
+            placeholder="Search lessons, quizzes, pages..."
           />
         </div>
 
@@ -206,7 +222,7 @@ function Navbar() {
             <TutorialSearch
               className="w-full"
               inputClassName="w-full rounded-2xl border border-white/70 bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-400 focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
-              placeholder="Search any lesson..."
+              placeholder="Search lessons, quizzes, pages..."
             />
           </div>
           <nav aria-label="Mobile main navigation" className="grid grid-cols-2 gap-2">
