@@ -4,23 +4,33 @@ import { memo } from "react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FiAward, FiBarChart2, FiBookOpen, FiBookmark, FiClipboard, FiCode, FiCompass, FiMenu, FiX } from "react-icons/fi";
+import {
+  Award,
+  Bookmark,
+  BookOpen,
+  ChartNoAxesColumn,
+  Clipboard,
+  Code,
+  Compass,
+  Menu,
+  X,
+} from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import TutorialSearch from "@/components/TutorialSearch";
 import ThemeToggle from "@/components/ThemeToggle";
 import OfflineStatusBadge from "@/components/OfflineStatusBadge";
 
 const primaryLinks = [
-  { href: "/tutorials/python/python-intro", label: "Learn", icon: FiBookOpen },
-  { href: "/courses", label: "Student hub", icon: FiCompass },
-  { href: "/exercises", label: "Practice", icon: FiCode },
-  { href: "/progress", label: "Progress", icon: FiBarChart2 },
-  { href: "/certificates", label: "Certificates", icon: FiAward },
+  { href: "/tutorials/python/python-intro", label: "Learn", icon: BookOpen },
+  { href: "/courses", label: "Student hub", icon: Compass },
+  { href: "/exercises", label: "Practice", icon: Code },
+  { href: "/progress", label: "Progress", icon: ChartNoAxesColumn },
+  { href: "/certificates", label: "Certificates", icon: Award },
 ];
 
 const learningLinks = [
-  { href: "/reports", label: "Reports", icon: FiClipboard },
-  { href: "/bookmarks", label: "Saved lessons", icon: FiBookmark },
+  { href: "/reports", label: "Reports", icon: Clipboard },
+  { href: "/bookmarks", label: "Saved lessons", icon: Bookmark },
 ];
 
 function Navbar() {
@@ -146,9 +156,9 @@ function Navbar() {
             className="inline-flex h-9 w-9 items-center justify-center rounded-2xl border border-white/70 text-slate-700 transition hover:bg-slate-50 xl:hidden"
           >
             {mobileMenuOpen ? (
-              <FiX aria-hidden="true" className="h-4 w-4" />
+              <X aria-hidden="true" className="h-4 w-4" />
             ) : (
-              <FiMenu aria-hidden="true" className="h-4 w-4" />
+              <Menu aria-hidden="true" className="h-4 w-4" />
             )}
           </button>
         </div>
