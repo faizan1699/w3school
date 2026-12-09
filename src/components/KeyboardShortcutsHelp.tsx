@@ -7,7 +7,8 @@ import Shortcut from "@/components/ui/Shortcut";
 const SHORTCUTS = [
   { keys: ["â†", "â†’"], label: "Navigate between lessons" },
   { keys: ["Ctrl", "Shift", "L"], label: "Toggle light/dark theme" },
-  { keys: ["Ctrl", "K"], label: "Focus lesson search" },
+  { keys: ["Ctrl", "K"], label: "Focus global search" },
+  { keys: ["/"], label: "Focus global search" },
   { keys: ["?"], label: "Show this shortcuts help" },
   { keys: ["Esc"], label: "Close dialogs and menus" },
 ];
