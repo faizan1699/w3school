@@ -5,8 +5,10 @@ import { useRef, useState, useMemo } from "react";
 import { ArrowRight, CheckCircle2, Circle, Download, Flame, Trophy, Upload } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
+import AchievementsSection from "@/components/AchievementsSection";
 import { useLearningState } from "@/components/LearningStateProvider";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { getAchievements } from "@/lib/achievements";
 import { exportLearningData, importLearningData } from "@/lib/learning-data";
 
 export default function ProgressPage() {
@@ -58,6 +60,13 @@ export default function ProgressPage() {
       ).length,
     [completedChapters],
   );
+  const achievements = getAchievements({
+    completedCount,
+    totalChapters,
+    learningStreak,
+    weeklyCompletedCount,
+    weeklyGoal,
+  });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dataMessage, setDataMessage] = useState<string | null>(null);
 
@@ -200,6 +209,8 @@ export default function ProgressPage() {
           </p>
         )}
       </section>
+
+      <AchievementsSection achievements={achievements} />
 
       <section
         aria-labelledby="backup-heading"
