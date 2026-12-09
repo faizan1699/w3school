@@ -1,4 +1,4 @@
-import { enforceRateLimit } from "@/lib/api-guard";
+import { enforceRateLimit, jsonNoStore } from "@/lib/api-guard";
 import { getMongoDatabase, mongoErrorResponse } from "@/lib/mongodb";
 import { isLearnerId } from "@/lib/learner-id";
 import type { CertificateDocument } from "@/types/database";
@@ -34,7 +34,7 @@ export async function GET(
       return Response.json({ error: "Certificate not found." }, { status: 404 });
     }
 
-    return Response.json({
+    return jsonNoStore({
       certificateId: certificate._id,
       learnerName: certificate.learnerName,
       language: certificate.language,

@@ -1,5 +1,6 @@
 import {
   enforceRateLimit,
+  jsonNoStore,
   readJsonBody,
   sanitizeDisplayName,
 } from "@/lib/api-guard";
@@ -59,10 +60,9 @@ export async function GET(request: Request) {
       .limit(100)
       .toArray();
 
-    return Response.json(
-      { certificates: certificates.map(serializeCertificate) },
-      { headers: { "Cache-Control": "private, max-age=60, stale-while-revalidate=300" } },
-    );
+    return jsonNoStore({
+      certificates: certificates.map(serializeCertificate),
+    });
   } catch (error) {
     return mongoErrorResponse(error);
   }

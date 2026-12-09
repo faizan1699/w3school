@@ -1,4 +1,4 @@
-import { enforceRateLimit } from "@/lib/api-guard";
+import { enforceRateLimit, jsonNoStore } from "@/lib/api-guard";
 import { getMongoDatabase, mongoErrorResponse } from "@/lib/mongodb";
 import { isLearnerId } from "@/lib/learner-id";
 import type { QuizAttemptDocument } from "@/types/database";
@@ -26,7 +26,7 @@ export async function GET(request: Request) {
       .limit(100)
       .toArray();
 
-    return Response.json({
+    return jsonNoStore({
       attempts: attempts.map((attempt) => ({
         attemptId: attempt._id,
         language: attempt.language,

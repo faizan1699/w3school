@@ -1,4 +1,5 @@
 import { MongoClient, type Db } from "mongodb";
+import { jsonNoStore } from "@/lib/api-guard";
 
 type MongoGlobal = typeof globalThis & {
   _w3schoolMongoClientPromise?: Promise<MongoClient>;
@@ -68,7 +69,7 @@ export function mongoErrorResponse(error: unknown): Response {
       ? error.message
       : "Cloud learning data is temporarily unavailable. Please try again.";
 
-  return Response.json({ error: message }, { status: 503 });
+  return jsonNoStore({ error: message }, { status: 503 });
 }
 
 // claymorphism: applied to src\lib\mongodb.ts
