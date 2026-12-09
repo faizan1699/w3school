@@ -37,14 +37,17 @@ export async function getMongoDatabase(): Promise<Db> {
 
   if (!globalForMongo._w3schoolMongoIndexesEnsured) {
     globalForMongo._w3schoolMongoIndexesEnsured = true;
-    void db
-      .collection("certificates")
-      .createIndex({ learnerId: 1, issuedAt: -1 })
-      .catch(() => undefined);
-    void db
-      .collection("quizAttempts")
-      .createIndex({ learnerId: 1, completedAt: -1 })
-      .catch(() => undefined);
+    void Promise.all([
+      db
+        .collection("certificates")
+        .createIndex({ learnerId: 1, issuedAt: -1 }),
+      db
+        .collection("certificates")
+        .createIndex({ attemptId: 1 }, { unique: true }),
+      db
+        .collection("quizAttempts")
+        .createIndex({ learnerId: 1, attemptedAt: -1 }),
+    ]).catch(() => undefined);
   }
 
   return db;
