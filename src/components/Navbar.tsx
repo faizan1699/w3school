@@ -206,6 +206,9 @@ function Navbar() {
                   key={href}
                   href={href}
                   onClick={closeMobileMenu}
+                  aria-current={
+                    pathname.startsWith(href) ? "page" : undefined
+                  }
                   className="flex items-center gap-2 rounded-2xl border border-white/70 px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
                 >
                   <Icon aria-hidden="true" className="h-4 w-4" />
@@ -223,6 +226,11 @@ function Navbar() {
                 key={language.id}
                 href={`/tutorials/${language.slug}/${language.defaultChapter}`}
                 onClick={closeMobileMenu}
+                aria-current={
+                  pathname.startsWith(`/tutorials/${language.slug}`)
+                    ? "page"
+                    : undefined
+                }
                 className="flex items-center gap-2 rounded-2xl bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-800"
               >
                 <span aria-hidden="true">{language.icon}</span>
