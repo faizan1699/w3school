@@ -1,3 +1,4 @@
+import { enforceRateLimit } from "@/lib/api-guard";
 import { getMongoDatabase, mongoErrorResponse } from "@/lib/mongodb";
 import { isLearnerId } from "@/lib/learner-id";
 import type { CertificateDocument } from "@/types/database";
@@ -10,9 +11,14 @@ interface RouteContext {
 }
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: RouteContext,
 ) {
+  const limited = enforceRateLimit(request, "certificate-verify", 60, 1);
+  if (limited) {
+    return limited;
+  }
+
   const { certificateId } = await params;
   if (!isLearnerId(certificateId)) {
     return Response.json({ error: "Certificate not found." }, { status: 404 });
