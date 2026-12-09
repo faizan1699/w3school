@@ -1,8 +1,8 @@
 import { memo } from "react";
 import React from "react";
 import Link from "next/link";
-import { Heart } from "lucide-react";
-import { FiGithub, FiMail } from "react-icons/fi";
+import { Heart, Mail } from "lucide-react";
+import GitHubIcon from "@/components/icons/GitHubIcon";
 import { AUTHOR } from "@/data/author";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 
@@ -34,14 +34,14 @@ function Footer() {
                 aria-label={`${AUTHOR.name} on GitHub`}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/70 text-slate-500 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
               >
-                <FiGithub aria-hidden="true" className="h-4 w-4" />
+                <GitHubIcon className="h-4 w-4" />
               </a>
               <a
                 href={`mailto:${AUTHOR.email}`}
                 aria-label={`Email ${AUTHOR.name}`}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/70 text-slate-500 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
               >
-                <FiMail aria-hidden="true" className="h-4 w-4" />
+                <Mail aria-hidden="true" className="h-4 w-4" />
               </a>
             </div>
           </div>
