@@ -30,7 +30,7 @@ function Footer() {
               <a
                 href={AUTHOR.github}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label={`${AUTHOR.name} on GitHub`}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/70 text-slate-500 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
               >
@@ -117,7 +117,7 @@ function Footer() {
             <a
               href={AUTHOR.github}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="font-semibold text-emerald-700 hover:underline"
             >
               {AUTHOR.name}

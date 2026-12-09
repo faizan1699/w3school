@@ -25,7 +25,7 @@ export default function GitHubRepoCard({ repo }: GitHubRepoCardProps) {
         <a
           href={repo?.url || AUTHOR.repo}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
         >
           View repo
