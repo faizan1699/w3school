@@ -35,7 +35,7 @@ If you clone or fork this project, please keep the author credit, GitHub link, a
 - **Framework**: Next.js 16 (App Router)
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS
-- **Icons**: Lucide React and React Icons
+- **Icons**: Lucide React with a local GitHub icon
 - **Database**: MongoDB
 - **Execution**: Browser Web Worker for JavaScript
 - **Free data APIs**: DEV Community API and GitHub REST API
@@ -69,7 +69,7 @@ If you clone or fork this project, please keep the author credit, GitHub link, a
 
 6. **Type-check and build for production**:
    ```bash
-   npx tsc --noEmit
+   npm run typecheck
    npm run build
    npm run start
    ```
@@ -91,6 +91,17 @@ access to that learner's cloud reports and certificates. Certificate
 verification is public: a certificate page displays the learner-entered name,
 course, score, and issue date. The platform verifies assessment completion, not
 the learner's real-world identity or accreditation.
+
+### Security and environment safety
+
+- `.env` and `.env.local` are local-only and ignored by Git.
+- `.env.example` is the only tracked environment file and contains placeholders.
+- The MongoDB URI must stay server-side; never prefix it with `NEXT_PUBLIC_`.
+- Rotate a credential immediately if it is exposed, then purge it from history.
+- API routes apply best-effort validation and per-instance rate limits. A
+  multi-instance deployment should add a shared rate-limit store.
+- Report vulnerabilities privately using [SECURITY.md](SECURITY.md), not a public
+  issue.
 
 ---
 
