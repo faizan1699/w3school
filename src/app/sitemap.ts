@@ -12,10 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { lastModified, url: `${siteUrl}/courses`, changeFrequency: "weekly", priority: 0.9 },
     { lastModified, url: `${siteUrl}/exercises`, changeFrequency: "weekly", priority: 0.8 },
     { lastModified, url: `${siteUrl}/quizzes`, changeFrequency: "weekly", priority: 0.8 },
-    { lastModified, url: `${siteUrl}/progress`, changeFrequency: "monthly", priority: 0.7 },
     { lastModified, url: `${siteUrl}/certificates`, changeFrequency: "monthly", priority: 0.7 },
-    { lastModified, url: `${siteUrl}/reports`, changeFrequency: "monthly", priority: 0.6 },
-    { lastModified, url: `${siteUrl}/bookmarks`, changeFrequency: "monthly", priority: 0.6 },
   ];
 
   const tutorialRoutes: MetadataRoute.Sitemap = AVAILABLE_LANGUAGES.flatMap(
