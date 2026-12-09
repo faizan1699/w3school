@@ -15,6 +15,13 @@ export const metadata: Metadata = {
     "Start learning programming with interactive tutorials, exercises, quizzes, and progress tracking.",
   authors: [{ name: AUTHOR.name, url: AUTHOR.github }],
   creator: AUTHOR.name,
+  alternates: { canonical: "/" },
+  openGraph: {
+    url: "/",
+    title: "W3Schools Learning Platform",
+    description:
+      "Start learning programming with interactive tutorials, exercises, quizzes, and progress tracking.",
+  },
 };
 
 const totalChapters = Object.values(TUTORIALS_BY_LANGUAGE).reduce(

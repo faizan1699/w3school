@@ -9,6 +9,7 @@ import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import OfflineBanner from "@/components/OfflineBanner";
 import InstallPrompt from "@/components/InstallPrompt";
 import CacheWarmup from "@/components/CacheWarmup";
+import StructuredData from "@/components/StructuredData";
 import { AUTHOR } from "@/data/author";
 
 export const metadata: Metadata = {
@@ -54,6 +55,12 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "W3Schools Learning Platform",
   },
+  twitter: {
+    card: "summary",
+    title: "W3Schools Learning Platform",
+    description:
+      "Learn programming with interactive tutorials, exercises, saved lessons, and progress tracking.",
+  },
 };
 
 export const viewport: Viewport = {
@@ -77,6 +84,7 @@ export default function RootLayout({
             __html: `try{var t=localStorage.getItem("w3school.theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){}`,
           }}
         />
+        <StructuredData />
       </head>
       <body className="min-h-screen flex flex-col bg-gradient-to-b from-white via-slate-50/60 to-white text-slate-900 antialiased">
         <LearningStateProvider>
