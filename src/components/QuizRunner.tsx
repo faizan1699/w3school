@@ -125,6 +125,7 @@ export default function QuizRunner({
         onSubmit={handleSubmit}
         className="space-y-5"
         aria-describedby="quiz-instructions"
+        aria-busy={isSubmitting}
       >
         <p id="quiz-instructions" className="sr-only">
           Select one answer for each question, then submit your quiz. A score of
@@ -215,7 +216,9 @@ export default function QuizRunner({
 
         {result ? (
           <section
+            role="status"
             aria-live="polite"
+            aria-atomic="true"
             className={`rounded-3xl border p-5 sm:p-6 ${
               result.passed
                 ? "border-emerald-200 bg-emerald-50"
@@ -265,6 +268,7 @@ export default function QuizRunner({
           <button
             type="submit"
             disabled={!allQuestionsAnswered || isSubmitting}
+            aria-busy={isSubmitting}
             className="inline-flex items-center gap-2 rounded-2xl bg-[#04AA6D] px-5 py-3 text-sm font-bold text-white shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] transition hover:bg-[#059862] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting ? "Saving your result..." : "Submit quiz"}
