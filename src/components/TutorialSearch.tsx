@@ -4,6 +4,7 @@ import { FormEvent, KeyboardEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
+import { QUIZZES_BY_LANGUAGE } from "@/data/quizzes";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 
 interface TutorialSearchProps {
@@ -12,27 +13,35 @@ interface TutorialSearchProps {
   placeholder?: string;
 }
 
+type SearchResultKind = "lesson" | "quiz" | "page";
+
 interface SearchResult {
   href: string;
   title: string;
   description: string;
   searchableText: string;
+  kind: SearchResultKind;
 }
 
 const SEARCH_RESULT_LIMIT = 8;
+const RESULT_KIND_LABELS: Record<SearchResultKind, string> = {
+  lesson: "Lesson",
+  quiz: "Quiz",
+  page: "Page",
+};
 
 export default function TutorialSearch({
   className = "",
   inputClassName = "",
-  placeholder = "Search languages and lessons...",
+  placeholder = "Search lessons, quizzes, pages...",
 }: TutorialSearchProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const allResults = useMemo<SearchResult[]>(
-    () =>
-      AVAILABLE_LANGUAGES.flatMap((language) =>
+  const allResults = useMemo<SearchResult[]>(() => {
+    const lessonResults: SearchResult[] = AVAILABLE_LANGUAGES.flatMap(
+      (language) =>
         (TUTORIALS_BY_LANGUAGE[language.slug] ?? []).map((chapter) => {
           const sectionText = chapter.content
             .flatMap((section) => [section.heading, ...section.description])
@@ -52,11 +61,87 @@ export default function TutorialSearch({
             ]
               .join(" ")
               .toLowerCase(),
+            kind: "lesson",
           };
         }),
-      ),
-    [],
-  );
+    );
+
+    const quizResults: SearchResult[] = Object.entries(QUIZZES_BY_LANGUAGE).flatMap(
+      ([slug, quiz]) => {
+        const language = AVAILABLE_LANGUAGES.find((item) => item.slug === slug);
+        if (!language) {
+          return [];
+        }
+
+        return [
+          {
+            href: `/quizzes/${slug}`,
+            title: quiz.title,
+            description: `${language.name} · ${quiz.questions.length} questions · 75% to pass`,
+            searchableText: [
+              language.name,
+              quiz.title,
+              "quiz",
+              "assessment",
+              "test",
+              ...quiz.questions.map((item) => item.question),
+            ]
+              .join(" ")
+              .toLowerCase(),
+            kind: "quiz",
+          },
+        ];
+      },
+    );
+
+    const pageResults: SearchResult[] = [
+      {
+        href: "/courses",
+        title: "Student Learning Hub",
+        description: "Courses, study methods, and advanced learning paths",
+        searchableText:
+          "student hub courses learning methods free courses advanced paths",
+        kind: "page",
+      },
+      {
+        href: "/exercises",
+        title: "Exercises & Quizzes",
+        description: "Practice assessments for every learning path",
+        searchableText: "exercises quizzes practice assessment test",
+        kind: "page",
+      },
+      {
+        href: "/progress",
+        title: "Learning Progress",
+        description: "Weekly goals, streaks, and completed lessons",
+        searchableText: "progress weekly goal streak completed lessons",
+        kind: "page",
+      },
+      {
+        href: "/certificates",
+        title: "Certificates",
+        description: "Issue and verify course certificates",
+        searchableText: "certificates certificate verify award achievement",
+        kind: "page",
+      },
+      {
+        href: "/reports",
+        title: "Learning Reports",
+        description: "Quiz history and cloud-saved results",
+        searchableText: "reports quiz history results scores",
+        kind: "page",
+      },
+      {
+        href: "/bookmarks",
+        title: "Saved Lessons",
+        description: "Your bookmarked tutorial chapters",
+        searchableText: "bookmarks saved lessons reading list",
+        kind: "page",
+      },
+    ];
+
+    return [...lessonResults, ...quizResults, ...pageResults];
+  }, []);
 
   const normalizedQuery = query.trim().toLowerCase();
   const results = useMemo(() => {
@@ -94,7 +179,7 @@ export default function TutorialSearch({
     <div className={`relative ${className}`}>
       <form onSubmit={navigateToFirstResult} role="search">
         <label className="sr-only" htmlFor="tutorial-search">
-          Search languages and lessons
+          Search lessons, quizzes, and pages
         </label>
         <input
           id="tutorial-search"
@@ -102,8 +187,8 @@ export default function TutorialSearch({
           type="search"
           autoComplete="off"
           placeholder={placeholder}
-          aria-keyshortcuts="Control+K Meta+K"
-          title="Search tutorials (Ctrl+K or Cmd+K)"
+          aria-keyshortcuts="Control+K Meta+K /"
+          title="Search lessons, quizzes, and pages (Ctrl+K, Cmd+K, or /)"
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -162,7 +247,14 @@ export default function TutorialSearch({
                   activeIndex === index ? "bg-emerald-50" : "hover:bg-slate-50"
                 }`}
               >
-                <span className="block text-sm font-semibold">{result.title}</span>
+                <span className="flex items-center justify-between gap-2">
+                  <span className="block text-sm font-semibold">
+                    {result.title}
+                  </span>
+                  <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                    {RESULT_KIND_LABELS[result.kind]}
+                  </span>
+                </span>
                 <span className="mt-0.5 block truncate text-xs text-slate-500">
                   {result.description}
                 </span>
