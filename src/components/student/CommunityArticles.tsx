@@ -15,7 +15,7 @@ export default function CommunityArticles({
           key={article.id}
           href={article.url}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="group flex flex-col rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-200 hover:shadow-md"
         >
           <div className="flex items-center justify-between gap-3">

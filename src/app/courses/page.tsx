@@ -204,7 +204,7 @@ export default async function CoursesPage() {
               <a
                 href={AUTHOR.github}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-emerald-700 hover:underline"
               >
                 github.com/faizan1699

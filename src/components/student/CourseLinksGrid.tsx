@@ -13,7 +13,7 @@ export default function CourseLinksGrid({ courses }: CourseLinksGridProps) {
           key={course.url}
           href={course.url}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="group flex flex-col rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md"
         >
           <div className="flex items-start justify-between gap-4">
