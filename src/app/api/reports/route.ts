@@ -1,3 +1,4 @@
+import { enforceRateLimit, jsonNoStore } from "@/lib/api-guard";
 import { getMongoDatabase, mongoErrorResponse } from "@/lib/mongodb";
 import { isLearnerId } from "@/lib/learner-id";
 import type { QuizAttemptDocument } from "@/types/database";
@@ -6,6 +7,11 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
+  const limited = enforceRateLimit(request, "reports", 30, 30 / 60);
+  if (limited) {
+    return limited;
+  }
+
   const learnerId = new URL(request.url).searchParams.get("learnerId");
   if (!isLearnerId(learnerId)) {
     return Response.json({ error: "A valid learning identity is required." }, { status: 400 });
@@ -20,7 +26,7 @@ export async function GET(request: Request) {
       .limit(100)
       .toArray();
 
-    return Response.json({
+    return jsonNoStore({
       attempts: attempts.map((attempt) => ({
         attemptId: attempt._id,
         language: attempt.language,

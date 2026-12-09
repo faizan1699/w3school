@@ -2,8 +2,17 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, BadgeCheck, CircleAlert, Printer } from "lucide-react";
+import {
+  ArrowLeft,
+  BadgeCheck,
+  Check,
+  CircleAlert,
+  Copy,
+  Printer,
+  Share2,
+} from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
+import { copyText } from "@/lib/clipboard";
 import type { PublicCertificate } from "@/types/certificate";
 
 type VerificationState =
@@ -51,6 +60,8 @@ export default function CertificateVerification({
   certificateId: string;
 }) {
   const [state, setState] = useState<VerificationState>({ status: "loading" });
+  const [copied, setCopied] = useState(false);
+  const [actionMessage, setActionMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let isCurrent = true;
@@ -100,6 +111,38 @@ export default function CertificateVerification({
       isCurrent = false;
     };
   }, [certificateId]);
+
+  async function copyVerificationLink() {
+    const url = window.location.href;
+    const didCopy = await copyText(url);
+    setCopied(didCopy);
+    setActionMessage(
+      didCopy
+        ? "Verification link copied to your clipboard."
+        : "The link could not be copied. You can copy it from the address bar.",
+    );
+  }
+
+  async function shareCertificate() {
+    const url = window.location.href;
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: "Verified certificate",
+          text: "Verify this course certificate.",
+          url,
+        });
+        setActionMessage("Certificate shared.");
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+      }
+    }
+
+    await copyVerificationLink();
+  }
 
   if (state.status === "loading") {
     return (
@@ -164,15 +207,46 @@ export default function CertificateVerification({
           <BadgeCheck className="h-4 w-4" />
           Verified certificate
         </span>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded-2xl border border-white/70 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-        >
-          <Printer className="h-4 w-4" />
-          Print
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void copyVerificationLink()}
+            className="inline-flex items-center gap-2 rounded-2xl border border-white/70 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            {copied ? (
+              <Check className="h-4 w-4 text-emerald-600" />
+            ) : (
+              <Copy className="h-4 w-4" />
+            )}
+            {copied ? "Copied" : "Copy link"}
+          </button>
+          <button
+            type="button"
+            onClick={() => void shareCertificate()}
+            className="inline-flex items-center gap-2 rounded-2xl border border-white/70 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            <Share2 className="h-4 w-4" />
+            Share
+          </button>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-2 rounded-2xl border border-white/70 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            <Printer className="h-4 w-4" />
+            Print
+          </button>
+        </div>
       </div>
+      {actionMessage && (
+        <p
+          role="status"
+          aria-live="polite"
+          className="mt-3 text-xs font-medium text-slate-600 print:hidden"
+        >
+          {actionMessage}
+        </p>
+      )}
 
       <div className="mt-8 border-y-2 border-emerald-100 py-10 text-center sm:py-14">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-3xl">

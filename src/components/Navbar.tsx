@@ -4,23 +4,33 @@ import { memo } from "react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FiAward, FiBarChart2, FiBookOpen, FiBookmark, FiClipboard, FiCode, FiCompass, FiMenu, FiX } from "react-icons/fi";
+import {
+  Award,
+  Bookmark,
+  BookOpen,
+  ChartNoAxesColumn,
+  Clipboard,
+  Code,
+  Compass,
+  Menu,
+  X,
+} from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import TutorialSearch from "@/components/TutorialSearch";
 import ThemeToggle from "@/components/ThemeToggle";
 import OfflineStatusBadge from "@/components/OfflineStatusBadge";
 
 const primaryLinks = [
-  { href: "/tutorials/python/python-intro", label: "Learn", icon: FiBookOpen },
-  { href: "/courses", label: "Student hub", icon: FiCompass },
-  { href: "/exercises", label: "Practice", icon: FiCode },
-  { href: "/progress", label: "Progress", icon: FiBarChart2 },
-  { href: "/certificates", label: "Certificates", icon: FiAward },
+  { href: "/tutorials/python/python-intro", label: "Learn", icon: BookOpen },
+  { href: "/courses", label: "Student hub", icon: Compass },
+  { href: "/exercises", label: "Practice", icon: Code },
+  { href: "/progress", label: "Progress", icon: ChartNoAxesColumn },
+  { href: "/certificates", label: "Certificates", icon: Award },
 ];
 
 const learningLinks = [
-  { href: "/reports", label: "Reports", icon: FiClipboard },
-  { href: "/bookmarks", label: "Saved lessons", icon: FiBookmark },
+  { href: "/reports", label: "Reports", icon: Clipboard },
+  { href: "/bookmarks", label: "Saved lessons", icon: Bookmark },
 ];
 
 function Navbar() {
@@ -29,11 +39,27 @@ function Navbar() {
 
   useEffect(() => {
     const handleSearchShortcut = (event: KeyboardEvent) => {
+      const isCommandShortcut =
+        (event.ctrlKey || event.metaKey) &&
+        !event.altKey &&
+        !event.shiftKey &&
+        event.key.toLowerCase() === "k";
+      const isSlashShortcut =
+        event.key === "/" &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey &&
+        !event.shiftKey;
+
+      if (!isCommandShortcut && !isSlashShortcut) {
+        return;
+      }
+
+      const target = event.target as HTMLElement | null;
       if (
-        (!event.ctrlKey && !event.metaKey) ||
-        event.altKey ||
-        event.shiftKey ||
-        event.key.toLowerCase() !== "k"
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.isContentEditable
       ) {
         return;
       }
@@ -131,7 +157,7 @@ function Navbar() {
           <TutorialSearch
             className="w-full"
             inputClassName="w-full rounded-2xl border border-white/70 bg-slate-50 py-2 pl-3.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-emerald-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
-            placeholder="Search lessons..."
+            placeholder="Search lessons, quizzes, pages..."
           />
         </div>
 
@@ -146,9 +172,9 @@ function Navbar() {
             className="inline-flex h-9 w-9 items-center justify-center rounded-2xl border border-white/70 text-slate-700 transition hover:bg-slate-50 xl:hidden"
           >
             {mobileMenuOpen ? (
-              <FiX aria-hidden="true" className="h-4 w-4" />
+              <X aria-hidden="true" className="h-4 w-4" />
             ) : (
-              <FiMenu aria-hidden="true" className="h-4 w-4" />
+              <Menu aria-hidden="true" className="h-4 w-4" />
             )}
           </button>
         </div>
@@ -196,7 +222,7 @@ function Navbar() {
             <TutorialSearch
               className="w-full"
               inputClassName="w-full rounded-2xl border border-white/70 bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-400 focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
-              placeholder="Search any lesson..."
+              placeholder="Search lessons, quizzes, pages..."
             />
           </div>
           <nav aria-label="Mobile main navigation" className="grid grid-cols-2 gap-2">
@@ -206,6 +232,9 @@ function Navbar() {
                   key={href}
                   href={href}
                   onClick={closeMobileMenu}
+                  aria-current={
+                    pathname.startsWith(href) ? "page" : undefined
+                  }
                   className="flex items-center gap-2 rounded-2xl border border-white/70 px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
                 >
                   <Icon aria-hidden="true" className="h-4 w-4" />
@@ -223,6 +252,11 @@ function Navbar() {
                 key={language.id}
                 href={`/tutorials/${language.slug}/${language.defaultChapter}`}
                 onClick={closeMobileMenu}
+                aria-current={
+                  pathname.startsWith(`/tutorials/${language.slug}`)
+                    ? "page"
+                    : undefined
+                }
                 className="flex items-center gap-2 rounded-2xl bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-800"
               >
                 <span aria-hidden="true">{language.icon}</span>

@@ -1,4 +1,5 @@
 import { MongoClient, type Db } from "mongodb";
+import { jsonNoStore } from "@/lib/api-guard";
 
 type MongoGlobal = typeof globalThis & {
   _w3schoolMongoClientPromise?: Promise<MongoClient>;
@@ -37,14 +38,17 @@ export async function getMongoDatabase(): Promise<Db> {
 
   if (!globalForMongo._w3schoolMongoIndexesEnsured) {
     globalForMongo._w3schoolMongoIndexesEnsured = true;
-    void db
-      .collection("certificates")
-      .createIndex({ learnerId: 1, issuedAt: -1 })
-      .catch(() => undefined);
-    void db
-      .collection("quizAttempts")
-      .createIndex({ learnerId: 1, completedAt: -1 })
-      .catch(() => undefined);
+    void Promise.all([
+      db
+        .collection("certificates")
+        .createIndex({ learnerId: 1, issuedAt: -1 }),
+      db
+        .collection("certificates")
+        .createIndex({ attemptId: 1 }, { unique: true }),
+      db
+        .collection("quizAttempts")
+        .createIndex({ learnerId: 1, attemptedAt: -1 }),
+    ]).catch(() => undefined);
   }
 
   return db;
@@ -65,7 +69,7 @@ export function mongoErrorResponse(error: unknown): Response {
       ? error.message
       : "Cloud learning data is temporarily unavailable. Please try again.";
 
-  return Response.json({ error: message }, { status: 503 });
+  return jsonNoStore({ error: message }, { status: 503 });
 }
 
 // claymorphism: applied to src\lib\mongodb.ts

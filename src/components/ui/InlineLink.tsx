@@ -24,7 +24,7 @@ export default function InlineLink({
       <a
         href={href}
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
         className="inline-flex items-center gap-1 text-emerald-700 underline-offset-4 transition hover:text-emerald-800 hover:underline"
       >
         {content}

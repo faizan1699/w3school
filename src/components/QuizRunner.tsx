@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, Award, CheckCircle2, CircleHelp } from "lucide-react";
 import { getLearnerId } from "@/lib/learner-id";
 import type { PublicQuiz, QuizAttemptResult } from "@/types/quiz";
@@ -45,6 +45,12 @@ function isQuizAttemptResult(
   );
 }
 
+function formatDuration(totalSeconds: number): string {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
 function readErrorMessage(value: unknown): string | null {
   if (
     typeof value === "object" &&
@@ -67,9 +73,31 @@ export default function QuizRunner({
   const [result, setResult] = useState<QuizAttemptResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [attemptStartedAt, setAttemptStartedAt] = useState(() => Date.now());
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
-  const allQuestionsAnswered =
-    Object.keys(answers).length === quiz.questions.length;
+  const answeredCount = Object.keys(answers).length;
+  const allQuestionsAnswered = answeredCount === quiz.questions.length;
+
+  useEffect(() => {
+    if (result) {
+      setElapsedSeconds(
+        Math.max(1, Math.round((Date.now() - attemptStartedAt) / 1000)),
+      );
+      return;
+    }
+
+    setElapsedSeconds(
+      Math.floor((Date.now() - attemptStartedAt) / 1000),
+    );
+    const interval = window.setInterval(() => {
+      setElapsedSeconds(
+        Math.floor((Date.now() - attemptStartedAt) / 1000),
+      );
+    }, 1000);
+
+    return () => window.clearInterval(interval);
+  }, [attemptStartedAt, result]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -117,6 +145,8 @@ export default function QuizRunner({
     setAnswers({});
     setResult(null);
     setError(null);
+    setAttemptStartedAt(Date.now());
+    setElapsedSeconds(0);
   }
 
   return (
@@ -125,6 +155,7 @@ export default function QuizRunner({
         onSubmit={handleSubmit}
         className="space-y-5"
         aria-describedby="quiz-instructions"
+        aria-busy={isSubmitting}
       >
         <p id="quiz-instructions" className="sr-only">
           Select one answer for each question, then submit your quiz. A score of
@@ -204,6 +235,33 @@ export default function QuizRunner({
           );
         })}
 
+        <div className="rounded-2xl border border-slate-200 bg-white/80 p-4">
+          <div className="flex items-center justify-between gap-3 text-sm font-semibold text-slate-700">
+            <span>Questions answered</span>
+            <span className="tabular-nums text-emerald-700">
+              {answeredCount} / {quiz.questions.length}
+            </span>
+          </div>
+          <div
+            className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"
+            role="progressbar"
+            aria-label="Quiz questions answered"
+            aria-valuemin={0}
+            aria-valuemax={quiz.questions.length}
+            aria-valuenow={answeredCount}
+          >
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-all"
+              style={{
+                width: `${(answeredCount / quiz.questions.length) * 100}%`,
+              }}
+            />
+          </div>
+          <p className="sr-only" role="status" aria-live="polite">
+            {answeredCount} of {quiz.questions.length} questions answered.
+          </p>
+        </div>
+
         {error && (
           <p
             role="alert"
@@ -215,7 +273,9 @@ export default function QuizRunner({
 
         {result ? (
           <section
+            role="status"
             aria-live="polite"
+            aria-atomic="true"
             className={`rounded-3xl border p-5 sm:p-6 ${
               result.passed
                 ? "border-emerald-200 bg-emerald-50"
@@ -238,6 +298,9 @@ export default function QuizRunner({
                   {result.passed
                     ? " Your result has been saved."
                     : " A score of 75% is needed to pass."}
+                </p>
+                <p className="mt-2 text-xs font-semibold text-slate-600">
+                  Completed in {formatDuration(elapsedSeconds)}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-3">
                   {result.passed && (
@@ -265,6 +328,7 @@ export default function QuizRunner({
           <button
             type="submit"
             disabled={!allQuestionsAnswered || isSubmitting}
+            aria-busy={isSubmitting}
             className="inline-flex items-center gap-2 rounded-2xl bg-[#04AA6D] px-5 py-3 text-sm font-bold text-white shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] transition hover:bg-[#059862] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting ? "Saving your result..." : "Submit quiz"}
@@ -288,6 +352,14 @@ export default function QuizRunner({
             Passing score
           </p>
           <p className="mt-1 text-2xl font-black text-slate-900">75%</p>
+        </div>
+        <div className="mt-4 border-t border-slate-100 pt-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Time elapsed
+          </p>
+          <p className="mt-1 text-2xl font-black tabular-nums text-slate-900">
+            {formatDuration(elapsedSeconds)}
+          </p>
         </div>
         <Link
           href={`/tutorials/${language}/${defaultChapter}`}

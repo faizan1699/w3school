@@ -14,6 +14,9 @@ export default function OfflineStatusBadge({
 
   return (
     <span
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
       title={isOnline ? "Online" : "Offline"}
       className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-2 text-[10px] font-bold uppercase tracking-wider ${
         isOnline

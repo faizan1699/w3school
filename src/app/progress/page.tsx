@@ -5,9 +5,13 @@ import { useRef, useState, useMemo } from "react";
 import { ArrowRight, CheckCircle2, Circle, Download, Flame, Trophy, Upload } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
+import AchievementsSection from "@/components/AchievementsSection";
 import { useLearningState } from "@/components/LearningStateProvider";
+import NextLessonCard from "@/components/NextLessonCard";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { getAchievements } from "@/lib/achievements";
 import { exportLearningData, importLearningData } from "@/lib/learning-data";
+import { getNextLesson } from "@/lib/next-lesson";
 
 export default function ProgressPage() {
   const {
@@ -15,6 +19,7 @@ export default function ProgressPage() {
     completionHistory,
     hasLoaded,
     learningStreak,
+    recentChapters,
     setWeeklyGoal,
     weeklyGoal,
   } = useLearningState();
@@ -58,6 +63,14 @@ export default function ProgressPage() {
       ).length,
     [completedChapters],
   );
+  const achievements = getAchievements({
+    completedCount,
+    totalChapters,
+    learningStreak,
+    weeklyCompletedCount,
+    weeklyGoal,
+  });
+  const nextLesson = getNextLesson(completedChapters, recentChapters);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dataMessage, setDataMessage] = useState<string | null>(null);
 
@@ -141,6 +154,12 @@ export default function ProgressPage() {
         )}
       </header>
 
+      <NextLessonCard
+        lesson={nextLesson}
+        completedCount={completedCount}
+        totalChapters={totalChapters}
+      />
+
       <section
         aria-labelledby="weekly-goal-heading"
         className="mb-8 rounded-2xl border border-emerald-100 bg-white p-5 shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] sm:p-6"
@@ -194,12 +213,34 @@ export default function ProgressPage() {
             style={{ width: `${weeklyProgress}%` }}
           />
         </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold text-slate-500">
+            Quick goals:
+          </span>
+          {[3, 5, 7].map((goal) => (
+            <button
+              key={goal}
+              type="button"
+              onClick={() => setWeeklyGoal(goal)}
+              aria-pressed={weeklyGoal === goal}
+              className={`rounded-full border px-3 py-1 text-xs font-bold transition ${
+                weeklyGoal === goal
+                  ? "border-emerald-600 bg-emerald-600 text-white"
+                  : "border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700"
+              }`}
+            >
+              {goal}/week
+            </button>
+          ))}
+        </div>
         {hasLoaded && weeklyCompletedCount >= weeklyGoal && (
           <p className="mt-3 text-sm font-semibold text-emerald-700">
             Weekly goal reached. Great work!
           </p>
         )}
       </section>
+
+      <AchievementsSection achievements={achievements} />
 
       <section
         aria-labelledby="backup-heading"

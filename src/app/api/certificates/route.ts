@@ -1,3 +1,9 @@
+import {
+  enforceRateLimit,
+  jsonNoStore,
+  readJsonBody,
+  sanitizeDisplayName,
+} from "@/lib/api-guard";
 import { getMongoDatabase, mongoErrorResponse } from "@/lib/mongodb";
 import { isLearnerId } from "@/lib/learner-id";
 import type {
@@ -35,6 +41,11 @@ function serializeCertificate(
 }
 
 export async function GET(request: Request) {
+  const limited = enforceRateLimit(request, "certificates-list", 30, 30 / 60);
+  if (limited) {
+    return limited;
+  }
+
   const learnerId = new URL(request.url).searchParams.get("learnerId");
   if (!isLearnerId(learnerId)) {
     return Response.json({ error: "A valid learning identity is required." }, { status: 400 });
@@ -49,39 +60,37 @@ export async function GET(request: Request) {
       .limit(100)
       .toArray();
 
-    return Response.json(
-      { certificates: certificates.map(serializeCertificate) },
-      { headers: { "Cache-Control": "private, max-age=60, stale-while-revalidate=300" } },
-    );
+    return jsonNoStore({
+      certificates: certificates.map(serializeCertificate),
+    });
   } catch (error) {
     return mongoErrorResponse(error);
   }
 }
 
 export async function POST(request: Request) {
-  let payload: unknown;
-  try {
-    const body = await request.text();
-    if (body.length > 8192) {
-      return Response.json({ error: "The certificate request is too large." }, { status: 413 });
-    }
-    payload = JSON.parse(body);
-  } catch {
-    return Response.json({ error: "Submit a valid certificate request." }, { status: 400 });
+  const limited = enforceRateLimit(request, "certificate-issue", 10, 10 / 60);
+  if (limited) {
+    return limited;
   }
 
+  const parsed = await readJsonBody(
+    request,
+    8192,
+    "The certificate request is too large.",
+  );
+  if (!parsed.ok) {
+    return parsed.response;
+  }
+
+  const payload = parsed.value;
   if (!isRecord(payload)) {
     return Response.json({ error: "Submit a valid certificate request." }, { status: 400 });
   }
 
   const { learnerId, attemptId, learnerName } = payload;
-  if (
-    !isLearnerId(learnerId) ||
-    !isLearnerId(attemptId) ||
-    typeof learnerName !== "string" ||
-    learnerName.trim().length < 2 ||
-    learnerName.trim().length > 100
-  ) {
+  const displayName = sanitizeDisplayName(learnerName);
+  if (!isLearnerId(learnerId) || !isLearnerId(attemptId) || !displayName) {
     return Response.json(
       { error: "Provide a valid learning identity, quiz attempt, and name (2-100 characters)." },
       { status: 400 },
@@ -92,7 +101,6 @@ export async function POST(request: Request) {
     const database = await getMongoDatabase();
     const attempts = database.collection<QuizAttemptDocument>("quizAttempts");
     const certificates = database.collection<CertificateDocument>("certificates");
-    await certificates.createIndex({ attemptId: 1 }, { unique: true });
 
     const existing = await certificates.findOne({ attemptId });
     if (existing) {
@@ -117,7 +125,7 @@ export async function POST(request: Request) {
       _id: crypto.randomUUID(),
       learnerId,
       attemptId,
-      learnerName: learnerName.trim(),
+      learnerName: displayName,
       language: attempt.language,
       score: attempt.score,
       issuedAt: new Date(),

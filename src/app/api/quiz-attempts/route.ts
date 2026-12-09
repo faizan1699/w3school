@@ -1,3 +1,4 @@
+import { enforceRateLimit, readJsonBody } from "@/lib/api-guard";
 import { getMongoDatabase, mongoErrorResponse } from "@/lib/mongodb";
 import { isLearnerId } from "@/lib/learner-id";
 import { PASSING_SCORE, QUIZZES_BY_LANGUAGE } from "@/data/quizzes";
@@ -11,17 +12,21 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export async function POST(request: Request) {
-  let payload: unknown;
-  try {
-    const body = await request.text();
-    if (body.length > 16_384) {
-      return Response.json({ error: "The quiz submission is too large." }, { status: 413 });
-    }
-    payload = JSON.parse(body);
-  } catch {
-    return Response.json({ error: "Submit a valid JSON quiz response." }, { status: 400 });
+  const limited = enforceRateLimit(request, "quiz-attempts", 10, 10 / 60);
+  if (limited) {
+    return limited;
   }
 
+  const parsed = await readJsonBody(
+    request,
+    16_384,
+    "The quiz submission is too large.",
+  );
+  if (!parsed.ok) {
+    return parsed.response;
+  }
+
+  const payload = parsed.value;
   if (!isRecord(payload)) {
     return Response.json({ error: "Submit a valid quiz response." }, { status: 400 });
   }

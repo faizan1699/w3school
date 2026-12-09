@@ -5,9 +5,13 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowRight,
   Award,
+  Check,
+  Copy,
   ExternalLink,
+  Share2,
   ShieldCheck,
 } from "lucide-react";
+import { copyText } from "@/lib/clipboard";
 import { getLearnerId } from "@/lib/learner-id";
 import type { CertificateSummary } from "@/types/certificate";
 import type { QuizAttemptSummary } from "@/types/quiz";
@@ -106,6 +110,10 @@ export default function CertificateCenter({
   const [isIssuing, setIsIssuing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [copiedCertificateId, setCopiedCertificateId] = useState<string | null>(
+    null,
+  );
+  const [actionMessage, setActionMessage] = useState<string | null>(null);
 
   const existingAttemptIds = new Set(
     certificates.map((certificate) => certificate.attemptId),
@@ -251,6 +259,41 @@ export default function CertificateCenter({
     }
   }
 
+  function certificateUrl(certificateId: string): string {
+    return `${window.location.origin}/certificates/verify/${certificateId}`;
+  }
+
+  async function copyCertificateLink(certificateId: string) {
+    const didCopy = await copyText(certificateUrl(certificateId));
+    setCopiedCertificateId(didCopy ? certificateId : null);
+    setActionMessage(
+      didCopy
+        ? "Verification link copied to your clipboard."
+        : "The link could not be copied. Open the certificate and copy its address.",
+    );
+  }
+
+  async function shareCertificate(certificateId: string) {
+    const url = certificateUrl(certificateId);
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: "Verified course certificate",
+          text: "Verify this course certificate.",
+          url,
+        });
+        setActionMessage("Certificate shared.");
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+      }
+    }
+
+    await copyCertificateLink(certificateId);
+  }
+
   return (
     <div className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
       <section className="h-fit rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur sm:p-6">
@@ -391,6 +434,16 @@ export default function CertificateCenter({
           <ShieldCheck className="h-5 w-5 text-emerald-700" />
         </div>
 
+        {actionMessage && (
+          <p
+            role="status"
+            aria-live="polite"
+            className="mt-4 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800"
+          >
+            {actionMessage}
+          </p>
+        )}
+
         {certificates.length > 0 ? (
           <ul className="mt-5 space-y-3">
             {certificates.map((certificate) => {
@@ -414,13 +467,39 @@ export default function CertificateCenter({
                       {new Date(certificate.issuedAt).toLocaleDateString()}
                     </p>
                   </div>
-                  <Link
-                    href={`/certificates/verify/${certificate.certificateId}`}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/70 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700"
-                  >
-                    Verify
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </Link>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => void copyCertificateLink(certificate.certificateId)}
+                      aria-label={`Copy verification link for ${language?.name ?? certificate.language} certificate`}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/70 bg-white px-2.5 py-2 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700"
+                    >
+                      {copiedCertificateId === certificate.certificateId ? (
+                        <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                      {copiedCertificateId === certificate.certificateId
+                        ? "Copied"
+                        : "Copy"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void shareCertificate(certificate.certificateId)}
+                      aria-label={`Share ${language?.name ?? certificate.language} certificate`}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/70 bg-white px-2.5 py-2 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700"
+                    >
+                      <Share2 className="h-3.5 w-3.5" />
+                      Share
+                    </button>
+                    <Link
+                      href={`/certificates/verify/${certificate.certificateId}`}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/70 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700"
+                    >
+                      Verify
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
                 </li>
               );
             })}
