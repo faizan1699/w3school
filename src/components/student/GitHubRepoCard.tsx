@@ -1,5 +1,5 @@
 import { CircleDot, ExternalLink, GitFork, Star } from "lucide-react";
-import { FiGithub } from "react-icons/fi";
+import GitHubIcon from "@/components/icons/GitHubIcon";
 import { AUTHOR } from "@/data/author";
 import type { GitHubRepoStatsDto } from "@/dto/student.dto";
 
@@ -13,7 +13,7 @@ export default function GitHubRepoCard({ repo }: GitHubRepoCardProps) {
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-white">
-            <FiGithub className="h-5 w-5" />
+            <GitHubIcon className="h-5 w-5" />
           </span>
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-emerald-300">

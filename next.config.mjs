@@ -2,8 +2,13 @@
 const nextConfig = {
   reactStrictMode: true,
   compress: true,
+  productionBrowserSourceMaps: false,
+  experimental: {
+    optimizePackageImports: ["lucide-react"],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 86400,
   },
   compiler: {
     removeConsole: process.env.NODE_ENV === "production",
