@@ -6,6 +6,7 @@ import LessonHeader from "./LessonHeader";
 import LessonNavigation from "./LessonNavigation";
 import LessonProgressPanel from "./LessonProgressPanel";
 import LessonSectionCard from "./LessonSectionCard";
+import LessonStructuredData from "./LessonStructuredData";
 import LessonTableOfContents from "./LessonTableOfContents";
 import type { LessonTemplateContent } from "./types";
 import ReadingProgressBar from "@/components/ReadingProgressBar";
@@ -35,6 +36,12 @@ export default function LessonTemplate({
 
   return (
     <div className="flex min-h-[calc(100vh-88px)] flex-col bg-gradient-to-b from-white via-white to-emerald-50/30 md:flex-row">
+      <LessonStructuredData
+        languageSlug={content.language}
+        languageName={content.languageName}
+        chapterSlug={content.slug}
+        chapterTitle={content.title}
+      />
       <ReadingProgressBar />
       <RecentlyViewedTracker chapterPath={chapterPath} />
       <LessonKeyboardNav prevHref={prevHref} nextHref={nextHref} />
