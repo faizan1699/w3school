@@ -12,6 +12,20 @@ export default function ServiceWorkerRegister() {
       return;
     }
 
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let isRefreshing = false;
+    const handleControllerChange = () => {
+      if (!hadController || isRefreshing) {
+        return;
+      }
+      isRefreshing = true;
+      window.location.reload();
+    };
+    navigator.serviceWorker.addEventListener(
+      "controllerchange",
+      handleControllerChange,
+    );
+
     const register = async () => {
       try {
         const registration = await navigator.serviceWorker.register("/sw.js", {
@@ -43,7 +57,13 @@ export default function ServiceWorkerRegister() {
       window.addEventListener("load", register, { once: true });
     }
 
-    return () => window.removeEventListener("load", register);
+    return () => {
+      window.removeEventListener("load", register);
+      navigator.serviceWorker.removeEventListener(
+        "controllerchange",
+        handleControllerChange,
+      );
+    };
   }, []);
 
   return null;
