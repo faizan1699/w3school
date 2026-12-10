@@ -8,6 +8,7 @@ import {
   Check,
   CircleAlert,
   Copy,
+  Download,
   Printer,
   Share2,
 } from "lucide-react";
@@ -62,6 +63,11 @@ export default function CertificateVerification({
   const [state, setState] = useState<VerificationState>({ status: "loading" });
   const [copied, setCopied] = useState(false);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+  const [verificationUrl, setVerificationUrl] = useState("");
+
+  useEffect(() => {
+    setVerificationUrl(window.location.href);
+  }, [certificateId]);
 
   useEffect(() => {
     let isCurrent = true;
@@ -121,6 +127,26 @@ export default function CertificateVerification({
         ? "Verification link copied to your clipboard."
         : "The link could not be copied. You can copy it from the address bar.",
     );
+  }
+
+  function downloadVerificationProof(certificate: PublicCertificate) {
+    const proof = {
+      ...certificate,
+      verificationUrl: window.location.href,
+      downloadedAt: new Date().toISOString(),
+    };
+    const blob = new Blob([JSON.stringify(proof, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `certificate-${certificate.certificateId}.json`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+    setActionMessage("Verification proof downloaded.");
   }
 
   async function shareCertificate() {
@@ -230,11 +256,20 @@ export default function CertificateVerification({
           </button>
           <button
             type="button"
+            onClick={() => downloadVerificationProof(certificate)}
+            className="inline-flex items-center gap-2 rounded-2xl border border-white/70 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            <Download className="h-4 w-4" />
+            Download proof
+          </button>
+          <button
+            type="button"
             onClick={() => window.print()}
+            title="Print or save this certificate as a PDF"
             className="inline-flex items-center gap-2 rounded-2xl border border-white/70 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
           >
             <Printer className="h-4 w-4" />
-            Print
+            Print / Save PDF
           </button>
         </div>
       </div>
@@ -292,6 +327,17 @@ export default function CertificateVerification({
           </span>
         </p>
         <p>Verified by this learning platform</p>
+      </div>
+
+      <div className="mt-5 hidden border-t border-slate-200 pt-3 text-xs leading-5 text-slate-600 print:block">
+        <p>
+          <span className="font-semibold">Verification URL:</span>{" "}
+          <span className="break-all">{verificationUrl}</span>
+        </p>
+        <p>
+          <span className="font-semibold">Certificate ID:</span>{" "}
+          <span className="font-mono">{certificate.certificateId}</span>
+        </p>
       </div>
     </div>
   );
