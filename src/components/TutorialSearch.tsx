@@ -14,6 +14,7 @@ interface TutorialSearchProps {
 }
 
 type SearchResultKind = "lesson" | "quiz" | "page";
+type SearchFilter = "all" | SearchResultKind;
 
 interface SearchResult {
   href: string;
@@ -29,6 +30,12 @@ const RESULT_KIND_LABELS: Record<SearchResultKind, string> = {
   quiz: "Quiz",
   page: "Page",
 };
+const SEARCH_FILTERS: { value: SearchFilter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "lesson", label: "Lessons" },
+  { value: "quiz", label: "Quizzes" },
+  { value: "page", label: "Pages" },
+];
 
 export default function TutorialSearch({
   className = "",
@@ -38,6 +45,7 @@ export default function TutorialSearch({
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [filter, setFilter] = useState<SearchFilter>("all");
 
   const allResults = useMemo<SearchResult[]>(() => {
     const lessonResults: SearchResult[] = AVAILABLE_LANGUAGES.flatMap(
@@ -144,14 +152,21 @@ export default function TutorialSearch({
   }, []);
 
   const normalizedQuery = query.trim().toLowerCase();
+  const filteredResults = useMemo(
+    () =>
+      filter === "all"
+        ? allResults
+        : allResults.filter((result) => result.kind === filter),
+    [allResults, filter],
+  );
   const results = useMemo(() => {
     if (!normalizedQuery) {
       return [];
     }
-    return allResults
+    return filteredResults
       .filter((result) => result.searchableText.includes(normalizedQuery))
       .slice(0, SEARCH_RESULT_LIMIT);
-  }, [allResults, normalizedQuery]);
+  }, [filteredResults, normalizedQuery]);
 
   const navigateToFirstResult = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -219,52 +234,88 @@ export default function TutorialSearch({
         aria-atomic="true"
       >
         {normalizedQuery
-          ? `${results.length} search result${results.length === 1 ? "" : "s"} available.`
+          ? `${
+              filter === "all"
+                ? "All result types"
+                : `${RESULT_KIND_LABELS[filter]} filter`
+            }: ${results.length} search result${
+              results.length === 1 ? "" : "s"
+            } available.`
           : ""}
       </p>
 
       {normalizedQuery && (
-        <div
-          id="tutorial-search-results"
-          role="listbox"
-          aria-label="Tutorial search results"
-          className="absolute left-0 right-0 top-full z-[60] mt-2 max-h-96 overflow-y-auto rounded-2xl border border-white/70 bg-white/90 p-2 backdrop-blur-xl text-left text-slate-900 shadow-[0_30px_80px_-40px_rgba(15,23,42,0.5)]"
-        >
-          {results.length > 0 ? (
-            results.map((result, index) => (
+        <div className="absolute left-0 right-0 top-full z-[60] mt-2 rounded-2xl border border-white/70 bg-white/90 p-2 text-left text-slate-900 shadow-[0_30px_80px_-40px_rgba(15,23,42,0.5)] backdrop-blur-xl">
+          <div
+            role="group"
+            aria-label="Filter search results"
+            className="mb-2 flex flex-wrap gap-1.5 border-b border-slate-100 px-1 pb-2"
+          >
+            {SEARCH_FILTERS.map((item) => (
               <button
-                key={result.href}
-                id={`tutorial-search-option-${index}`}
+                key={item.value}
                 type="button"
-                role="option"
-                aria-selected={activeIndex === index}
-                onMouseEnter={() => setActiveIndex(index)}
+                aria-pressed={filter === item.value}
                 onClick={() => {
-                  router.push(result.href);
-                  setQuery("");
+                  setFilter(item.value);
+                  setActiveIndex(0);
                 }}
-                className={`block w-full rounded-lg px-3 py-2 text-left ${
-                  activeIndex === index ? "bg-emerald-50" : "hover:bg-slate-50"
+                className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                  filter === item.value
+                    ? "bg-emerald-600 text-white"
+                    : "bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"
                 }`}
               >
-                <span className="flex items-center justify-between gap-2">
-                  <span className="block text-sm font-semibold">
-                    {result.title}
-                  </span>
-                  <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-500">
-                    {RESULT_KIND_LABELS[result.kind]}
-                  </span>
-                </span>
-                <span className="mt-0.5 block truncate text-xs text-slate-500">
-                  {result.description}
-                </span>
+                {item.label}
               </button>
-            ))
-          ) : (
-            <p className="px-3 py-4 text-sm text-slate-600">
-              No lessons found for “{query.trim()}”.
-            </p>
-          )}
+            ))}
+          </div>
+          <div
+            id="tutorial-search-results"
+            role="listbox"
+            aria-label="Tutorial search results"
+            className="max-h-80 overflow-y-auto"
+          >
+            {results.length > 0 ? (
+              results.map((result, index) => (
+                <button
+                  key={result.href}
+                  id={`tutorial-search-option-${index}`}
+                  type="button"
+                  role="option"
+                  aria-selected={activeIndex === index}
+                  onMouseEnter={() => setActiveIndex(index)}
+                  onClick={() => {
+                    router.push(result.href);
+                    setQuery("");
+                  }}
+                  className={`block w-full rounded-lg px-3 py-2 text-left ${
+                    activeIndex === index ? "bg-emerald-50" : "hover:bg-slate-50"
+                  }`}
+                >
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="block text-sm font-semibold">
+                      {result.title}
+                    </span>
+                    <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                      {RESULT_KIND_LABELS[result.kind]}
+                    </span>
+                  </span>
+                  <span className="mt-0.5 block truncate text-xs text-slate-500">
+                    {result.description}
+                  </span>
+                </button>
+              ))
+            ) : (
+              <p className="px-3 py-4 text-sm text-slate-600">
+                No{" "}
+                {filter === "all"
+                  ? "results"
+                  : `${RESULT_KIND_LABELS[filter].toLowerCase()} results`}{" "}
+                found for “{query.trim()}”.
+              </p>
+            )}
+          </div>
         </div>
       )}
     </div>
