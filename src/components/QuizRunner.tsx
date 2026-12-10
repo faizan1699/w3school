@@ -4,6 +4,11 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, Award, CheckCircle2, CircleHelp } from "lucide-react";
 import { getLearnerId } from "@/lib/learner-id";
+import {
+  clearQuizDraft,
+  readQuizDraft,
+  writeQuizDraft,
+} from "@/lib/quiz-draft";
 import type { PublicQuiz, QuizAttemptResult } from "@/types/quiz";
 
 interface QuizRunnerProps {
@@ -75,9 +80,39 @@ export default function QuizRunner({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [attemptStartedAt, setAttemptStartedAt] = useState(() => Date.now());
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [draftReady, setDraftReady] = useState(false);
+  const [draftStatus, setDraftStatus] = useState<string | null>(null);
 
   const answeredCount = Object.keys(answers).length;
   const allQuestionsAnswered = answeredCount === quiz.questions.length;
+
+  useEffect(() => {
+    const savedAnswers = readQuizDraft(language, quiz.questions);
+    if (savedAnswers) {
+      setAnswers(savedAnswers);
+      setDraftStatus(
+        "Saved answers were restored. Submit the quiz when you are ready.",
+      );
+    }
+    setDraftReady(true);
+  }, [language, quiz.questions]);
+
+  useEffect(() => {
+    if (!draftReady) {
+      return;
+    }
+
+    if (Object.keys(answers).length === 0) {
+      clearQuizDraft();
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      writeQuizDraft(language, answers);
+    }, 300);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [answers, draftReady, language]);
 
   useEffect(() => {
     if (result) {
@@ -130,6 +165,8 @@ export default function QuizRunner({
       }
 
       setResult(payload);
+      clearQuizDraft();
+      setDraftStatus(null);
     } catch (submitError) {
       setError(
         submitError instanceof Error
@@ -147,6 +184,7 @@ export default function QuizRunner({
     setError(null);
     setAttemptStartedAt(Date.now());
     setElapsedSeconds(0);
+    setDraftStatus(null);
   }
 
   return (
@@ -203,12 +241,13 @@ export default function QuizRunner({
                           name={item.id}
                           value={optionIndex}
                           checked={selected}
-                          onChange={() =>
+                          onChange={() => {
                             setAnswers((current) => ({
                               ...current,
                               [item.id]: optionIndex,
-                            }))
-                          }
+                            }));
+                            setDraftStatus(null);
+                          }}
                           className="mt-0.5 accent-[#04AA6D]"
                         />
                         <span>{option}</span>
@@ -261,6 +300,15 @@ export default function QuizRunner({
             {answeredCount} of {quiz.questions.length} questions answered.
           </p>
         </div>
+
+        {draftStatus && (
+          <p
+            role="status"
+            className="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-medium text-sky-800"
+          >
+            {draftStatus}
+          </p>
+        )}
 
         {error && (
           <p

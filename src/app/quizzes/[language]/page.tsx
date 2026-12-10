@@ -15,13 +15,19 @@ export async function generateMetadata({
 }: QuizPageProps): Promise<Metadata> {
   const { language } = await params;
   const languageInfo = AVAILABLE_LANGUAGES.find((l) => l.slug === language);
+  if (!languageInfo) {
+    return { title: "Quiz not found", robots: { index: false, follow: false } };
+  }
+
   return {
-    title: languageInfo
-      ? `${languageInfo.name} Quiz`
-      : "Quiz not found",
-    description: languageInfo
-      ? `Test your ${languageInfo.name} knowledge with interactive quizzes.`
-      : undefined,
+    title: `${languageInfo.name} Quiz`,
+    description: `Test your ${languageInfo.name} knowledge with an interactive quiz and earn a shareable certificate.`,
+    alternates: { canonical: `/quizzes/${language}` },
+    openGraph: {
+      url: `/quizzes/${language}`,
+      title: `${languageInfo.name} Quiz`,
+      description: `Test your ${languageInfo.name} knowledge and earn a shareable certificate.`,
+    },
   };
 }
 
