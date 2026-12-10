@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v4";
+const CACHE_VERSION = "v5";
 const STATIC_CACHE = `w3school-static-${CACHE_VERSION}`;
 const PAGE_CACHE = `w3school-pages-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline";
@@ -98,11 +98,31 @@ self.addEventListener("message", (event) => {
   }
 });
 
+function isCacheableResponse(response) {
+  return (
+    response &&
+    response.ok &&
+    response.status === 200 &&
+    response.type === "basic" &&
+    !response.redirected
+  );
+}
+
+async function fetchWithTimeout(request, timeoutMs) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(request, { signal: controller.signal });
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 async function networkFirstPage(request) {
   const cache = await caches.open(PAGE_CACHE);
   try {
-    const response = await fetch(request);
-    if (response && response.ok) {
+    const response = await fetchWithTimeout(request, 4000);
+    if (isCacheableResponse(response)) {
       cache.put(request, response.clone());
     }
     return response;
@@ -130,7 +150,7 @@ async function cacheFirst(request, cacheName) {
   }
   try {
     const response = await fetch(request);
-    if (response && response.ok) {
+    if (isCacheableResponse(response)) {
       cache.put(request, response.clone());
     }
     return response;
@@ -144,7 +164,7 @@ async function staleWhileRevalidate(request, cacheName) {
   const cached = await cache.match(request);
   const network = fetch(request)
     .then((response) => {
-      if (response && response.ok) {
+      if (isCacheableResponse(response)) {
         cache.put(request, response.clone());
       }
       return response;
