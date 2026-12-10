@@ -1,4 +1,5 @@
 import { RateLimiter } from "@/lib/rate-limiter";
+import { getRequestId } from "@/lib/request-id";
 
 type RateLimitBucket = {
   limiter: RateLimiter;
@@ -71,6 +72,7 @@ export function enforceRateLimit(
       headers: {
         "Cache-Control": "no-store",
         "Retry-After": "60",
+        "x-request-id": getRequestId(request),
       },
     },
   );
