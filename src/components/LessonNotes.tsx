@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Download, Trash2 } from "lucide-react";
 
 const NOTE_LIMIT = 5000;
 
@@ -9,6 +10,7 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
   const [hasLoaded, setHasLoaded] = useState(false);
   const [canSave, setCanSave] = useState(false);
   const [saveStatus, setSaveStatus] = useState("Loading your notes...");
+  const nearLimit = note.length >= NOTE_LIMIT * 0.9;
 
   useEffect(() => {
     try {
@@ -22,6 +24,39 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
       setHasLoaded(true);
     }
   }, [storageKey]);
+
+  function downloadNotes() {
+    if (!note.trim()) {
+      return;
+    }
+
+    const lessonName = storageKey
+      .split(".")
+      .pop()
+      ?.replace(/[^a-z0-9-]+/gi, "-");
+    const blob = new Blob([note], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `${lessonName || "lesson"}-notes.txt`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+    setSaveStatus("Notes downloaded.");
+  }
+
+  function clearNotes() {
+    if (
+      !note.trim() ||
+      !window.confirm("Clear the notes saved for this lesson?")
+    ) {
+      return;
+    }
+
+    setNote("");
+    setSaveStatus("Notes cleared.");
+  }
 
   useEffect(() => {
     if (!hasLoaded || !canSave) {
@@ -54,6 +89,26 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
           {saveStatus}
         </p>
       </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={downloadNotes}
+          disabled={!hasLoaded || !note.trim()}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Download aria-hidden="true" className="h-3.5 w-3.5" />
+          Download notes
+        </button>
+        <button
+          type="button"
+          onClick={clearNotes}
+          disabled={!hasLoaded || !note.trim()}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3 py-1.5 text-xs font-bold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+          Clear notes
+        </button>
+      </div>
       <label className="sr-only" htmlFor="lesson-notes">
         Notes for this lesson
       </label>
@@ -70,8 +125,13 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
         disabled={!hasLoaded || !canSave}
         className="mt-3 w-full resize-y rounded-3xl border border-white/70 bg-white/85 ring-1 ring-slate-900/5 shadow-[0_18px_44px_-28px_rgba(15,23,42,0.4)] backdrop-blur/80 p-3 text-sm leading-6 text-slate-800 shadow-inner placeholder:text-slate-400 backdrop-blur focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:bg-slate-100"
       />
-      <p className="mt-1 text-right text-xs text-slate-500">
+      <p
+        className={`mt-1 text-right text-xs ${
+          nearLimit ? "font-semibold text-amber-700" : "text-slate-500"
+        }`}
+      >
         {note.length}/{NOTE_LIMIT}
+        {nearLimit ? " - approaching the limit" : ""}
       </p>
     </section>
   );
