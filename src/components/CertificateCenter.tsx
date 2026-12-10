@@ -105,6 +105,7 @@ export default function CertificateCenter({
   const [certificates, setCertificates] = useState<CertificateSummary[]>([]);
   const [selectedAttemptId, setSelectedAttemptId] = useState(initialAttemptId);
   const [learnerName, setLearnerName] = useState("");
+  const [nameTouched, setNameTouched] = useState(false);
   const [disclosureAccepted, setDisclosureAccepted] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isIssuing, setIsIssuing] = useState(false);
@@ -121,6 +122,9 @@ export default function CertificateCenter({
   const eligibleAttempts = attempts.filter(
     (attempt) => attempt.passed && !existingAttemptIds.has(attempt.attemptId),
   );
+  const isNameInvalid =
+    nameTouched &&
+    (learnerName.trim().length < 2 || learnerName.trim().length > 100);
 
   useEffect(() => {
     let isCurrent = true;
@@ -245,6 +249,7 @@ export default function CertificateCenter({
         ),
       ]);
       setLearnerName("");
+      setNameTouched(false);
       setDisclosureAccepted(false);
       setSelectedAttemptId("");
       setSuccess("Your certificate has been issued and is ready to verify.");
@@ -311,7 +316,9 @@ export default function CertificateCenter({
 
         {error && (
           <p
+            id="certificate-error"
             role="alert"
+            aria-live="assertive"
             className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-800"
           >
             {error}
@@ -338,6 +345,7 @@ export default function CertificateCenter({
                 value={selectedAttemptId}
                 onChange={(event) => setSelectedAttemptId(event.target.value)}
                 required
+                aria-required="true"
                 className="mt-2 w-full rounded-2xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
               >
                 <option value="" disabled>
@@ -362,14 +370,32 @@ export default function CertificateCenter({
               <input
                 type="text"
                 required
+                aria-required="true"
+                aria-invalid={isNameInvalid}
+                aria-describedby="certificate-name-help"
                 minLength={2}
                 maxLength={100}
                 value={learnerName}
                 onChange={(event) => setLearnerName(event.target.value)}
+                onBlur={() => setNameTouched(true)}
                 autoComplete="name"
                 placeholder="Your name"
-                className="mt-2 w-full rounded-2xl border border-slate-300 px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                className={`mt-2 w-full rounded-2xl border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 ${
+                  isNameInvalid
+                    ? "border-red-400 focus:border-red-500 focus:ring-red-100"
+                    : "border-slate-300 focus:border-emerald-500 focus:ring-emerald-100"
+                }`}
               />
+              <span
+                id="certificate-name-help"
+                className={`mt-1 block text-xs ${
+                  isNameInvalid ? "font-semibold text-red-700" : "text-slate-500"
+                }`}
+              >
+                {isNameInvalid
+                  ? "Enter a name between 2 and 100 characters."
+                  : "This name will appear on the public certificate."}
+              </span>
             </label>
 
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3">
@@ -380,6 +406,8 @@ export default function CertificateCenter({
                   onChange={(event) =>
                     setDisclosureAccepted(event.target.checked)
                   }
+                  required
+                  aria-required="true"
                   className="mt-1 accent-[#04AA6D]"
                 />
                 <span>
