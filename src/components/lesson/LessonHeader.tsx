@@ -1,6 +1,7 @@
 import ContentCard from "./ContentCard";
 import LanguageBadge from "./LanguageBadge";
 import LessonPrintButton from "./LessonPrintButton";
+import LessonShareButton from "./LessonShareButton";
 
 export default function LessonHeader({
   languageName,
@@ -13,9 +14,12 @@ export default function LessonHeader({
 }) {
   return (
     <header className="mb-6 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <LanguageBadge language={languageName} />
-        <LessonPrintButton />
+        <div className="flex flex-wrap items-start justify-end gap-2">
+          <LessonShareButton title={title} />
+          <LessonPrintButton />
+        </div>
       </div>
       <h1 className="text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
         {title}
