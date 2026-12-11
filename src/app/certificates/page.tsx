@@ -8,6 +8,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import CertificateCenter from "@/components/CertificateCenter";
+import CertificateLookup from "@/components/CertificateLookup";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 
 export const metadata: Metadata = {
@@ -62,6 +63,9 @@ export default async function CertificatesPage({
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
+        <div className="mb-6">
+          <CertificateLookup />
+        </div>
         <CertificateCenter initialAttemptId={initialAttemptId} />
       </section>
 
