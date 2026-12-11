@@ -1,4 +1,5 @@
 import { Chapter } from "@/types/tutorial";
+import { createChapter } from "./helpers";
 
 export const SQL_CHAPTERS: Chapter[] = [
   {
@@ -84,5 +85,48 @@ export const SQL_CHAPTERS: Chapter[] = [
         }
       }
     ]
-  }
+  },
+  createChapter({
+    id: "sql-grouping",
+    title: "SQL GROUP BY & Aggregate Reports",
+    section: "SQL Tutorial",
+    summary:
+      "Summarize rows with COUNT, SUM, and AVG, filter grouped results with HAVING, and build readable reporting queries with CTEs.",
+    sections: [
+      {
+        heading: "GROUP BY and HAVING",
+        description: [
+          "GROUP BY combines rows that share the same value so aggregate functions can calculate one result per group.",
+          "WHERE filters individual rows before grouping, while HAVING filters the aggregated groups afterward.",
+          "Every selected column should either be part of the grouping or wrapped in an aggregate function."
+        ],
+        code: `SELECT Country, COUNT(*) AS CustomerCount, AVG(CreditLimit) AS AverageLimit\nFROM Customers\nGROUP BY Country\nHAVING COUNT(*) >= 2\nORDER BY CustomerCount DESC;`,
+        output: "Germany | 3 | 62000.00\nFrance | 2 | 48000.00",
+        notes: [
+          "COUNT(*) counts rows, while COUNT(column) ignores NULL values in that column.",
+          "Use aliases for aggregate columns to make reports easier to read."
+        ],
+        exercise: {
+          question: "Complete the clause that groups customers by country.",
+          codeSnippet: "SELECT Country, COUNT(*)\nFROM Customers\n___ BY Country;",
+          correctAnswer: "GROUP",
+          hint: "It is followed by BY."
+        }
+      },
+      {
+        heading: "Common Table Expressions",
+        description: [
+          "A common table expression (CTE) names a temporary result set with the WITH clause.",
+          "CTEs make multi-step reports easier to read than deeply nested subqueries.",
+          "You can reference a CTE later in the same query, including in joins and filters."
+        ],
+        code: `WITH CountryTotals AS (\n  SELECT Country, COUNT(*) AS Customers\n  FROM Customers\n  GROUP BY Country\n)\nSELECT Country, Customers\nFROM CountryTotals\nWHERE Customers > 1\nORDER BY Customers DESC;`,
+        output: "Germany | 3\nFrance | 2",
+        notes: [
+          "Some databases also support recursive CTEs for hierarchical data such as org charts.",
+          "CTEs are usually scoped to a single statement unless your database supports temporary named queries."
+        ]
+      }
+    ]
+  })
 ];
