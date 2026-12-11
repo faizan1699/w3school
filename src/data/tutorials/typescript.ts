@@ -1,4 +1,5 @@
 import { Chapter } from "@/types/tutorial";
+import { createChapter } from "./helpers";
 
 export const TYPESCRIPT_CHAPTERS: Chapter[] = [
   {
@@ -83,5 +84,48 @@ export const TYPESCRIPT_CHAPTERS: Chapter[] = [
         }
       }
     ]
-  }
+  },
+  createChapter({
+    id: "ts-discriminated-unions",
+    title: "TypeScript Discriminated Unions",
+    section: "TS Tutorial",
+    summary:
+      "Model success, loading, and error states with discriminated unions and narrow them safely using type guards.",
+    sections: [
+      {
+        heading: "Modelling States with a Shared Tag",
+        description: [
+          "A discriminated union combines object types that share a literal property such as status or kind.",
+          "TypeScript narrows the union when you check the shared property, so only valid fields are available.",
+          "This pattern prevents impossible combinations such as a loading state that also has an error message."
+        ],
+        code: `type LoadState =\n  | { status: "loading" }\n  | { status: "success"; data: string }\n  | { status: "error"; message: string };\n\nfunction render(state: LoadState) {\n  if (state.status === "success") {\n    return state.data;\n  }\n  if (state.status === "error") {\n    return state.message;\n  }\n  return "Loading...";\n}\n\nconsole.log(render({ status: "success", data: "Lesson ready" }));`,
+        output: "Lesson ready",
+        notes: [
+          "Use a switch statement with an exhaustive default check to catch missing states during development.",
+          "Keep the discriminant property literal, for example status: \"success\", not status: string."
+        ],
+        exercise: {
+          question: "Which keyword creates a type alias for a union?",
+          codeSnippet: "___ Result = { ok: true } | { ok: false };",
+          correctAnswer: "type",
+          hint: "It is the type alias keyword."
+        }
+      },
+      {
+        heading: "Type Guards and Exhaustiveness",
+        description: [
+          "The typeof operator narrows primitive values, while the in operator narrows object shapes.",
+          "Custom type predicates return a boolean and tell TypeScript exactly which type passed the check.",
+          "A never assignment in the default branch helps confirm every union member was handled."
+        ],
+        code: `function describe(value: string | number | string[]) {\n  if (Array.isArray(value)) {\n    return \`List with \${value.length} items\`;\n  }\n  if (typeof value === "number") {\n    return \`Number: \${value}\`;\n  }\n  return \`Text: \${value}\`;\n}\n\nconsole.log(describe(["html", "css"]));\nconsole.log(describe(42));\nconsole.log(describe("TypeScript"));`,
+        output: "List with 2 items\nNumber: 42\nText: TypeScript",
+        notes: [
+          "Avoid type assertions when a real runtime check can narrow the value safely.",
+          "Type guards are especially useful when validating API responses before using them."
+        ]
+      }
+    ]
+  })
 ];
