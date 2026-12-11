@@ -1,4 +1,5 @@
 import { Chapter } from "@/types/tutorial";
+import { createChapter } from "./helpers";
 
 export const RUST_CHAPTERS: Chapter[] = [
   {
@@ -136,4 +137,47 @@ export const RUST_CHAPTERS: Chapter[] = [
       },
     ],
   },
+  createChapter({
+    id: "rust-error-handling",
+    title: "Rust Error Handling",
+    section: "Rust Tutorial",
+    summary:
+      "Represent missing values with Option, recoverable failures with Result, and propagate errors clearly using the question mark operator.",
+    sections: [
+      {
+        heading: "Option and Result",
+        description: [
+          "Option<T> represents a value that may be absent: Some(value) or None.",
+          "Result<T, E> represents success with Ok(value) or failure with Err(error).",
+          "Use match, if let, or combinator methods such as map and unwrap_or to handle each case explicitly."
+        ],
+        code: `fn main() {\n    let parsed: Result<i32, _> = "42".parse::<i32>();\n    match parsed {\n        Ok(value) => println!("Parsed: {}", value),\n        Err(error) => println!("Invalid number: {}", error),\n    }\n\n    let items: Vec<&str> = vec![];\n    let first = items.first();\n    if let Some(item) = first {\n        println!("First: {}", item);\n    } else {\n        println!("No items yet");\n    }\n}`,
+        output: "Parsed: 42\nNo items yet",
+        notes: [
+          "Avoid unwrap in production code unless a panic is truly the correct behavior.",
+          "Use expect with a clear message when a missing value means the program cannot continue."
+        ],
+        exercise: {
+          question: "Which type represents either a successful value or an error?",
+          codeSnippet: "let parsed: ___<i32, _> = \"42\".parse();",
+          correctAnswer: "Result",
+          hint: "It has Ok and Err variants."
+        }
+      },
+      {
+        heading: "Propagating Errors with ?",
+        description: [
+          "The ? operator returns early when a Result is Err, passing the error to the caller.",
+          "When the value is Ok, ? extracts the inner value and execution continues.",
+          "Functions using ? must return a compatible Result or Option type."
+        ],
+        code: `fn parse_score(input: &str) -> Result<u32, std::num::ParseIntError> {\n    let score = input.trim().parse::<u32>()?;\n    Ok(score)\n}\n\nfn main() {\n    match parse_score("100") {\n        Ok(score) => println!("Score: {}", score),\n        Err(error) => println!("Could not parse score: {}", error),\n    }\n}`,
+        output: "Score: 100",
+        notes: [
+          "Define a custom error enum when a function can fail in several different ways.",
+          "The ? operator also works with Option, returning None early when the value is missing."
+        ]
+      }
+    ]
+  })
 ];
