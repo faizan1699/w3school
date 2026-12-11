@@ -2,6 +2,7 @@ import { Clock3 } from "lucide-react";
 import ChapterProgressButton from "@/components/ChapterProgressButton";
 import LessonNotes from "@/components/LessonNotes";
 import ContentCard from "./ContentCard";
+import LessonFeedback from "./LessonFeedback";
 
 export default function LessonProgressPanel({
   readingMinutes,
@@ -27,6 +28,7 @@ export default function LessonProgressPanel({
           chapterPath={chapterPath}
         />
       </ContentCard>
+      <LessonFeedback chapterPath={chapterPath} />
       <LessonNotes
         key={chapterPath}
         storageKey={`w3school.lesson-notes.${chapterPath}`}
