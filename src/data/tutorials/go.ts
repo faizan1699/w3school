@@ -1,4 +1,5 @@
 import { Chapter } from "@/types/tutorial";
+import { createChapter } from "./helpers";
 
 export const GO_CHAPTERS: Chapter[] = [
   {
@@ -136,4 +137,47 @@ export const GO_CHAPTERS: Chapter[] = [
       },
     ],
   },
+  createChapter({
+    id: "go-structs",
+    title: "Go Structs, Methods & Interfaces",
+    section: "Go Tutorial",
+    summary:
+      "Group related data with structs, add behavior with methods, and write flexible code with small interfaces.",
+    sections: [
+      {
+        heading: "Structs and Methods",
+        description: [
+          "A struct groups named fields into one value and is defined with the type and struct keywords.",
+          "Methods are functions with a receiver, which connects the behavior to a specific type.",
+          "Use a pointer receiver when a method needs to modify the struct or avoid copying a large value."
+        ],
+        code: `package main\n\nimport "fmt"\n\ntype Course struct {\n\tName     string\n\tLessons  int\n}\n\nfunc (c Course) Summary() string {\n\treturn fmt.Sprintf("%s has %d lessons", c.Name, c.Lessons)\n}\n\nfunc main() {\n\tcourse := Course{Name: "Go", Lessons: 4}\n\tfmt.Println(course.Summary())\n}`,
+        output: "Go has 4 lessons",
+        notes: [
+          "Struct fields are exported when they start with an uppercase letter.",
+          "Composite literals such as Course{Name: \"Go\"} make field values explicit and easier to read."
+        ],
+        exercise: {
+          question: "Which keyword defines a struct type?",
+          codeSnippet: "type User ___ {\n\tName string\n}",
+          correctAnswer: "struct",
+          hint: "It describes a structured record."
+        }
+      },
+      {
+        heading: "Interfaces and Composition",
+        description: [
+          "An interface lists method signatures that a type must implement.",
+          "Go uses implicit interface satisfaction, so a type does not need to declare which interfaces it implements.",
+          "Prefer small interfaces with one or two methods and compose larger behavior from them."
+        ],
+        code: `package main\n\nimport "fmt"\n\ntype Describer interface {\n\tDescribe() string\n}\n\ntype Lesson struct {\n\tTitle string\n}\n\nfunc (l Lesson) Describe() string {\n\treturn "Lesson: " + l.Title\n}\n\nfunc main() {\n\tvar item Describer = Lesson{Title: "Interfaces"}\n\tfmt.Println(item.Describe())\n}`,
+        output: "Lesson: Interfaces",
+        notes: [
+          "The empty interface, any, accepts every value but gives up compile-time type safety.",
+          "Return interfaces from functions when callers need flexibility, and accept concrete types when possible."
+        ]
+      }
+    ]
+  })
 ];
