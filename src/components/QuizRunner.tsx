@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, Award, CheckCircle2, CircleHelp } from "lucide-react";
 import { getLearnerId } from "@/lib/learner-id";
+import QuizQuestionNavigator from "@/components/QuizQuestionNavigator";
 import {
   clearQuizDraft,
   readQuizDraft,
@@ -207,6 +208,7 @@ export default function QuizRunner({
           return (
             <fieldset
               key={item.id}
+              id={`quiz-question-${item.id}`}
               className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur sm:p-6"
               disabled={Boolean(result) || isSubmitting}
             >
@@ -409,6 +411,7 @@ export default function QuizRunner({
             {formatDuration(elapsedSeconds)}
           </p>
         </div>
+        <QuizQuestionNavigator questions={quiz.questions} answers={answers} />
         <Link
           href={`/tutorials/${language}/${defaultChapter}`}
           className="mt-4 inline-flex text-sm font-bold text-emerald-700 hover:text-emerald-800"
