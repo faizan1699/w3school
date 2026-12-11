@@ -12,7 +12,7 @@ export const CORE_LANGUAGES: LanguageInfo[] = [
     status: "completed",
     badge: "Full Guide Live",
     defaultChapter: "python-intro",
-    chaptersCount: 12,
+    chaptersCount: 13,
   },
   {
     id: "r",
