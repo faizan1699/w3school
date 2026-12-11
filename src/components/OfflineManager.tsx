@@ -4,16 +4,48 @@ import { useEffect, useState } from "react";
 import { Database, RefreshCw, Trash2 } from "lucide-react";
 import { clearOfflineCaches, getOfflineCacheInfo } from "@/lib/offline-cache";
 
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) {
+    return `${bytes} B`;
+  }
+  if (bytes < 1024 * 1024) {
+    return `${(bytes / 1024).toFixed(1)} KB`;
+  }
+  if (bytes < 1024 * 1024 * 1024) {
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+  return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
+}
+
 export default function OfflineManager() {
   const [cacheInfo, setCacheInfo] = useState<{ count: number; names: string[] }>(
     { count: 0, names: [] },
   );
+  const [storageEstimate, setStorageEstimate] = useState<{
+    usage: number;
+    quota: number;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
 
   const refresh = async () => {
     setBusy(true);
     try {
-      setCacheInfo(await getOfflineCacheInfo());
+      const [nextCacheInfo, estimate] = await Promise.all([
+        getOfflineCacheInfo(),
+        navigator.storage?.estimate?.() ?? Promise.resolve(null),
+      ]);
+      setCacheInfo(nextCacheInfo);
+      if (
+        estimate &&
+        typeof estimate.usage === "number" &&
+        typeof estimate.quota === "number" &&
+        estimate.quota > 0
+      ) {
+        setStorageEstimate({
+          usage: estimate.usage,
+          quota: estimate.quota,
+        });
+      }
     } finally {
       setBusy(false);
     }
@@ -49,6 +81,38 @@ export default function OfflineManager() {
           <p className="mt-1 break-all text-[10px] text-slate-400">
             {cacheInfo.names.join(", ")}
           </p>
+        ) : null}
+        {storageEstimate ? (
+          <div className="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500">
+            <div className="flex items-center justify-between gap-3">
+              <span>Browser storage used</span>
+              <span className="font-semibold text-slate-700">
+                {formatBytes(storageEstimate.usage)} of{" "}
+                {formatBytes(storageEstimate.quota)}
+              </span>
+            </div>
+            <div
+              className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-200"
+              role="progressbar"
+              aria-label="Browser storage used"
+              aria-valuemin={0}
+              aria-valuemax={storageEstimate.quota}
+              aria-valuenow={Math.min(
+                storageEstimate.usage,
+                storageEstimate.quota,
+              )}
+            >
+              <div
+                className="h-full rounded-full bg-emerald-500"
+                style={{
+                  width: `${Math.min(
+                    100,
+                    (storageEstimate.usage / storageEstimate.quota) * 100,
+                  )}%`,
+                }}
+              />
+            </div>
+          </div>
         ) : null}
       </div>
 
