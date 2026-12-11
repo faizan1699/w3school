@@ -5,6 +5,7 @@ import LessonFooterNav from "./LessonFooterNav";
 import LessonHeader from "./LessonHeader";
 import LessonNavigation from "./LessonNavigation";
 import LessonProgressPanel from "./LessonProgressPanel";
+import LessonRelated from "./LessonRelated";
 import LessonSectionCard from "./LessonSectionCard";
 import LessonStructuredData from "./LessonStructuredData";
 import LessonTableOfContents from "./LessonTableOfContents";
@@ -80,6 +81,11 @@ export default function LessonTemplate({
             <LessonSectionCard key={section.id} section={section} />
           ))}
         </div>
+        <LessonRelated
+          chapters={chapters}
+          currentSlug={content.slug}
+          languageSlug={content.language}
+        />
         <LessonFooterNav
           prevHref={prevHref}
           nextHref={nextHref}

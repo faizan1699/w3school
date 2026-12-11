@@ -26,7 +26,7 @@ import type {
 import CourseLinksGrid from "@/components/student/CourseLinksGrid";
 import CommunityArticles from "@/components/student/CommunityArticles";
 import LearningMethodsGrid from "@/components/student/LearningMethodsGrid";
-import LearningPathGrid from "@/components/student/LearningPathGrid";
+import LearningPathExplorer from "@/components/student/LearningPathExplorer";
 import StudentHubHero from "@/components/student/StudentHubHero";
 
 export const revalidate = 3600;
@@ -114,26 +114,12 @@ export default async function CoursesPage() {
             Every tutorial now includes an advanced topics chapter. AI, ML, LLM,
             shell, and database paths are ready for students who want to go further.
           </p>
-          <div className="mt-10 space-y-12">
-            {CATEGORY_ORDER.map((category) => {
-              const categoryPaths = paths.filter((path) => path.category === category);
-              if (categoryPaths.length === 0) return null;
-              return (
-                <div key={category}>
-                  <div className="flex items-end justify-between gap-4">
-                    <h3 className="text-xl font-bold text-slate-900">
-                      {LEARNING_CATEGORY_LABELS[category]}
-                    </h3>
-                    <span className="text-xs font-semibold text-slate-500">
-                      {categoryPaths.length} paths
-                    </span>
-                  </div>
-                  <div className="mt-5">
-                    <LearningPathGrid paths={categoryPaths} />
-                  </div>
-                </div>
-              );
-            })}
+          <div className="mt-10">
+            <LearningPathExplorer
+              paths={paths}
+              categoryOrder={CATEGORY_ORDER}
+              categoryLabels={LEARNING_CATEGORY_LABELS}
+            />
           </div>
         </div>
       </section>

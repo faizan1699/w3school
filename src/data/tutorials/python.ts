@@ -1,4 +1,5 @@
 import { Chapter } from "@/types/tutorial";
+import { createChapter } from "./helpers";
 
 export const PYTHON_CHAPTERS: Chapter[] = [
   {
@@ -373,5 +374,48 @@ export const PYTHON_CHAPTERS: Chapter[] = [
         }
       }
     ]
-  }
+  },
+  createChapter({
+    id: "python-file-io",
+    title: "Python File Handling",
+    section: "Python Tutorial",
+    summary:
+      "Read and write files safely with Python's built-in open() function, the with statement, and the pathlib module.",
+    sections: [
+      {
+        heading: "Reading and Writing Files",
+        description: [
+          "Use open() with a mode such as 'r' for reading, 'w' for overwriting, or 'a' for appending.",
+          "The with statement closes the file automatically, even when an error occurs.",
+          "Always specify an encoding when working with text files so behavior is consistent across platforms."
+        ],
+        code: `with open("notes.txt", "w", encoding="utf-8") as file:\n    file.write("Python file handling works!\\n")\n\nwith open("notes.txt", "r", encoding="utf-8") as file:\n    print(file.read().strip())`,
+        output: "Python file handling works!",
+        notes: [
+          "Mode 'w' replaces existing content; use 'a' to keep old content and add new lines.",
+          "Wrap file operations in try/except OSError when the file may be missing or inaccessible."
+        ],
+        exercise: {
+          question: "Which keyword opens a file and automatically closes it when the block ends?",
+          codeSnippet: "___ open(\"notes.txt\", \"r\") as file:\n    print(file.read())",
+          correctAnswer: "with",
+          hint: "It is the context manager keyword."
+        }
+      },
+      {
+        heading: "Building Portable Paths with pathlib",
+        description: [
+          "pathlib.Path represents file paths as objects and works across Windows, macOS, and Linux.",
+          "The / operator joins path segments without manually inserting separators.",
+          "Use read_text() and write_text() for small text files when you do not need line-by-line control."
+        ],
+        code: `from pathlib import Path\n\npath = Path("data") / "students.txt"\npath.parent.mkdir(parents=True, exist_ok=True)\npath.write_text("Ada\\nGrace\\n", encoding="utf-8")\nprint(path.read_text(encoding="utf-8").splitlines())`,
+        output: "['Ada', 'Grace']",
+        notes: [
+          "Use path.exists() before reading a file that may not have been created yet.",
+          "For very large files, iterate over the file object line by line instead of reading everything at once."
+        ]
+      }
+    ]
+  })
 ];

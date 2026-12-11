@@ -1,4 +1,5 @@
 import { Chapter } from "@/types/tutorial";
+import { createChapter } from "./helpers";
 
 export const CSS_CHAPTERS: Chapter[] = [
   {
@@ -85,5 +86,48 @@ export const CSS_CHAPTERS: Chapter[] = [
         }
       }
     ]
-  }
+  },
+  createChapter({
+    id: "css-animations",
+    title: "CSS Transitions & Animations",
+    section: "CSS Tutorial",
+    summary:
+      "Add purposeful motion with hover transitions, transforms, and keyframe animations while respecting reduced-motion preferences.",
+    sections: [
+      {
+        heading: "Smooth Hover Transitions",
+        description: [
+          "The transition property animates changes to another CSS property over a duration.",
+          "Transition transform instead of width or height when possible because transforms are cheaper to animate.",
+          "Keep durations short for interface feedback, usually between 150ms and 300ms."
+        ],
+        code: `.card {\n  padding: 24px;\n  border-radius: 16px;\n  background: white;\n  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);\n  transition: transform 180ms ease, box-shadow 180ms ease;\n}\n\n.card:hover {\n  transform: translateY(-4px);\n  box-shadow: 0 16px 32px rgba(15, 23, 42, 0.18);\n}`,
+        output: "The card lifts slightly and deepens its shadow on hover.",
+        notes: [
+          "Hover effects should enhance an interface, not be the only way to access information.",
+          "Use ease-out for elements entering the screen and ease-in for elements leaving."
+        ],
+        exercise: {
+          question: "Which property animates a change from one CSS state to another over time?",
+          codeSnippet: ".button {\n  ___: background-color 200ms ease;\n}",
+          correctAnswer: "transition",
+          hint: "It starts with trans."
+        }
+      },
+      {
+        heading: "Keyframes and Reduced Motion",
+        description: [
+          "The @keyframes rule defines the stages of an animation, and animation applies it to an element.",
+          "Name keyframes with a descriptive name so the intent is clear in larger stylesheets.",
+          "Respect the prefers-reduced-motion media query by removing non-essential movement."
+        ],
+        code: `@keyframes fade-up {\n  from {\n    opacity: 0;\n    transform: translateY(12px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n\n.notice {\n  animation: fade-up 300ms ease-out both;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .notice {\n    animation: none;\n  }\n}`,
+        output: "The notice fades and slides into place unless reduced motion is enabled.",
+        notes: [
+          "Use animation-fill-mode: both when the final state must remain after the animation ends.",
+          "Avoid infinite animations near body text because they can distract readers."
+        ]
+      }
+    ]
+  })
 ];
