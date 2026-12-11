@@ -1,4 +1,5 @@
 import { Chapter } from "@/types/tutorial";
+import { createChapter } from "./helpers";
 
 export const CPP_CHAPTERS: Chapter[] = [
   {
@@ -82,5 +83,48 @@ export const CPP_CHAPTERS: Chapter[] = [
         }
       }
     ]
-  }
+  },
+  createChapter({
+    id: "cpp-file-io",
+    title: "C++ File I/O & Resource Safety",
+    section: "C++ Tutorial",
+    summary:
+      "Read and write text files with fstream, validate stream state, and use RAII and smart pointers to manage resources safely.",
+    sections: [
+      {
+        heading: "Reading and Writing Text Files",
+        description: [
+          "Include fstream and use ofstream to write files or ifstream to read them.",
+          "Always check whether a file opened successfully before using the stream.",
+          "Streams close automatically when they leave scope, but you can call close() when you need to release the file early."
+        ],
+        code: `#include <fstream>\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    ofstream output("notes.txt");\n    output << "Learn C++ file I/O" << endl;\n    output.close();\n\n    ifstream input("notes.txt");\n    string line;\n    while (getline(input, line)) {\n        cout << line << endl;\n    }\n    return 0;\n}`,
+        output: "Learn C++ file I/O",
+        notes: [
+          "Use std::ios::app when opening an output stream to append instead of overwrite.",
+          "Check input.fail() or the stream in a boolean condition to detect read errors."
+        ],
+        exercise: {
+          question: "Which class writes text to a file?",
+          codeSnippet: "#include <fstream>\n___ file(\"notes.txt\");\nfile << \"Hello\";",
+          correctAnswer: "ofstream",
+          hint: "The output file stream class."
+        }
+      },
+      {
+        heading: "RAII and Smart Pointers",
+        description: [
+          "RAII ties resource lifetime to object lifetime: acquire in a constructor and release in a destructor.",
+          "std::unique_ptr owns a single object and frees it automatically when the pointer goes out of scope.",
+          "Prefer smart pointers and standard containers over manual new and delete."
+        ],
+        code: `#include <iostream>\n#include <memory>\nusing namespace std;\n\nint main() {\n    auto message = make_unique<string>("RAII keeps resources safe");\n    cout << *message << endl;\n    return 0;\n}`,
+        output: "RAII keeps resources safe",
+        notes: [
+          "Move a unique_ptr when transferring ownership; copying it is intentionally disabled.",
+          "std::shared_ptr is useful for shared ownership, but avoid it when one clear owner is possible."
+        ]
+      }
+    ]
+  })
 ];

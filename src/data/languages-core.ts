@@ -103,7 +103,7 @@ export const CORE_LANGUAGES: LanguageInfo[] = [
     status: "completed",
     badge: "Full Guide Live",
     defaultChapter: "cpp-intro",
-    chaptersCount: 3,
+    chaptersCount: 4,
   },
   {
     id: "java",
