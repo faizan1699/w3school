@@ -1,4 +1,5 @@
 import { Chapter } from "@/types/tutorial";
+import { createChapter } from "./helpers";
 
 export const JAVA_CHAPTERS: Chapter[] = [
   {
@@ -83,5 +84,48 @@ export const JAVA_CHAPTERS: Chapter[] = [
         }
       }
     ]
-  }
+  },
+  createChapter({
+    id: "java-exceptions",
+    title: "Java Exceptions & Resource Safety",
+    section: "Java Tutorial",
+    summary:
+      "Handle failures with try, catch, and finally, create meaningful custom exceptions, and close resources automatically with try-with-resources.",
+    sections: [
+      {
+        heading: "Catching and Recovering from Errors",
+        description: [
+          "A try block contains code that may throw an exception, and catch handles a specific exception type.",
+          "The finally block always runs, which makes it useful for cleanup when try-with-resources is not available.",
+          "Catch the most specific exception first and avoid empty catch blocks that hide failures."
+        ],
+        code: `public class Main {\n  public static void main(String[] args) {\n    try {\n      int result = 10 / 0;\n      System.out.println(result);\n    } catch (ArithmeticException error) {\n      System.out.println("Cannot divide by zero: " + error.getMessage());\n    } finally {\n      System.out.println("Calculation finished.");\n    }\n  }\n}`,
+        output: "Cannot divide by zero: / by zero\nCalculation finished.",
+        notes: [
+          "Checked exceptions must be caught or declared with throws.",
+          "Do not use exceptions for ordinary control flow when a simple condition check is clearer."
+        ],
+        exercise: {
+          question: "Which block handles an exception thrown inside a try block?",
+          codeSnippet: "try {\n  riskyOperation();\n} ___ (Exception error) {\n  System.out.println(error.getMessage());\n}",
+          correctAnswer: "catch",
+          hint: "It pairs with try."
+        }
+      },
+      {
+        heading: "Custom Exceptions and Try-with-Resources",
+        description: [
+          "Create a custom exception by extending Exception or RuntimeException and add context to the message.",
+          "Try-with-resources automatically closes objects that implement AutoCloseable.",
+          "Throw exceptions early when an argument cannot be used safely, and document the expected behavior."
+        ],
+        code: `class InvalidScoreException extends Exception {\n  InvalidScoreException(String message) {\n    super(message);\n  }\n}\n\npublic class Main {\n  static void validate(int score) throws InvalidScoreException {\n    if (score < 0 || score > 100) {\n      throw new InvalidScoreException("Score must be between 0 and 100.");\n    }\n  }\n\n  public static void main(String[] args) {\n    try {\n      validate(120);\n    } catch (InvalidScoreException error) {\n      System.out.println(error.getMessage());\n    }\n  }\n}`,
+        output: "Score must be between 0 and 100.",
+        notes: [
+          "Prefer standard exceptions such as IllegalArgumentException when a custom type adds no value.",
+          "Try-with-resources works with files, streams, and other resources that implement AutoCloseable."
+        ]
+      }
+    ]
+  })
 ];
