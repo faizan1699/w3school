@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, useMemo } from "react";
-import { ArrowRight, CheckCircle2, Circle, Download, Flame, Trophy, Upload } from "lucide-react";
+import { ArrowRight, CheckCircle2, Circle, Download, FileSpreadsheet, Flame, Trophy, Upload } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import AchievementsSection from "@/components/AchievementsSection";
@@ -86,6 +86,58 @@ export default function ProgressPage() {
     anchor.click();
     URL.revokeObjectURL(url);
     setDataMessage("Backup downloaded. Keep it safe to restore later.");
+  };
+
+  const handleExportCsv = () => {
+    const chapterLookup = new Map<
+      string,
+      { language: string; title: string; section: string }
+    >();
+    for (const language of AVAILABLE_LANGUAGES) {
+      for (const chapter of TUTORIALS_BY_LANGUAGE[language.slug] ?? []) {
+        chapterLookup.set(chapter.slug, {
+          language: language.name,
+          title: chapter.title,
+          section: chapter.section,
+        });
+      }
+    }
+
+    const escapeCsv = (value: string) => `"${value.replaceAll('"', '""')}"`;
+    const rows = [["Language", "Lesson", "Section", "Completed at"]];
+    const sortedHistory = [...completionHistory].sort(
+      (left, right) =>
+        Date.parse(left.completedAt) - Date.parse(right.completedAt),
+    );
+
+    for (const record of sortedHistory) {
+      const slug = record.chapterPath.split("/").filter(Boolean).pop() ?? "";
+      const chapter = chapterLookup.get(slug);
+      rows.push([
+        chapter?.language ?? "Unknown",
+        chapter?.title ?? slug,
+        chapter?.section ?? "",
+        new Date(record.completedAt).toISOString(),
+      ]);
+    }
+
+    const csv = rows.map((row) => row.map(escapeCsv).join(",")).join("\r\n");
+    const blob = new Blob([`\uFEFF${csv}`], {
+      type: "text/csv;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `w3school-progress-${new Date().toISOString().slice(0, 10)}.csv`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setDataMessage(
+      sortedHistory.length > 0
+        ? `CSV exported with ${sortedHistory.length} completed lesson${
+            sortedHistory.length === 1 ? "" : "s"
+          }.`
+        : "CSV exported. Complete a lesson to add rows.",
+    );
   };
 
   const handleImport = async (file: File) => {
@@ -262,6 +314,16 @@ export default function ProgressPage() {
           >
             <Download aria-hidden="true" className="h-4 w-4" />
             Export backup
+          </button>
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={!hasLoaded || completionHistory.length === 0}
+            title="Download completed lessons as a spreadsheet-friendly CSV file"
+            className="inline-flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <FileSpreadsheet aria-hidden="true" className="h-4 w-4" />
+            Export CSV
           </button>
           <button
             type="button"
