@@ -1,4 +1,5 @@
 import { Chapter } from "@/types/tutorial";
+import { createChapter } from "./helpers";
 
 export const HTML_CHAPTERS: Chapter[] = [
   {
@@ -84,5 +85,48 @@ export const HTML_CHAPTERS: Chapter[] = [
         }
       }
     ]
-  }
+  },
+  createChapter({
+    id: "html-semantic-accessibility",
+    title: "HTML Semantic Elements & Accessibility",
+    section: "HTML Tutorial",
+    summary:
+      "Use meaningful HTML landmarks and accessible form patterns so every visitor can navigate and understand your page.",
+    sections: [
+      {
+        heading: "Landmarks and Page Structure",
+        description: [
+          "Semantic elements such as header, nav, main, section, article, and footer describe the purpose of each region.",
+          "Screen readers can jump between landmarks, which makes long pages easier to navigate.",
+          "Use one main element per page and give each section a heading so the document outline stays clear."
+        ],
+        code: `<header>\n  <h1>Learning Hub</h1>\n  <nav aria-label="Main navigation">\n    <a href="/courses">Courses</a>\n  </nav>\n</header>\n<main>\n  <article>\n    <h2>HTML accessibility</h2>\n    <p>Semantic HTML makes pages easier to understand.</p>\n  </article>\n</main>\n<footer>Built for learners.</footer>`,
+        output: "A page with a header, navigation, main article, and footer landmarks.",
+        notes: [
+          "Do not use a div when a semantic element already describes the content.",
+          "Headings should follow a logical order instead of being chosen only for their size."
+        ],
+        exercise: {
+          question: "Which element should wrap the unique main content of a page?",
+          codeSnippet: "<___>\n  <h1>Lesson content</h1>\n</___>",
+          correctAnswer: "main",
+          hint: "The landmark is named main."
+        }
+      },
+      {
+        heading: "Accessible Forms and Images",
+        description: [
+          "Every form control needs a visible label connected with the for and id attributes.",
+          "Images that communicate information need descriptive alt text; decorative images use an empty alt attribute.",
+          "Use fieldset and legend to group related radio buttons or checkboxes."
+        ],
+        code: `<form>\n  <label for="email">Email address</label>\n  <input id="email" name="email" type="email" required>\n  <button type="submit">Subscribe</button>\n</form>\n<img src="chart.png" alt="Monthly lesson completions increased from 40 to 75.">`,
+        output: "A labeled email field, a submit button, and an image with useful alt text.",
+        notes: [
+          "Placeholder text is not a replacement for a label because it disappears after typing.",
+          "Add aria-describedby when an input needs extra instructions or error text."
+        ]
+      }
+    ]
+  })
 ];
