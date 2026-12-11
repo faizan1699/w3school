@@ -1,4 +1,5 @@
 import { Chapter } from "@/types/tutorial";
+import { createChapter } from "./helpers";
 
 export const JAVASCRIPT_CHAPTERS: Chapter[] = [
   {
@@ -140,5 +141,48 @@ export const JAVASCRIPT_CHAPTERS: Chapter[] = [
         }
       }
     ]
-  }
+  },
+  createChapter({
+    id: "js-modules",
+    title: "JavaScript Modules & Reusable Code",
+    section: "JS Tutorial",
+    summary:
+      "Split JavaScript into focused modules, expose only the values other files need, and load code on demand.",
+    sections: [
+      {
+        heading: "Exporting and Importing Values",
+        description: [
+          "ES modules let you share values between files with export and import statements.",
+          "Named exports share several values, while a default export shares one primary value.",
+          "Each module has its own scope, so top-level variables do not leak into other files."
+        ],
+        code: `const mathTools = (() => {\n  const add = (a, b) => a + b;\n  const multiply = (a, b) => a * b;\n  return { add, multiply };\n})();\n\nconsole.log(mathTools.add(4, 5));\nconsole.log(mathTools.multiply(4, 5));`,
+        output: "9\n20",
+        notes: [
+          "In a real module file you would write export const add = ... and import { add } from './math.js'.",
+          "Use named exports when a file provides a toolkit, and a default export for one main component or value."
+        ],
+        exercise: {
+          question: "Which keyword exposes a value from an ES module?",
+          codeSnippet: "___ const add = (a, b) => a + b;",
+          correctAnswer: "export",
+          hint: "It is the opposite of import."
+        }
+      },
+      {
+        heading: "Module Boundaries and Dynamic Imports",
+        description: [
+          "Keep modules small and give each one a clear responsibility such as formatting, data access, or UI behavior.",
+          "Dynamic import() loads a module only when it is needed, which can keep the initial page bundle smaller.",
+          "Avoid circular imports because they make initialization order difficult to reason about."
+        ],
+        code: `const formatters = {\n  currency: (value) => \`$\${value.toFixed(2)}\`,\n  percent: (value) => \`\${value}%\`\n};\n\nconsole.log(formatters.currency(12.5));\nconsole.log(formatters.percent(80));`,
+        output: "$12.50\n80%",
+        notes: [
+          "Dynamic import returns a Promise: const module = await import('./chart.js').",
+          "Prefer explicit imports over a single large utility file so dependencies stay visible."
+        ]
+      }
+    ]
+  })
 ];
