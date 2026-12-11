@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, KeyboardEvent, useMemo, useState } from "react";
+import { FormEvent, KeyboardEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
@@ -25,6 +25,8 @@ interface SearchResult {
 }
 
 const SEARCH_RESULT_LIMIT = 8;
+const RECENT_SEARCH_KEY = "w3school.recent-searches";
+const RECENT_SEARCH_LIMIT = 5;
 const RESULT_KIND_LABELS: Record<SearchResultKind, string> = {
   lesson: "Lesson",
   quiz: "Quiz",
@@ -46,6 +48,57 @@ export default function TutorialSearch({
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [filter, setFilter] = useState<SearchFilter>("all");
+  const [isFocused, setIsFocused] = useState(false);
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(RECENT_SEARCH_KEY);
+      if (!stored) {
+        return;
+      }
+      const parsed: unknown = JSON.parse(stored);
+      if (
+        Array.isArray(parsed) &&
+        parsed.every((item) => typeof item === "string")
+      ) {
+        setRecentSearches(parsed.slice(0, RECENT_SEARCH_LIMIT));
+      }
+    } catch (error) {
+      console.error("Could not load recent searches.", error);
+    }
+  }, []);
+
+  function rememberSearch(value: string) {
+    const normalized = value.trim();
+    if (!normalized) {
+      return;
+    }
+
+    setRecentSearches((current) => {
+      const next = [
+        normalized,
+        ...current.filter(
+          (item) => item.toLowerCase() !== normalized.toLowerCase(),
+        ),
+      ].slice(0, RECENT_SEARCH_LIMIT);
+      try {
+        localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(next));
+      } catch (error) {
+        console.error("Could not save recent searches.", error);
+      }
+      return next;
+    });
+  }
+
+  function clearRecentSearches() {
+    setRecentSearches([]);
+    try {
+      localStorage.removeItem(RECENT_SEARCH_KEY);
+    } catch (error) {
+      console.error("Could not clear recent searches.", error);
+    }
+  }
 
   const allResults = useMemo<SearchResult[]>(() => {
     const lessonResults: SearchResult[] = AVAILABLE_LANGUAGES.flatMap(
@@ -172,6 +225,7 @@ export default function TutorialSearch({
     event.preventDefault();
     const result = results[activeIndex] ?? results[0];
     if (result) {
+      rememberSearch(query);
       router.push(result.href);
       setQuery("");
     }
@@ -191,7 +245,16 @@ export default function TutorialSearch({
   };
 
   return (
-    <div className={`relative ${className}`}>
+    <div
+      className={`relative ${className}`}
+      onBlur={(event) => {
+        if (
+          !event.currentTarget.contains(event.relatedTarget as Node | null)
+        ) {
+          setIsFocused(false);
+        }
+      }}
+    >
       <form onSubmit={navigateToFirstResult} role="search">
         <label className="sr-only" htmlFor="tutorial-search">
           Search lessons, quizzes, and pages
@@ -209,10 +272,14 @@ export default function TutorialSearch({
             setQuery(event.target.value);
             setActiveIndex(0);
           }}
+          onFocus={() => setIsFocused(true)}
           onKeyDown={handleKeyDown}
           role="combobox"
           aria-autocomplete="list"
-          aria-expanded={normalizedQuery.length > 0}
+          aria-expanded={
+            normalizedQuery.length > 0 ||
+            (isFocused && recentSearches.length > 0)
+          }
           aria-controls="tutorial-search-results"
           aria-activedescendant={
             normalizedQuery && results.length > 0
@@ -243,6 +310,39 @@ export default function TutorialSearch({
             } available.`
           : ""}
       </p>
+
+      {isFocused && !normalizedQuery && recentSearches.length > 0 && (
+        <div className="absolute left-0 right-0 top-full z-[60] mt-2 rounded-2xl border border-white/70 bg-white/90 p-2 text-left text-slate-900 shadow-[0_30px_80px_-40px_rgba(15,23,42,0.5)] backdrop-blur-xl">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-2 pb-2">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+              Recent searches
+            </p>
+            <button
+              type="button"
+              onClick={clearRecentSearches}
+              className="text-[11px] font-bold text-slate-500 transition hover:text-red-700"
+            >
+              Clear
+            </button>
+          </div>
+          <div className="pt-1" aria-label="Recent searches">
+            {recentSearches.map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => {
+                  setQuery(item);
+                  setActiveIndex(0);
+                  rememberSearch(item);
+                }}
+                className="block w-full truncate rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-800"
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {normalizedQuery && (
         <div className="absolute left-0 right-0 top-full z-[60] mt-2 rounded-2xl border border-white/70 bg-white/90 p-2 text-left text-slate-900 shadow-[0_30px_80px_-40px_rgba(15,23,42,0.5)] backdrop-blur-xl">
@@ -286,6 +386,7 @@ export default function TutorialSearch({
                   aria-selected={activeIndex === index}
                   onMouseEnter={() => setActiveIndex(index)}
                   onClick={() => {
+                    rememberSearch(query);
                     router.push(result.href);
                     setQuery("");
                   }}
