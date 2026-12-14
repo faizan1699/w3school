@@ -1,0 +1,157 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import type { HelpArticle } from "@/data/help";
+
+export default function HelpArticleSearch({
+  articles,
+}: {
+  articles: HelpArticle[];
+}) {
+  const [query, setQuery] = useState("");
+  const [topic, setTopic] = useState("all");
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
+  const normalizedQuery = query.trim().toLowerCase();
+  const topics = useMemo(
+    () => [...new Set(articles.map((article) => article.category))].sort(),
+    [articles],
+  );
+  const filteredArticles = useMemo(
+    () =>
+      normalizedQuery
+        ? articles.filter(
+            (article) =>
+              (topic === "all" || article.category === topic) &&
+              [article.category, article.question, article.answer]
+                .join(" ")
+                .toLowerCase()
+                .includes(normalizedQuery),
+          )
+        : topic === "all"
+          ? articles
+          : articles.filter((article) => article.category === topic),
+    [articles, normalizedQuery, topic],
+  );
+  const allExpanded =
+    filteredArticles.length > 0 &&
+    filteredArticles.every((article) => expandedIds.has(article.id));
+
+  return (
+    <>
+      <label
+        htmlFor="help-article-search"
+        className="mt-4 block text-sm font-semibold text-slate-700"
+      >
+        Search help articles
+      </label>
+      <input
+        id="help-article-search"
+        type="search"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder="Try “progress” or “offline”"
+        className="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+      />
+      <label
+        htmlFor="help-topic-filter"
+        className="mt-4 block text-sm font-semibold text-slate-700"
+      >
+        Filter by topic
+      </label>
+      <select
+        id="help-topic-filter"
+        value={topic}
+        onChange={(event) => setTopic(event.target.value)}
+        className="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 sm:w-auto"
+      >
+        <option value="all">All topics</option>
+        {topics.map((item) => (
+          <option key={item} value={item}>
+            {item}
+          </option>
+        ))}
+      </select>
+      <p className="sr-only" aria-live="polite">
+        {filteredArticles.length} help article
+        {filteredArticles.length === 1 ? "" : "s"} found.
+      </p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button
+          type="button"
+          disabled={filteredArticles.length === 0 || allExpanded}
+          onClick={() =>
+            setExpandedIds((current) => {
+              const next = new Set(current);
+              filteredArticles.forEach((article) => next.add(article.id));
+              return next;
+            })
+          }
+          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Expand all
+        </button>
+        <button
+          type="button"
+          disabled={filteredArticles.length === 0 || expandedIds.size === 0}
+          onClick={() =>
+            setExpandedIds((current) => {
+              const next = new Set(current);
+              filteredArticles.forEach((article) => next.delete(article.id));
+              return next;
+            })
+          }
+          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Collapse all
+        </button>
+      </div>
+      <div className="mt-4 space-y-3">
+        {filteredArticles.length > 0 ? (
+          filteredArticles.map((article) => (
+            <details
+              key={article.id}
+              id={article.id}
+              open={expandedIds.has(article.id)}
+              onToggle={(event) => {
+                const isOpen = event.currentTarget.open;
+                setExpandedIds((current) => {
+                  if (current.has(article.id) === isOpen) {
+                    return current;
+                  }
+                  const next = new Set(current);
+                  if (isOpen) {
+                    next.add(article.id);
+                  } else {
+                    next.delete(article.id);
+                  }
+                  return next;
+                });
+              }}
+              className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+            >
+              <summary className="flex cursor-pointer list-none items-start gap-3 font-bold text-slate-900 marker:hidden">
+                <span className="flex-1">{article.question}</span>
+                <span
+                  aria-hidden="true"
+                  className="text-lg leading-5 text-emerald-700 transition group-open:rotate-45"
+                >
+                  +
+                </span>
+              </summary>
+              <p className="mt-3 text-sm leading-6 text-slate-600">
+                {article.answer}
+              </p>
+              <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                {article.category}
+              </p>
+            </details>
+          ))
+        ) : (
+          <p className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-8 text-center text-sm text-slate-600">
+            No help articles match the current search and topic filters.
+          </p>
+        )}
+      </div>
+    </>
+  );
+}

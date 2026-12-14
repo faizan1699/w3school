@@ -15,6 +15,12 @@ export default function Error() {
       >
         Back to home
       </Link>
+      <Link
+        href="/help"
+        className="mt-4 text-sm font-semibold text-emerald-700 underline hover:text-emerald-800"
+      >
+        Visit the help center
+      </Link>
     </main>
   );
 }

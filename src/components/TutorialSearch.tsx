@@ -2,6 +2,7 @@
 
 import { FormEvent, KeyboardEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Search } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { QUIZZES_BY_LANGUAGE } from "@/data/quizzes";
@@ -408,13 +409,22 @@ export default function TutorialSearch({
                 </button>
               ))
             ) : (
-              <p className="px-3 py-4 text-sm text-slate-600">
-                No{" "}
-                {filter === "all"
-                  ? "results"
-                  : `${RESULT_KIND_LABELS[filter].toLowerCase()} results`}{" "}
-                found for “{query.trim()}”.
-              </p>
+              <div className="px-3 py-4 text-sm text-slate-600">
+                <p>
+                  No{" "}
+                  {filter === "all"
+                    ? "results"
+                    : `${RESULT_KIND_LABELS[filter].toLowerCase()} results`}{" "}
+                  found for “{query.trim()}”.
+                </p>
+                <Link
+                  href="/help"
+                  onClick={() => setQuery("")}
+                  className="mt-2 inline-flex font-semibold text-emerald-700 hover:text-emerald-800"
+                >
+                  Visit the help center
+                </Link>
+              </div>
             )}
           </div>
         </div>

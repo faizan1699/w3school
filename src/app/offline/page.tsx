@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CloudOff, Home } from "lucide-react";
+import { CircleHelp, CloudOff, Home } from "lucide-react";
 import ContentCard from "@/components/lesson/ContentCard";
 import OfflineManager from "@/components/OfflineManager";
 
@@ -33,6 +33,13 @@ export default function OfflinePage() {
           >
             <Home aria-hidden="true" className="h-4 w-4" />
             Go to home
+          </Link>
+          <Link
+            href="/help"
+            className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-800"
+          >
+            <CircleHelp aria-hidden="true" className="h-4 w-4" />
+            Help center
           </Link>
         </div>
         <OfflineManager />
