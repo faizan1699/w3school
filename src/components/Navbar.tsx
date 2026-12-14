@@ -12,6 +12,7 @@ import {
   Clipboard,
   Code,
   Compass,
+  CircleHelp,
   Menu,
   X,
 } from "lucide-react";
@@ -31,6 +32,7 @@ const primaryLinks = [
 const learningLinks = [
   { href: "/reports", label: "Reports", icon: Clipboard },
   { href: "/bookmarks", label: "Saved lessons", icon: Bookmark },
+  { href: "/help", label: "Help", icon: CircleHelp },
 ];
 
 function Navbar() {
