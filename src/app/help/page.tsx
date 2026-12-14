@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, CircleHelp } from "lucide-react";
 import { HELP_ARTICLES } from "@/data/help";
 import HelpArticleSearch from "@/components/HelpArticleSearch";
+import { AUTHOR } from "@/data/author";
 
 export const metadata: Metadata = {
   title: "Help center",
@@ -42,6 +43,40 @@ export default function HelpPage() {
           Common questions
         </h2>
         <HelpArticleSearch articles={HELP_ARTICLES} />
+      </section>
+
+      <section
+        aria-labelledby="contact-support-heading"
+        className="mt-9 rounded-3xl border border-emerald-100 bg-emerald-50 p-6 sm:p-8"
+      >
+        <h2
+          id="contact-support-heading"
+          className="text-xl font-extrabold text-slate-900"
+        >
+          Still need help?
+        </h2>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-700">
+          Contact the maintainer by email or report a reproducible problem on
+          GitHub. Please do not include passwords, tokens, or other private
+          information in a report.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <a
+            href={`mailto:${AUTHOR.email}?subject=${encodeURIComponent("W3Schools Learning Platform support")}`}
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-800"
+          >
+            Email support
+            <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </a>
+          <a
+            href={`${AUTHOR.repo}/issues/new`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-bold text-emerald-800 transition hover:border-emerald-400"
+          >
+            Report an issue
+          </a>
+        </div>
       </section>
     </main>
   );
