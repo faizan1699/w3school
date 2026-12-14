@@ -81,6 +81,7 @@ function Footer() {
               <li><Link href="/reports" className="transition hover:text-emerald-700">Learning reports</Link></li>
               <li><Link href="/progress" className="transition hover:text-emerald-700">Learning progress</Link></li>
               <li><Link href="/bookmarks" className="transition hover:text-emerald-700">Saved lessons</Link></li>
+              <li><Link href="/help" className="transition hover:text-emerald-700">Help center</Link></li>
             </ul>
           </div>
 
