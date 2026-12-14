@@ -10,6 +10,7 @@ export default function HelpArticleSearch({
 }) {
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState("all");
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const normalizedQuery = query.trim().toLowerCase();
   const topics = useMemo(
     () => [...new Set(articles.map((article) => article.category))].sort(),
@@ -31,6 +32,9 @@ export default function HelpArticleSearch({
           : articles.filter((article) => article.category === topic),
     [articles, normalizedQuery, topic],
   );
+  const allExpanded =
+    filteredArticles.length > 0 &&
+    filteredArticles.every((article) => expandedIds.has(article.id));
 
   return (
     <>
@@ -71,12 +75,58 @@ export default function HelpArticleSearch({
         {filteredArticles.length} help article
         {filteredArticles.length === 1 ? "" : "s"} found.
       </p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button
+          type="button"
+          disabled={filteredArticles.length === 0 || allExpanded}
+          onClick={() =>
+            setExpandedIds((current) => {
+              const next = new Set(current);
+              filteredArticles.forEach((article) => next.add(article.id));
+              return next;
+            })
+          }
+          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Expand all
+        </button>
+        <button
+          type="button"
+          disabled={filteredArticles.length === 0 || expandedIds.size === 0}
+          onClick={() =>
+            setExpandedIds((current) => {
+              const next = new Set(current);
+              filteredArticles.forEach((article) => next.delete(article.id));
+              return next;
+            })
+          }
+          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Collapse all
+        </button>
+      </div>
       <div className="mt-4 space-y-3">
         {filteredArticles.length > 0 ? (
           filteredArticles.map((article) => (
             <details
               key={article.id}
               id={article.id}
+              open={expandedIds.has(article.id)}
+              onToggle={(event) => {
+                const isOpen = event.currentTarget.open;
+                setExpandedIds((current) => {
+                  if (current.has(article.id) === isOpen) {
+                    return current;
+                  }
+                  const next = new Set(current);
+                  if (isOpen) {
+                    next.add(article.id);
+                  } else {
+                    next.delete(article.id);
+                  }
+                  return next;
+                });
+              }}
               className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
             >
               <summary className="flex cursor-pointer list-none items-start gap-3 font-bold text-slate-900 marker:hidden">
