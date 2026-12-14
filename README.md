@@ -26,6 +26,7 @@ If you clone or fork this project, please keep the author credit, GitHub link, a
 - **Quizzes and certificates**: A server-scored assessment for every path, with a 75% passing score and a shareable certificate verification page.
 - **Learning reports**: Lesson progress in the current browser and cloud-saved quiz attempts.
 - **Offline/PWA support**: Service worker caching, install prompt, offline banner, and cached learning assets.
+- **Learner help center**: Search and filter common support articles, expand answers, and contact the maintainer or report an issue.
 - **Feature workflow**: Changes are isolated on feature branches, merged into `staging`, then integrated into `main`.
 
 ---
@@ -123,13 +124,15 @@ The app degrades gracefully if a free API is unavailable: the course list and fa
 
 ```text
 src/
-  app/                 Next.js App Router pages and API routes
+  app/                 Next.js App Router pages and API routes, including /help
   components/
     code/              Playground editor, toolbar, and result panels
     home/              Home page sections and categorized paths
     lesson/            Lesson rendering and navigation
     student/           Student hub cards, methods, courses, articles
+    HelpArticleSearch.tsx Searchable, topic-filtered help articles
   data/
+    help.ts            Common support questions and answers
     tutorials/         Tutorial chapters, advanced topics, and helpers
     author.ts          Author attribution and contact details
     languages.ts       Learning paths and category metadata
