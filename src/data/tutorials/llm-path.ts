@@ -77,4 +77,32 @@ export const LLM_ENGINEERING_CHAPTERS = createChapters([
       },
     ],
   },
+  {
+  "id": "llm-fine-tuning-eval",
+  "title": "LLM Fine-Tuning & Evaluation",
+  "section": "LLM Engineering Tutorial",
+  "summary": "Adapt pretrained language models with focused datasets and measure quality with repeatable evaluation suites.",
+  "sections": [
+    {
+      "heading": "Fine-tuning, evaluation sets, and guardrails",
+      "description": [
+        "Fine-tuning updates a pretrained model on task-specific input and output pairs so its style and behavior match your domain.",
+        "Keep a held-out evaluation set and compare every model version on the same prompts, scoring rubric, and safety checks.",
+        "Measure both automated metrics such as exact match and human review for helpfulness, factuality, and harmful output."
+      ],
+      "code": "examples = [\n    {\"prompt\": \"Classify: I love this course!\", \"label\": \"positive\"},\n    {\"prompt\": \"Classify: The video was confusing.\", \"label\": \"negative\"},\n]\n\ndef evaluate(model, test_set):\n    correct = 0\n    for item in test_set:\n        prediction = model.classify(item[\"prompt\"])\n        correct += int(prediction == item[\"label\"])\n    return correct / len(test_set)\n\nprint(round(evaluate(model, examples), 2))",
+      "output": "1.0",
+      "notes": [
+        "Start with prompt engineering and retrieval before investing in fine-tuning.",
+        "Log model version, prompt template, and evaluation scores together so regressions are easy to trace."
+      ],
+      "exercise": {
+        "question": "Which process adapts a pretrained model to a task with labeled examples?",
+        "codeSnippet": "# ___ updates model weights using task examples",
+        "correctAnswer": "fine-tuning",
+        "hint": "The term combines fine with tuning."
+      }
+    }
+  ]
+},
 ]);

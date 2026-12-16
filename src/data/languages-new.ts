@@ -132,7 +132,7 @@ export const NEW_LANGUAGES: LanguageInfo[] = [
     status: "completed",
     badge: "AI Path",
     defaultChapter: "llm-intro",
-    chaptersCount: 2,
+    chaptersCount: 3,
     category: "ai",
     level: "Advanced",
     advancedTopics: ["RAG", "Evaluation", "Prompt security"],
