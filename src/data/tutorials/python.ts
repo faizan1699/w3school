@@ -417,5 +417,33 @@ export const PYTHON_CHAPTERS: Chapter[] = [
         ]
       }
     ]
+  }),
+  createChapter({
+    id: "python-modules",
+    title: "Python Modules & Packages",
+    section: "Python Tutorial",
+    summary: "Organize reusable code into modules and packages, and import only the names you need.",
+    sections: [
+      {
+        heading: "Importing and creating modules",
+        description: [
+          "A module is a Python file containing functions, classes, and variables. Save one as tools.py and import it from another file.",
+          "Use from module import name to bring in specific members, or import module to keep the module namespace.",
+          "A package is a folder with an __init__.py file that groups related modules."
+        ],
+        code: `# tools.py\ndef greet(name):\n    return "Hello, " + name\n\n# main.py\nimport math\nfrom tools import greet\n\nprint(math.sqrt(81))\nprint(greet("Ada"))`,
+        output: "9.0\nHello, Ada",
+        notes: [
+          "Guard script-only code with if __name__ == \"__main__\": so imports do not run it accidentally.",
+          "Avoid wildcard imports such as from tools import * because they hide where names come from."
+        ],
+        exercise: {
+          question: "Which keyword loads a Python module or package?",
+          codeSnippet: "___ math\nprint(math.sqrt(16))",
+          correctAnswer: "import",
+          hint: "It appears at the top of the file."
+        }
+      }
+    ]
   })
 ];
