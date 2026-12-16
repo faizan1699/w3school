@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, Trash2 } from "lucide-react";
+import { Copy, Download, Trash2 } from "lucide-react";
 
 const NOTE_LIMIT = 5000;
 
@@ -44,6 +44,18 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
     anchor.remove();
     URL.revokeObjectURL(url);
     setSaveStatus("Notes downloaded.");
+  }
+
+  async function copyNotes() {
+    if (!note.trim()) {
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(note);
+      setSaveStatus("Notes copied to your clipboard.");
+    } catch {
+      setSaveStatus("Notes could not be copied from this browser.");
+    }
   }
 
   function clearNotes() {
@@ -98,6 +110,15 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
         >
           <Download aria-hidden="true" className="h-3.5 w-3.5" />
           Download notes
+        </button>
+        <button
+          type="button"
+          onClick={() => void copyNotes()}
+          disabled={!hasLoaded || !note.trim()}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+          Copy notes
         </button>
         <button
           type="button"
