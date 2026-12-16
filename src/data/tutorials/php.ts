@@ -1,4 +1,5 @@
 import { Chapter } from "@/types/tutorial";
+import { createChapter } from "./helpers";
 
 export const PHP_CHAPTERS: Chapter[] = [
   {
@@ -136,4 +137,32 @@ export const PHP_CHAPTERS: Chapter[] = [
       },
     ],
   },
+  createChapter({
+    id: "php-sessions-security",
+    title: "PHP Sessions & Input Safety",
+    section: "PHP Tutorial",
+    summary: "Keep users signed in with sessions, hash passwords correctly, and escape output to prevent common web attacks.",
+    sections: [
+      {
+        heading: "Sessions, passwords, and output escaping",
+        description: [
+          "Call session_start() before any output to store small pieces of user state in the session.",
+          "Store password hashes with password_hash() and verify them with password_verify(), never plain text.",
+          "Escape untrusted values with htmlspecialchars() before printing them into HTML to prevent cross-site scripting."
+        ],
+        code: `<?php\nsession_start();\n\n$_SESSION["user"] = "Ada";\n$name = htmlspecialchars($_SESSION["user"], ENT_QUOTES, "UTF-8");\n$hash = password_hash("secret123", PASSWORD_DEFAULT);\n\necho "Welcome, " . $name;\necho password_verify("secret123", $hash) ? " - verified" : " - invalid";\n?>`,
+        output: "Welcome, Ada - verified",
+        notes: [
+          "Regenerate the session ID after login with session_regenerate_id(true) to reduce session fixation risk.",
+          "Use prepared statements with bound parameters for database queries that include user input."
+        ],
+        exercise: {
+          question: "Which function starts or resumes a PHP session?",
+          codeSnippet: "<?php\n___();\n$_SESSION[\"user\"] = \"Ada\";\n?>",
+          correctAnswer: "session_start",
+          hint: "The name combines session and start."
+        }
+      }
+    ]
+  })
 ];
