@@ -115,7 +115,7 @@ export const NEW_LANGUAGES: LanguageInfo[] = [
     status: "completed",
     badge: "AI Path",
     defaultChapter: "ai-intro",
-    chaptersCount: 2,
+    chaptersCount: 3,
     category: "ai",
     level: "Beginner",
     advancedTopics: ["Search and planning", "Neural networks", "AI ethics"],
