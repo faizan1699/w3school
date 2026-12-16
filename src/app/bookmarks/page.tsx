@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Bookmark, BookmarkX, Search, X } from "lucide-react";
+import { ArrowRight, Bookmark, BookmarkX, Download, Search, X } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import { useLearningState } from "@/components/LearningStateProvider";
@@ -26,6 +26,30 @@ export default function BookmarksPage() {
       .toLowerCase()
       .includes(normalizedQuery),
   );
+
+  function handleExportBookmarks() {
+    if (visibleLessons.length === 0) {
+      return;
+    }
+    const escapeCsv = (value: string) => '"' + value.replaceAll('"', '""') + '"';
+    const rows = [["Language", "Lesson", "Section", "URL"]];
+    for (const { chapter, language } of visibleLessons) {
+      rows.push([
+        language.name,
+        chapter.title,
+        chapter.section,
+        "/tutorials/" + language.slug + "/" + chapter.slug,
+      ]);
+    }
+    const csv = rows.map((row) => row.map(escapeCsv).join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "w3school-saved-lessons-" + new Date().toISOString().slice(0, 10) + ".csv";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
@@ -71,9 +95,20 @@ export default function BookmarksPage() {
               </button>
             ) : null}
           </label>
-          <p className="mt-2 px-1 text-xs font-semibold text-slate-500" aria-live="polite">
-            Showing {visibleLessons.length} of {savedLessons.length} saved lessons
-          </p>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1">
+            <p className="text-xs font-semibold text-slate-500" aria-live="polite">
+              Showing {visibleLessons.length} of {savedLessons.length} saved lessons
+            </p>
+            <button
+              type="button"
+              onClick={handleExportBookmarks}
+              disabled={visibleLessons.length === 0}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Download aria-hidden="true" className="h-3.5 w-3.5" />
+              Export CSV
+            </button>
+          </div>
         </div>
       ) : null}
 
