@@ -1,4 +1,5 @@
 import { Chapter } from "@/types/tutorial";
+import { createChapter } from "./helpers";
 
 export const C_CHAPTERS: Chapter[] = [
   {
@@ -136,4 +137,32 @@ export const C_CHAPTERS: Chapter[] = [
       },
     ],
   },
+  createChapter({
+    id: "c-memory-management",
+    title: "C Dynamic Memory Management",
+    section: "C Tutorial",
+    summary: "Allocate heap memory with malloc and calloc, check allocation results, and release memory with free to avoid leaks.",
+    sections: [
+      {
+        heading: "Allocating and freeing heap memory",
+        description: [
+          "The standard library functions malloc and calloc reserve memory at runtime from the heap.",
+          "Always check whether the returned pointer is NULL before using the memory.",
+          "Every successful allocation must have a matching free call to avoid memory leaks."
+        ],
+        code: `#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int *scores = malloc(3 * sizeof(int));\n    if (scores == NULL) {\n        return 1;\n    }\n    scores[0] = 90;\n    scores[1] = 85;\n    scores[2] = 92;\n    printf("%d\\n", scores[1]);\n    free(scores);\n    scores = NULL;\n    return 0;\n}`,
+        output: "85",
+        notes: [
+          "calloc initializes allocated bytes to zero, while malloc leaves them uninitialized.",
+          "Setting a pointer to NULL after free helps prevent accidental use-after-free bugs."
+        ],
+        exercise: {
+          question: "Which function releases memory allocated with malloc?",
+          codeSnippet: "int *values = malloc(10 * sizeof(int));\n___ (values);",
+          correctAnswer: "free",
+          hint: "It returns the memory to the heap."
+        }
+      }
+    ]
+  })
 ];

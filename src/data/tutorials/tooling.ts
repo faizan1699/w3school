@@ -79,6 +79,33 @@ export const BASH_CHAPTERS = createChapters([
       },
     ],
   },
+  {
+    id: "bash-text-processing",
+    title: "Bash Text Processing",
+    section: "Bash Advanced Topics",
+    summary: "Search, transform, and summarize text files with grep, sed, awk, and Unix pipes.",
+    sections: [
+      {
+        heading: "Searching and reshaping text",
+        description: [
+          "grep prints lines that match a pattern, sed edits text as it streams, and awk works with columns and fields.",
+          "These tools are designed to be combined with pipes so each command performs one small transformation."
+        ],
+        code: `printf "ada:92\\nlinus:78\\ndennis:85\\n" > scores.txt\\ngrep -v "78" scores.txt | awk -F: '{ print $1 }'\\nsed 's/ada/Ada/' scores.txt | head -n 1`,
+        output: "ada\\ndennis\\nAda:92",
+        notes: [
+          "Use cut -d: -f1 to extract the first colon-separated field without awk.",
+          "Add the -i flag to grep only when you want a case-insensitive search."
+        ],
+        exercise: {
+          question: "Which command searches text files for lines matching a pattern?",
+          codeSnippet: "___ -n \"error\" app.log",
+          correctAnswer: "grep",
+          hint: "It is one of the most common Unix text tools."
+        }
+      },
+    ],
+  },
 ]);
 
 export const POWERSHELL_CHAPTERS = createChapters([
@@ -155,6 +182,39 @@ export const POWERSHELL_CHAPTERS = createChapters([
           correctAnswer: "Stop",
           hint: "It is the opposite of Continue.",
         },
+      },
+    ],
+  },
+  {
+    id: "powershell-functions-modules",
+    title: "PowerShell Functions & Modules",
+    section: "PowerShell Advanced Topics",
+    summary: "Package reusable logic in functions with parameters, then organize and share functions as modules.",
+    sections: [
+      {
+        heading: "Writing reusable functions and modules",
+        description: [
+          "A function groups commands under a Verb-Noun name. Use param() to declare named, typed parameters with optional defaults.",
+          "Save related functions in a .psm1 module file and load them with Import-Module.",
+          "Use Export-ModuleMember when a module should expose only its public commands."
+        ],
+        code: `function Get-Greeting {
+  param([string]$Name = "learner")
+  return "Hello, $Name"
+}
+
+Get-Greeting -Name "Ada"`,
+        output: "Hello, Ada",
+        notes: [
+          "Approved verbs such as Get, Set, New, and Remove make commands easier to discover.",
+          "Use [CmdletBinding()] to add common parameters and advanced function behavior."
+        ],
+        exercise: {
+          question: "Which keyword declares a PowerShell function?",
+          codeSnippet: '___ Get-Greeting { param([string]$Name); "Hello, $Name" }',
+          correctAnswer: "function",
+          hint: "It precedes the Verb-Noun name."
+        }
       },
     ],
   },

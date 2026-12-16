@@ -1,4 +1,5 @@
 import { Chapter } from "@/types/tutorial";
+import { createChapter } from "./helpers";
 
 export const RUBY_CHAPTERS: Chapter[] = [
   {
@@ -136,4 +137,49 @@ export const RUBY_CHAPTERS: Chapter[] = [
       },
     ],
   },
+  createChapter({
+    id: "ruby-blocks-modules",
+    title: "Ruby Blocks & Modules",
+    section: "Ruby Tutorial",
+    summary: "Pass behavior into methods with blocks, yield values cleanly, and share reusable behavior with modules.",
+    sections: [
+      {
+        heading: "Blocks, yield, and mixins",
+        description: [
+          "A block is a chunk of code passed to a method. Methods call it with yield or capture it explicitly with an ampersand parameter.",
+          "Modules group methods and constants. Including a module adds its instance methods to a class as a mixin.",
+          "Prefer each and other iterators over manual index loops when working with collections."
+        ],
+        code: `module Greetable
+  def greeting
+    "Hello, #{name}"
+  end
+end
+
+class Student
+  include Greetable
+  attr_reader :name
+
+  def initialize(name)
+    @name = name
+  end
+end
+
+student = Student.new("Ada")
+puts student.greeting
+[1, 2, 3].each { |number| print number * 2, " " }`,
+        output: "Hello, Ada\n2 4 6 ",
+        notes: [
+          "Use do...end for multi-line blocks and braces for short single-line blocks.",
+          "Module methods defined with self can be called directly without including the module."
+        ],
+        exercise: {
+          question: "Which keyword runs the block passed to a Ruby method?",
+          codeSnippet: "def twice\n  ___ * 2\nend",
+          correctAnswer: "yield",
+          hint: "It hands control to the caller's block."
+        }
+      }
+    ]
+  })
 ];

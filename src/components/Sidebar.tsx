@@ -4,7 +4,7 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Chapter } from "@/types/tutorial";
-import { Bookmark, CheckCircle2, ChevronRight } from "lucide-react";
+import { Bookmark, CheckCircle2, ChevronRight, Search, X } from "lucide-react";
 import { useLearningState } from "@/components/LearningStateProvider";
 
 interface SidebarProps {
@@ -16,13 +16,23 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
   const pathname = usePathname();
   const { bookmarkedChapters, completedChapters } = useLearningState();
   const [showSavedOnly, setShowSavedOnly] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const visibleChapters = useMemo(
     () =>
-      showSavedOnly
-        ? chapters.filter((chapter) => bookmarkedChapters.has(chapter.slug))
-        : chapters,
-    [bookmarkedChapters, chapters, showSavedOnly],
+      chapters.filter((chapter) => {
+        const matchesSaved =
+          !showSavedOnly || bookmarkedChapters.has(chapter.slug);
+        const matchesQuery =
+          !normalizedQuery ||
+          [chapter.title, chapter.section, chapter.summary]
+            .join(" ")
+            .toLowerCase()
+            .includes(normalizedQuery);
+        return matchesSaved && matchesQuery;
+      }),
+    [bookmarkedChapters, chapters, normalizedQuery, showSavedOnly],
   );
 
   // Group chapters by section
@@ -71,13 +81,41 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
           />
           {showSavedOnly ? "Showing saved lessons" : "Show saved only"}
         </button>
+        <div className="relative mt-2">
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+          />
+          <label className="sr-only" htmlFor={`sidebar-search-${languageSlug}`}>
+            Search {languageSlug} chapters
+          </label>
+          <input
+            id={`sidebar-search-${languageSlug}`}
+            type="search"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            placeholder="Search chapters..."
+            className="w-full rounded-xl border border-white/70 bg-white/70 py-2 pl-8 pr-8 text-xs text-slate-700 placeholder:text-slate-400 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+          />
+          {searchQuery ? (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              aria-label="Clear chapter search"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            >
+              <X aria-hidden="true" className="h-3 w-3" />
+            </button>
+          ) : null}
+        </div>
       </div>
 
       <div className="space-y-6">
-        {showSavedOnly && visibleChapters.length === 0 && (
+        {visibleChapters.length === 0 && (showSavedOnly || normalizedQuery) && (
           <p className="rounded-xl border border-amber-100 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
-            No saved lessons in this tutorial yet. Open a lesson and choose
-            Save lesson to add it here.
+            {showSavedOnly && !normalizedQuery
+              ? "No saved lessons in this tutorial yet. Open a lesson and choose Save lesson to add it here."
+              : `No chapters match "${searchQuery.trim()}".`}
           </p>
         )}
         {Object.entries(sections).map(([sectionTitle, sectionChapters]) => (
