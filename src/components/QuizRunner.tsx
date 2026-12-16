@@ -179,6 +179,17 @@ export default function QuizRunner({
     }
   }
 
+  function clearAnswers() {
+    if (result || Object.keys(answers).length === 0 || isSubmitting) {
+      return;
+    }
+    setAnswers({});
+    setError(null);
+    setDraftStatus("Answers cleared. Select your answers again when ready.");
+    setAttemptStartedAt(Date.now());
+    setElapsedSeconds(0);
+  }
+
   function retryQuiz() {
     setAnswers({});
     setResult(null);
@@ -301,6 +312,16 @@ export default function QuizRunner({
           <p className="sr-only" role="status" aria-live="polite">
             {answeredCount} of {quiz.questions.length} questions answered.
           </p>
+          {!result ? (
+            <button
+              type="button"
+              onClick={clearAnswers}
+              disabled={answeredCount === 0 || isSubmitting}
+              className="mt-3 text-xs font-bold text-slate-500 underline-offset-2 transition hover:text-red-700 hover:underline disabled:cursor-default disabled:no-underline disabled:opacity-50"
+            >
+              Clear all answers
+            </button>
+          ) : null}
         </div>
 
         {draftStatus && (
