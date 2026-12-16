@@ -10,6 +10,25 @@ function isBrowser(): boolean {
   return typeof window !== "undefined" && typeof localStorage !== "undefined";
 }
 
+export function clearLearningProgress(): number {
+  if (!isBrowser()) {
+    return 0;
+  }
+
+  let removed = 0;
+  for (const key of [
+    "w3school.completed-chapters",
+    "w3school.completion-history",
+    "w3school.recent-chapters",
+  ]) {
+    if (localStorage.getItem(key) !== null) {
+      localStorage.removeItem(key);
+      removed += 1;
+    }
+  }
+  return removed;
+}
+
 export function exportLearningData(): LearningDataExport {
   const entries: Record<string, string> = {};
 

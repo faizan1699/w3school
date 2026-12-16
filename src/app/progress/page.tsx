@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, useMemo } from "react";
-import { ArrowRight, CheckCircle2, Circle, Download, FileSpreadsheet, Flame, Trophy, Upload } from "lucide-react";
+import { ArrowRight, CheckCircle2, Circle, Download, FileSpreadsheet, Flame, Trash2, Trophy, Upload } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import AchievementsSection from "@/components/AchievementsSection";
@@ -10,7 +10,7 @@ import { useLearningState } from "@/components/LearningStateProvider";
 import NextLessonCard from "@/components/NextLessonCard";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { getAchievements } from "@/lib/achievements";
-import { exportLearningData, importLearningData } from "@/lib/learning-data";
+import { clearLearningProgress, exportLearningData, importLearningData } from "@/lib/learning-data";
 import { getNextLesson } from "@/lib/next-lesson";
 
 export default function ProgressPage() {
@@ -181,8 +181,20 @@ export default function ProgressPage() {
     }
   };
 
+  const handleResetProgress = () => {
+    if (
+      !window.confirm(
+        "Reset completed lessons and recent history? Bookmarks and notes will stay.",
+      )
+    ) {
+      return;
+    }
+    clearLearningProgress();
+    window.location.reload();
+  };
+
   return (
-    <main className="mx-auto max-w-6xl px-4 py-12 sm:py-16">
+    <main className="mx-auto max-w-6xl px-4 py-12 sm:px-16">
       <header className="mb-10 rounded-3xl bg-slate-950 p-7 text-white sm:p-10">
         <div className="flex items-center gap-3 text-emerald-300">
           <Trophy className="h-6 w-6" />
@@ -388,6 +400,15 @@ export default function ProgressPage() {
           >
             <FileSpreadsheet aria-hidden="true" className="h-4 w-4" />
             Export CSV
+          </button>
+          <button
+            type="button"
+            onClick={handleResetProgress}
+            disabled={!hasLoaded || (completedCount === 0 && completionHistory.length === 0)}
+            className="inline-flex items-center gap-2 rounded-2xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 transition hover:border-red-300 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <Trash2 aria-hidden="true" className="h-4 w-4" />
+            Reset progress
           </button>
           <button
             type="button"
