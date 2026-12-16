@@ -77,6 +77,50 @@ export const REACT_CHAPTERS = createChapters([
       },
     ],
   },
+  {
+    id: "react-custom-hooks",
+    title: "React Custom Hooks",
+    section: "React Advanced Topics",
+    summary: "Extract reusable stateful logic into custom hooks that start with the word use and compose built-in React hooks.",
+    sections: [
+      {
+        heading: "Sharing stateful logic between components",
+        description: [
+          "A custom hook is a regular JavaScript function whose name starts with use and that calls other hooks.",
+          "Custom hooks let components reuse logic without sharing state between them; each component gets its own copy of that state.",
+          "Always follow the Rules of Hooks: call hooks at the top level and only from React functions or other hooks."
+        ],
+        code: `import { useEffect, useState } from "react";
+
+function useWindowWidth() {
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const update = () => setWidth(window.innerWidth);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  return width;
+}
+
+function WidthBadge() {
+  const width = useWindowWidth();
+  return <span>Width: {width}px</span>;
+}`,
+        output: "Width: 1024px",
+        notes: [
+          "Return an object when a hook exposes several named values, or an array when order matters.",
+          "Extract repeated useEffect logic into a hook before duplicating it across several components."
+        ],
+        exercise: {
+          question: "Which built-in hook stores local state inside a custom hook?",
+          codeSnippet: "const [open, setOpen] = ___(false);",
+          correctAnswer: "useState",
+          hint: "It returns the current value and an updater function."
+        }
+      },
+    ],
+  },
 ]);
 
 export const NODE_CHAPTERS = createChapters([
