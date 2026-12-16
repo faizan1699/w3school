@@ -100,6 +100,14 @@ export default function ProgressPage() {
     1,
     ...weeklyActivity.map((day) => day.count),
   );
+  const bestDay = weeklyActivity.reduce<{
+    key: string;
+    label: string;
+    count: number;
+  } | null>(
+    (best, day) => (!best || day.count > best.count ? day : best),
+    null,
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dataMessage, setDataMessage] = useState<string | null>(null);
 
@@ -346,7 +354,11 @@ export default function ProgressPage() {
               Last 7 days
             </h2>
           </div>
-          <p className="text-xs text-slate-500">Lessons completed per day</p>
+          <p className="text-xs font-semibold text-slate-500">
+            {bestDay && bestDay.count > 0
+              ? `Best day: ${bestDay.label} (${bestDay.count} lesson${bestDay.count === 1 ? "" : "s"})`
+              : "Lessons completed per day"}
+          </p>
         </div>
         <div className="mt-5 grid grid-cols-7 gap-2">
           {weeklyActivity.map((day) => (
