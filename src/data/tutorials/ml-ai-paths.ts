@@ -184,4 +184,32 @@ export const ARTIFICIAL_INTELLIGENCE_CHAPTERS = createChapters([
       },
     ],
   },
+  {
+  "id": "ai-search-planning",
+  "title": "AI Search & Planning",
+  "section": "Artificial Intelligence Tutorial",
+  "summary": "Represent problem states as a graph and choose search or planning strategies that find valid paths to a goal.",
+  "sections": [
+    {
+      "heading": "Breadth-first search and heuristic search",
+      "description": [
+        "A search problem is defined by an initial state, a set of actions, a transition model, and a goal test.",
+        "Breadth-first search explores states level by level and finds the shortest path in unweighted graphs, but it can use a lot of memory.",
+        "A* search ranks frontier states with f(n) = g(n) + h(n), where h is an admissible heuristic that estimates the remaining cost."
+      ],
+      "code": "from collections import deque\n\ndef bfs(start, goal, neighbors):\n    queue = deque([[start]])\n    seen = {start}\n    while queue:\n        path = queue.popleft()\n        node = path[-1]\n        if node == goal:\n            return path\n        for nxt in neighbors[node]:\n            if nxt not in seen:\n                seen.add(nxt)\n                queue.append(path + [nxt])\n    return None\n\nprint(bfs(\"A\", \"D\", {\"A\": [\"B\", \"C\"], \"B\": [\"D\"], \"C\": [], \"D\": []}))",
+      "output": "['A', 'B', 'D']",
+      "notes": [
+        "Track visited states to avoid revisiting the same state in cyclic graphs.",
+        "Dijkstra's algorithm adds path costs to BFS-style frontier management for weighted graphs."
+      ],
+      "exercise": {
+        "question": "Which three-letter search explores states level by level in an unweighted graph?",
+        "codeSnippet": "queue = deque([start])  # ___ explores level by level",
+        "correctAnswer": "BFS",
+        "hint": "It abbreviates breadth-first search."
+      }
+    }
+  ]
+},
 ]);
