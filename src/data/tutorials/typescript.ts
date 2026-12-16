@@ -127,5 +127,33 @@ export const TYPESCRIPT_CHAPTERS: Chapter[] = [
         ]
       }
     ]
+  }),
+  createChapter({
+    id: "ts-modules-tooling",
+    title: "TypeScript Modules & Build Setup",
+    section: "TypeScript Tutorial",
+    summary: "Split TypeScript code across modules and configure the compiler for a reliable build.",
+    sections: [
+      {
+        heading: "Sharing code with modules and tsconfig",
+        description: [
+          "Use export to expose functions, types, and constants from a file. Import them with import { name } from \"./module\".",
+          "A tsconfig.json controls strictness, module resolution, and the output directory used by tsc.",
+          "Enable strict mode early so null checks and implicit any errors are caught during development."
+        ],
+        code: `// math.ts\nexport function double(value: number): number {\n  return value * 2;\n}\n\n// main.ts\nimport { double } from "./math";\n\nconst total: number = double(21);\nconsole.log(total);`,
+        output: "42",
+        notes: [
+          "Use type-only imports when a symbol exists only at compile time.",
+          "Run tsc --noEmit in continuous integration to type-check without producing files."
+        ],
+        exercise: {
+          question: "Which keyword makes a function available to other TypeScript files?",
+          codeSnippet: "___ function double(value: number) { return value * 2; }",
+          correctAnswer: "export",
+          hint: "It is the opposite of import."
+        }
+      }
+    ]
   })
 ];
