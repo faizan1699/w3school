@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Bookmark, BookmarkX } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, Bookmark, BookmarkX, Search, X } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import { useLearningState } from "@/components/LearningStateProvider";
@@ -11,10 +12,19 @@ export default function BookmarksPage() {
   const { bookmarkedChapters, hasLoaded, toggleChapterBookmark } =
     useLearningState();
   usePageTitle("Saved Lessons");
+  const [query, setQuery] = useState("");
+  const normalizedQuery = query.trim().toLowerCase();
   const savedLessons = AVAILABLE_LANGUAGES.flatMap((language) =>
     (TUTORIALS_BY_LANGUAGE[language.slug] ?? [])
       .filter((chapter) => bookmarkedChapters.has(chapter.slug))
       .map((chapter) => ({ chapter, language })),
+  );
+  const visibleLessons = savedLessons.filter(({ chapter, language }) =>
+    !normalizedQuery ||
+    [language.name, chapter.title, chapter.summary, chapter.section]
+      .join(" ")
+      .toLowerCase()
+      .includes(normalizedQuery),
   );
 
   return (
@@ -38,13 +48,54 @@ export default function BookmarksPage() {
         </p>
       </header>
 
+      {hasLoaded && savedLessons.length > 0 ? (
+        <div className="mb-6 rounded-2xl border border-white/70 bg-white/85 p-3 shadow-sm ring-1 ring-slate-900/5 backdrop-blur">
+          <label className="relative block">
+            <span className="sr-only">Search saved lessons</span>
+            <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search saved lessons by title, summary, or language..."
+              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+            />
+            {query ? (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Clear saved lesson search"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X aria-hidden="true" className="h-3.5 w-3.5" />
+              </button>
+            ) : null}
+          </label>
+          <p className="mt-2 px-1 text-xs font-semibold text-slate-500" aria-live="polite">
+            Showing {visibleLessons.length} of {savedLessons.length} saved lessons
+          </p>
+        </div>
+      ) : null}
+
       {!hasLoaded ? (
         <p className="rounded-3xl border border-white/70 bg-white/85 ring-1 ring-slate-900/5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] backdrop-blur p-6 text-sm text-slate-600">
           Loading your saved lessons…
         </p>
+      ) : savedLessons.length > 0 && visibleLessons.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
+          <Search className="mx-auto h-7 w-7 text-slate-400" />
+          <h2 className="mt-3 font-bold text-slate-900">No saved lessons match.</h2>
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            className="mt-3 text-sm font-bold text-emerald-700 hover:underline"
+          >
+            Clear search
+          </button>
+        </div>
       ) : savedLessons.length > 0 ? (
         <ul className="grid gap-4 sm:grid-cols-2">
-          {savedLessons.map(({ chapter, language }) => (
+          {visibleLessons.map(({ chapter, language }) => (
             <li
               key={chapter.slug}
               className="flex items-start gap-4 rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur"
