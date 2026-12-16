@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Database, RefreshCw, Trash2 } from "lucide-react";
+import { Database, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 import { clearOfflineCaches, getOfflineCacheInfo } from "@/lib/offline-cache";
 
 function formatBytes(bytes: number): string {
@@ -26,6 +26,7 @@ export default function OfflineManager() {
     quota: number;
   } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [persistMessage, setPersistMessage] = useState<string | null>(null);
 
   const refresh = async () => {
     setBusy(true);
@@ -54,6 +55,27 @@ export default function OfflineManager() {
   useEffect(() => {
     void refresh();
   }, []);
+
+  const requestPersistence = async () => {
+    setBusy(true);
+    try {
+      if (!navigator.storage?.persist) {
+        setPersistMessage("Persistent storage is not supported in this browser.");
+        return;
+      }
+      const alreadyPersisted = await navigator.storage.persisted?.();
+      const granted = alreadyPersisted || (await navigator.storage.persist());
+      setPersistMessage(
+        granted
+          ? "Persistent storage is enabled for offline lessons."
+          : "The browser did not grant persistent storage.",
+      );
+    } catch {
+      setPersistMessage("Persistent storage could not be requested.");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const clear = async () => {
     setBusy(true);
@@ -128,6 +150,15 @@ export default function OfflineManager() {
         </button>
         <button
           type="button"
+          onClick={() => void requestPersistence()}
+          disabled={busy}
+          className="inline-flex items-center gap-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/80 px-3 py-2 text-xs font-bold text-emerald-800 shadow-sm backdrop-blur transition hover:border-emerald-300 disabled:cursor-wait disabled:opacity-60"
+        >
+          <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5" />
+          Persist storage
+        </button>
+        <button
+          type="button"
           onClick={() => void clear()}
           disabled={busy}
           className="inline-flex items-center gap-2 rounded-2xl border border-red-200/80 bg-red-50/80 px-3 py-2 text-xs font-bold text-red-700 shadow-sm backdrop-blur transition hover:border-red-300 disabled:cursor-wait disabled:opacity-60"
@@ -136,6 +167,11 @@ export default function OfflineManager() {
           Clear cache
         </button>
       </div>
+      {persistMessage ? (
+        <p role="status" aria-live="polite" className="text-xs font-semibold text-slate-600">
+          {persistMessage}
+        </p>
+      ) : null}
     </div>
   );
 }
