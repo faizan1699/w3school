@@ -8,8 +8,10 @@ import {
   Check,
   Copy,
   ExternalLink,
+  Search,
   Share2,
   ShieldCheck,
+  X,
 } from "lucide-react";
 import { copyText } from "@/lib/clipboard";
 import { getLearnerId } from "@/lib/learner-id";
@@ -115,6 +117,7 @@ export default function CertificateCenter({
     null,
   );
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [certificateQuery, setCertificateQuery] = useState("");
   const [actionMessage, setActionMessage] = useState<string | null>(null);
 
   const existingAttemptIds = new Set(
@@ -209,6 +212,24 @@ export default function CertificateCenter({
       isCurrent = false;
     };
   }, [initialAttemptId]);
+
+  const normalizedCertificateQuery = certificateQuery.trim().toLowerCase();
+  const filteredCertificates = certificates.filter((certificate) => {
+    const language = AVAILABLE_LANGUAGES.find(
+      (item) => item.slug === certificate.language,
+    );
+    return (
+      !normalizedCertificateQuery ||
+      [
+        language?.name ?? certificate.language,
+        certificate.learnerName,
+        certificate.certificateId,
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(normalizedCertificateQuery)
+    );
+  });
 
   async function handleIssue(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -484,8 +505,36 @@ export default function CertificateCenter({
         )}
 
         {certificates.length > 0 ? (
-          <ul className="mt-5 space-y-3">
-            {certificates.map((certificate) => {
+          <>
+            <div className="mt-4">
+              <label className="relative block">
+                <span className="sr-only">Search certificates</span>
+                <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="search"
+                  value={certificateQuery}
+                  onChange={(event) => setCertificateQuery(event.target.value)}
+                  placeholder="Search certificates by language, name, or ID..."
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                />
+                {certificateQuery ? (
+                  <button
+                    type="button"
+                    onClick={() => setCertificateQuery("")}
+                    aria-label="Clear certificate search"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  >
+                    <X aria-hidden="true" className="h-3.5 w-3.5" />
+                  </button>
+                ) : null}
+              </label>
+              <p className="mt-2 text-xs font-semibold text-slate-500" aria-live="polite">
+                Showing {filteredCertificates.length} of {certificates.length} certificates
+              </p>
+            </div>
+            {filteredCertificates.length > 0 ? (
+              <ul className="mt-5 space-y-3">
+                {filteredCertificates.map((certificate) => {
               const language = AVAILABLE_LANGUAGES.find(
                 (item) => item.slug === certificate.language,
               );
@@ -554,8 +603,14 @@ export default function CertificateCenter({
                   </div>
                 </li>
               );
-            })}
-          </ul>
+                })}
+              </ul>
+            ) : (
+              <p className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center text-sm text-slate-600">
+                No certificates match your search.
+              </p>
+            )}
+          </>
         ) : isLoading ? (
           <p className="mt-5 rounded-2xl bg-slate-50 p-4 text-sm text-slate-500">
             Loading certificates...
