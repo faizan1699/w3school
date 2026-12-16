@@ -1,4 +1,5 @@
 import { Chapter } from "@/types/tutorial";
+import { createChapter } from "./helpers";
 
 export const CSHARP_CHAPTERS: Chapter[] = [
   {
@@ -136,4 +137,32 @@ export const CSHARP_CHAPTERS: Chapter[] = [
       },
     ],
   },
+  createChapter({
+    id: "csharp-linq",
+    title: "C# LINQ Queries",
+    section: "C# Tutorial",
+    summary: "Query arrays, lists, and other collections with LINQ operators such as Where, Select, OrderBy, and Any.",
+    sections: [
+      {
+        heading: "Filtering and projecting collections",
+        description: [
+          "LINQ is available through the System.Linq namespace and works with any IEnumerable<T>.",
+          "Where filters a sequence, while Select transforms each item into a new shape.",
+          "LINQ queries are lazy: they run when you iterate the result or call ToList()."
+        ],
+        code: `using System;\nusing System.Linq;\n\nclass Program\n{\n    static void Main()\n    {\n        int[] scores = { 42, 78, 91, 65 };\n        var passed = scores\n            .Where(score => score >= 75)\n            .OrderByDescending(score => score)\n            .ToList();\n        Console.WriteLine(string.Join(", ", passed));\n    }\n}`,
+        output: "91, 78",
+        notes: [
+          "Use Any() to check whether at least one item matches and All() to check every item.",
+          "Call ToList() when you need to evaluate the query once and reuse the materialized results."
+        ],
+        exercise: {
+          question: "Which LINQ operator keeps only items that match a condition?",
+          codeSnippet: "var high = scores.___(score => score > 80);",
+          correctAnswer: "Where",
+          hint: "It filters a sequence."
+        }
+      }
+    ]
+  })
 ];
