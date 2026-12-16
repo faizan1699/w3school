@@ -12,6 +12,7 @@ interface ExercisePath {
   color: string;
   icon: string;
   level?: string;
+  defaultChapter: string;
   chapterCount: number;
 }
 
@@ -112,7 +113,7 @@ export default function ExerciseCatalog({ languages }: { languages: ExercisePath
                   Take quiz
                   <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                 </Link>
-                <Link href={"/tutorials/" + language.slug + "/" + language.slug + "-intro"} aria-label={"Review " + language.name + " lessons"} className="inline-flex items-center justify-center rounded-xl border border-slate-200 px-3 text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700">
+                <Link href={"/tutorials/" + language.slug + "/" + language.defaultChapter} aria-label={"Review " + language.name + " lessons"} className="inline-flex items-center justify-center rounded-xl border border-slate-200 px-3 text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700">
                   <BookOpen className="h-4 w-4" />
                 </Link>
               </div>

@@ -25,6 +25,7 @@ export default function ExercisesPage() {
     color: language.color,
     icon: language.icon,
     level: language.level,
+    defaultChapter: language.defaultChapter,
     chapterCount: TUTORIALS_BY_LANGUAGE[language.slug]?.length ?? 0,
   }));
 
