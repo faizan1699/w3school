@@ -179,5 +179,33 @@ export const RUST_CHAPTERS: Chapter[] = [
         ]
       }
     ]
-  })
+  }),
+  createChapter({
+  "id": "rust-modules-cargo",
+  "title": "Rust Modules, Crates & Cargo",
+  "section": "Rust Tutorial",
+  "summary": "Split Rust programs into modules and manage dependencies, builds, and tests with Cargo.",
+  "sections": [
+    {
+      "heading": "Organizing code with modules and Cargo",
+      "description": [
+        "A crate is a compilation unit. The crate root declares modules with mod, and each module can live inline or in its own file.",
+        "Making an item public with pub exposes it to parent modules and external users.",
+        "Cargo reads Cargo.toml to track the package name, edition, dependencies, and build profiles."
+      ],
+      "code": "mod math {\n    pub fn double(value: i32) -> i32 {\n        value * 2\n    }\n}\n\nfn main() {\n    let result = math::double(21);\n    println!(\"{}\", result);\n}",
+      "output": "42",
+      "notes": [
+        "Run cargo test to execute unit tests and integration tests in the tests directory.",
+        "Use cargo add to add dependencies from crates.io and update Cargo.toml automatically."
+      ],
+      "exercise": {
+        "question": "Which Cargo file records package metadata and dependencies?",
+        "codeSnippet": "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n\n# saved as ___",
+        "correctAnswer": "Cargo.toml",
+        "hint": "The file name combines Cargo with a TOML extension."
+      }
+    }
+  ]
+})
 ];
