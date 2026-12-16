@@ -1,4 +1,5 @@
 import { Chapter } from "@/types/tutorial";
+import { createChapter } from "./helpers";
 
 export const R_CHAPTERS: Chapter[] = [
   {
@@ -181,4 +182,32 @@ export const R_CHAPTERS: Chapter[] = [
       },
     ],
   },
+  createChapter({
+    id: "r-data-wrangling",
+    title: "R Data Wrangling with dplyr",
+    section: "R Tutorial",
+    summary: "Filter, sort, group, and summarize data frames with the dplyr verbs from the tidyverse.",
+    sections: [
+      {
+        heading: "Filtering and summarizing data",
+        description: [
+          "The dplyr package provides readable verbs such as filter(), arrange(), mutate(), group_by(), and summarise().",
+          "The pipe operator passes the result of one step into the next, so a data pipeline reads from top to bottom.",
+          "Set na.rm = TRUE in summary functions when missing values should be ignored."
+        ],
+        code: `library(dplyr)\n\nsales <- data.frame(region = c("North", "South", "North"), amount = c(120, 80, 150))\n\nsummary <- sales %>%\n  filter(amount >= 100) %>%\n  group_by(region) %>%\n  summarise(total = sum(amount), orders = n())\n\nprint(summary)`,
+        output: "region total orders\nNorth  270   2",
+        notes: [
+          "Use select() to keep only the columns needed for a report.",
+          "mutate() adds or replaces a column without changing the original data frame unless you assign it."
+        ],
+        exercise: {
+          question: "Which dplyr verb keeps only rows that meet a condition?",
+          codeSnippet: "sales %>%\n  ___ (amount >= 100)",
+          correctAnswer: "filter",
+          hint: "It works like a row-level WHERE clause."
+        }
+      }
+    ]
+  })
 ];
