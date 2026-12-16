@@ -9,6 +9,10 @@ export default function QuizQuestionNavigator({
   questions: PublicQuizQuestion[];
   answers: Record<string, number>;
 }) {
+  const unanswered = questions.filter(
+    (question) => answers[question.id] === undefined,
+  );
+
   function goToQuestion(questionId: string) {
     const question = document.getElementById(`quiz-question-${questionId}`);
     if (!question) {
@@ -24,9 +28,21 @@ export default function QuizQuestionNavigator({
 
   return (
     <div className="mt-4 border-t border-slate-100 pt-4 print:hidden">
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-        Jump to question
-      </p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          Jump to question
+        </p>
+        <button
+          type="button"
+          onClick={() => unanswered[0] && goToQuestion(unanswered[0].id)}
+          disabled={unanswered.length === 0}
+          className="text-[11px] font-bold text-emerald-700 transition hover:text-emerald-900 disabled:cursor-default disabled:text-slate-400"
+        >
+          {unanswered.length === 0
+            ? "All answered"
+            : "Next unanswered (" + unanswered.length + ")"}
+        </button>
+      </div>
       <div className="mt-2 grid grid-cols-5 gap-1.5">
         {questions.map((question, index) => {
           const answered = answers[question.id] !== undefined;
