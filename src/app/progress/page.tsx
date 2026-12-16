@@ -71,6 +71,35 @@ export default function ProgressPage() {
     weeklyGoal,
   });
   const nextLesson = getNextLesson(completedChapters, recentChapters);
+  const weeklyActivity = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate() - (6 - index),
+    );
+    const nextDate = new Date(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate() + 1,
+    );
+    const count = new Set(
+      completionHistory
+        .filter((record) => {
+          const completedAt = new Date(record.completedAt);
+          return completedAt >= date && completedAt < nextDate;
+        })
+        .map((record) => record.chapterPath),
+    ).size;
+    return {
+      key: date.toLocaleDateString("en-CA"),
+      label: date.toLocaleDateString(undefined, { weekday: "short" }),
+      count,
+    };
+  });
+  const maxDailyCount = Math.max(
+    1,
+    ...weeklyActivity.map((day) => day.count),
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dataMessage, setDataMessage] = useState<string | null>(null);
 
@@ -290,6 +319,41 @@ export default function ProgressPage() {
             Weekly goal reached. Great work!
           </p>
         )}
+      </section>
+
+      <section
+        aria-labelledby="weekly-activity-heading"
+        className="mb-8 rounded-3xl border border-emerald-100 bg-white p-5 shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] sm:p-6"
+      >
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+              Consistency
+            </p>
+            <h2 id="weekly-activity-heading" className="mt-1 text-lg font-bold text-slate-900">
+              Last 7 days
+            </h2>
+          </div>
+          <p className="text-xs text-slate-500">Lessons completed per day</p>
+        </div>
+        <div className="mt-5 grid grid-cols-7 gap-2">
+          {weeklyActivity.map((day) => (
+            <div key={day.key} className="flex flex-col items-center gap-1.5">
+              <div className="flex h-24 w-full items-end rounded-xl bg-emerald-50 p-1">
+                <div
+                  className="w-full rounded-lg bg-emerald-500 transition-all"
+                  style={{
+                    height: day.count
+                      ? `${Math.max(12, (day.count / maxDailyCount) * 100)}%`
+                      : "4px",
+                  }}
+                />
+              </div>
+              <span className="text-[11px] font-semibold text-slate-600">{day.label}</span>
+              <span className="text-[10px] tabular-nums text-slate-400">{day.count}</span>
+            </div>
+          ))}
+        </div>
       </section>
 
       <AchievementsSection achievements={achievements} />
