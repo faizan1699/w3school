@@ -134,6 +134,11 @@ export default function OfflineManager() {
                 }}
               />
             </div>
+            {storageEstimate.usage / storageEstimate.quota >= 0.8 ? (
+              <p className="mt-2 text-xs font-semibold text-amber-800">
+                Browser storage is over 80% full. Clear the offline cache or remove unused site data.
+              </p>
+            ) : null}
           </div>
         ) : null}
       </div>
