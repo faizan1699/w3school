@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowRight, Award, CheckCircle2, CircleHelp } from "lucide-react";
+import { ArrowRight, Award, CheckCircle2, CircleHelp, Copy } from "lucide-react";
 import { getLearnerId } from "@/lib/learner-id";
 import QuizQuestionNavigator from "@/components/QuizQuestionNavigator";
 import {
@@ -83,6 +83,7 @@ export default function QuizRunner({
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [draftReady, setDraftReady] = useState(false);
   const [draftStatus, setDraftStatus] = useState<string | null>(null);
+  const [copiedResult, setCopiedResult] = useState(false);
 
   const answeredCount = Object.keys(answers).length;
   const allQuestionsAnswered = answeredCount === quiz.questions.length;
@@ -190,7 +191,33 @@ export default function QuizRunner({
     setElapsedSeconds(0);
   }
 
+  async function copyResultSummary() {
+    if (!result) {
+      return;
+    }
+    const summary =
+      "W3Schools " +
+      languageName +
+      " quiz: " +
+      result.score +
+      "% (" +
+      result.correctCount +
+      "/" +
+      result.totalQuestions +
+      "), " +
+      (result.passed ? "passed" : "keep practicing") +
+      ".";
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopiedResult(true);
+      window.setTimeout(() => setCopiedResult(false), 2000);
+    } catch {
+      setCopiedResult(false);
+    }
+  }
+
   function retryQuiz() {
+    setCopiedResult(false);
     setAnswers({});
     setResult(null);
     setError(null);
@@ -384,6 +411,14 @@ export default function QuizRunner({
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => void copyResultSummary()}
+                    className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-slate-400"
+                  >
+                    <Copy className="h-4 w-4" />
+                    {copiedResult ? "Result copied" : "Copy result"}
+                  </button>
                   <button
                     type="button"
                     onClick={retryQuiz}
