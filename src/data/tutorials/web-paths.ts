@@ -200,4 +200,32 @@ export const NODE_CHAPTERS = createChapters([
       },
     ],
   },
+  {
+  "id": "node-fs-streams",
+  "title": "Node.js File System & Streams",
+  "section": "Node.js Tutorial",
+  "summary": "Read and write files with the node:fs module and process large data efficiently with streams.",
+  "sections": [
+    {
+      "heading": "Working with files and streams",
+      "description": [
+        "The node:fs/promises module provides async helpers such as readFile, writeFile, and mkdir.",
+        "Streams process data in chunks, which keeps memory usage low for large files and network responses.",
+        "Pipe a readable stream into a writable stream to copy or transform data without loading it all at once."
+      ],
+      "code": "const fs = require(\"node:fs\");\nconst { pipeline } = require(\"node:stream/promises\");\n\nasync function copy(source, target) {\n  await pipeline(\n    fs.createReadStream(source),\n    fs.createWriteStream(target),\n  );\n}\n\ncopy(\"large.log\", \"backup.log\");",
+      "output": "large.log is copied to backup.log in chunks.",
+      "notes": [
+        "Use path.join to build paths that work across operating systems.",
+        "Handle stream errors so failed copies do not leave file handles open."
+      ],
+      "exercise": {
+        "question": "Which built-in Node.js module provides file system functions?",
+        "codeSnippet": "const fs = require(\"node:___\");",
+        "correctAnswer": "fs",
+        "hint": "It is short for file system."
+      }
+    }
+  ]
+},
 ]);
