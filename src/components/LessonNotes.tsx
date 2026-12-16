@@ -11,6 +11,7 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
   const [canSave, setCanSave] = useState(false);
   const [saveStatus, setSaveStatus] = useState("Loading your notes...");
   const nearLimit = note.length >= NOTE_LIMIT * 0.9;
+  const wordCount = note.trim() ? note.trim().split(/\s+/).length : 0;
 
   useEffect(() => {
     try {
@@ -151,7 +152,7 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
           nearLimit ? "font-semibold text-amber-700" : "text-slate-500"
         }`}
       >
-        {note.length}/{NOTE_LIMIT}
+        {wordCount} word{wordCount === 1 ? "" : "s"} - {note.length}/{NOTE_LIMIT}
         {nearLimit ? " - approaching the limit" : ""}
       </p>
     </section>
