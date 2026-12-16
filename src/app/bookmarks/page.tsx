@@ -13,6 +13,7 @@ export default function BookmarksPage() {
     useLearningState();
   usePageTitle("Saved Lessons");
   const [query, setQuery] = useState("");
+  const [sortBy, setSortBy] = useState<"language" | "title">("language");
   const normalizedQuery = query.trim().toLowerCase();
   const savedLessons = AVAILABLE_LANGUAGES.flatMap((language) =>
     (TUTORIALS_BY_LANGUAGE[language.slug] ?? [])
@@ -25,6 +26,13 @@ export default function BookmarksPage() {
       .join(" ")
       .toLowerCase()
       .includes(normalizedQuery),
+  );
+
+  const orderedLessons = [...visibleLessons].sort((left, right) =>
+    sortBy === "title"
+      ? left.chapter.title.localeCompare(right.chapter.title)
+      : left.language.name.localeCompare(right.language.name) ||
+        left.chapter.title.localeCompare(right.chapter.title),
   );
 
   function handleExportBookmarks() {
@@ -99,6 +107,17 @@ export default function BookmarksPage() {
             <p className="text-xs font-semibold text-slate-500" aria-live="polite">
               Showing {visibleLessons.length} of {savedLessons.length} saved lessons
             </p>
+            <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+              Sort
+              <select
+                value={sortBy}
+                onChange={(event) => setSortBy(event.target.value as "language" | "title")}
+                className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none"
+              >
+                <option value="language">Language A-Z</option>
+                <option value="title">Lesson title A-Z</option>
+              </select>
+            </label>
             <button
               type="button"
               onClick={handleExportBookmarks}
@@ -130,7 +149,7 @@ export default function BookmarksPage() {
         </div>
       ) : savedLessons.length > 0 ? (
         <ul className="grid gap-4 sm:grid-cols-2">
-          {visibleLessons.map(({ chapter, language }) => (
+          {orderedLessons.map(({ chapter, language }) => (
             <li
               key={chapter.slug}
               className="flex items-start gap-4 rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur"
