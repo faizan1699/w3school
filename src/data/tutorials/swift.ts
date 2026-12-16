@@ -1,4 +1,5 @@
 import { Chapter } from "@/types/tutorial";
+import { createChapter } from "./helpers";
 
 export const SWIFT_CHAPTERS: Chapter[] = [
   {
@@ -136,4 +137,52 @@ export const SWIFT_CHAPTERS: Chapter[] = [
       },
     ],
   },
+  createChapter({
+    id: "swift-protocols-optionals",
+    title: "Swift Protocols & Optionals",
+    section: "Swift Tutorial",
+    summary: "Model shared behavior with protocols and handle missing values safely using optional binding.",
+    sections: [
+      {
+        heading: "Protocol conformance and optional binding",
+        description: [
+          "A protocol declares the properties and methods a type must provide. Structs, classes, and enums can adopt multiple protocols.",
+          "An optional may contain a value or nil. Use if let or guard let to unwrap it safely before accessing the value.",
+          "Avoid force unwrapping with ! unless you are certain the value cannot be nil."
+        ],
+        code: `protocol Describable {
+    var label: String { get }
+    func describe() -> String
+}
+
+struct Student: Describable {
+    let label: String
+    let nickname: String?
+
+    func describe() -> String {
+        if let nickname = nickname {
+            return label + " (" + nickname + ")"
+        }
+        return label
+    }
+}
+
+let learner = Student(label: "Ada", nickname: nil)
+print(learner.describe())`,
+        output: "Ada",
+        notes: [
+          "guard let exits the current scope early when a value is missing, which keeps the success path unindented.",
+          "The nil-coalescing operator ?? supplies a default value for an optional."
+        ],
+        exercise: {
+          question: "Which keyword introduces a safe optional binding in Swift?",
+          codeSnippet: "___ let name = profile.nickname {
+    print(name)
+}",
+          correctAnswer: "if",
+          hint: "It starts a conditional statement."
+        }
+      }
+    ]
+  })
 ];
