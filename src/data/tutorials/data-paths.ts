@@ -77,4 +77,32 @@ export const MONGODB_CHAPTERS = createChapters([
       },
     ],
   },
+  {
+  "id": "mongodb-schema-transactions",
+  "title": "MongoDB Schema Design & Transactions",
+  "section": "MongoDB Tutorial",
+  "summary": "Model related documents thoughtfully and use sessions and transactions when multiple writes must succeed together.",
+  "sections": [
+    {
+      "heading": "Embedding, referencing, and transactions",
+      "description": [
+        "Embed small, tightly coupled data in one document for fast reads; reference larger or independently updated data with ObjectId values.",
+        "Multi-document transactions require a replica set and a session created with db.getMongo().startSession().",
+        "Validate document shapes with JSON Schema validators so malformed records are rejected at write time."
+      ],
+      "code": "const session = db.getMongo().startSession();\nsession.startTransaction();\ntry {\n  const accounts = session.getDatabase(\"bank\").accounts;\n  accounts.updateOne({ owner: \"Ada\" }, { $inc: { balance: -50 } });\n  accounts.updateOne({ owner: \"Linus\" }, { $inc: { balance: 50 } });\n  session.commitTransaction();\n} catch (error) {\n  session.abortTransaction();\n  throw error;\n} finally {\n  session.endSession();\n}",
+      "output": "Both account updates commit together or neither update is applied.",
+      "notes": [
+        "Keep transactions short and avoid user interaction inside them.",
+        "Create compound indexes that match your most common filter and sort patterns."
+      ],
+      "exercise": {
+        "question": "Which session method starts a multi-document transaction?",
+        "codeSnippet": "session.___();",
+        "correctAnswer": "startTransaction",
+        "hint": "It starts with start and ends with Transaction."
+      }
+    }
+  ]
+},
 ]);
