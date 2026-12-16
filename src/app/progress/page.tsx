@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, useMemo } from "react";
-import { ArrowRight, CheckCircle2, Circle, Download, FileSpreadsheet, Flame, Trash2, Trophy, Upload } from "lucide-react";
+import { ArrowRight, CheckCircle2, Circle, Copy, Download, FileSpreadsheet, Flame, Trash2, Trophy, Upload } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import AchievementsSection from "@/components/AchievementsSection";
@@ -177,6 +177,27 @@ export default function ProgressPage() {
     );
   };
 
+  const handleCopySummary = async () => {
+    const summary =
+      "W3Schools progress: " +
+      completedCount +
+      " of " +
+      totalChapters +
+      " lessons completed, " +
+      learningStreak +
+      "-day learning streak, weekly goal " +
+      weeklyCompletedCount +
+      "/" +
+      weeklyGoal +
+      ".";
+    try {
+      await navigator.clipboard.writeText(summary);
+      setDataMessage("Progress summary copied to your clipboard.");
+    } catch {
+      setDataMessage("Progress summary could not be copied from this browser.");
+    }
+  };
+
   const handleImport = async (file: File) => {
     try {
       const count = importLearningData(await file.text());
@@ -253,6 +274,16 @@ export default function ProgressPage() {
             </span>
           </div>
         )}
+        <div className="mt-5">
+          <button
+            type="button"
+            onClick={() => void handleCopySummary()}
+            className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/20"
+          >
+            <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+            Copy summary
+          </button>
+        </div>
       </header>
 
       <NextLessonCard
