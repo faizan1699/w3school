@@ -211,7 +211,7 @@ Get-Greeting -Name "Ada"`,
         ],
         exercise: {
           question: "Which keyword declares a PowerShell function?",
-          codeSnippet: "___ Get-Greeting { param([string]$Name); "Hello, $Name" }",
+          codeSnippet: '___ Get-Greeting { param([string]$Name); "Hello, $Name" }',
           correctAnswer: "function",
           hint: "It precedes the Verb-Noun name."
         }

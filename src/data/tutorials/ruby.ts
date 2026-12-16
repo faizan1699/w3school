@@ -168,17 +168,14 @@ end
 student = Student.new("Ada")
 puts student.greeting
 [1, 2, 3].each { |number| print number * 2, " " }`,
-        output: "Hello, Ada
-2 4 6 ",
+        output: "Hello, Ada\n2 4 6 ",
         notes: [
           "Use do...end for multi-line blocks and braces for short single-line blocks.",
           "Module methods defined with self can be called directly without including the module."
         ],
         exercise: {
           question: "Which keyword runs the block passed to a Ruby method?",
-          codeSnippet: "def twice
-  ___ * 2
-end",
+          codeSnippet: "def twice\n  ___ * 2\nend",
           correctAnswer: "yield",
           hint: "It hands control to the caller's block."
         }

@@ -176,9 +176,7 @@ print(learner.describe())`,
         ],
         exercise: {
           question: "Which keyword introduces a safe optional binding in Swift?",
-          codeSnippet: "___ let name = profile.nickname {
-    print(name)
-}",
+          codeSnippet: "___ let name = profile.nickname {\n    print(name)\n}",
           correctAnswer: "if",
           hint: "It starts a conditional statement."
         }
