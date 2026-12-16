@@ -77,6 +77,34 @@ export const MACHINE_LEARNING_CHAPTERS = createChapters([
       },
     ],
   },
+  {
+  "id": "ml-feature-engineering",
+  "title": "Machine Learning Feature Engineering",
+  "section": "Machine Learning Tutorial",
+  "summary": "Prepare numeric and categorical features with scaling, encoding, and leakage-safe pipelines.",
+  "sections": [
+    {
+      "heading": "Building preprocessing pipelines",
+      "description": [
+        "Feature engineering turns raw columns into signals a model can use, such as scaled numbers and one-hot encoded categories.",
+        "Fit preprocessing steps only on the training split, then reuse the fitted transformer on validation and test data.",
+        "A scikit-learn Pipeline keeps preprocessing and the estimator together so cross-validation repeats the same steps safely."
+      ],
+      "code": "from sklearn.compose import ColumnTransformer\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.linear_model import LogisticRegression\n\npreprocess = ColumnTransformer([\n    (\"num\", StandardScaler(), [\"age\", \"score\"]),\n    (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"city\"]),\n])\nmodel = Pipeline([(\"prep\", preprocess), (\"clf\", LogisticRegression())])\nmodel.fit(train_features, train_labels)",
+      "output": "A pipeline that scales numeric columns, encodes city, and trains a classifier.",
+      "notes": [
+        "Create new features only from information available at prediction time to avoid data leakage.",
+        "Use handle_unknown=\"ignore\" on OneHotEncoder so unseen categories do not break production inference."
+      ],
+      "exercise": {
+        "question": "Which scikit-learn transformer one-hot encodes categorical columns?",
+        "codeSnippet": "(\"cat\", ___(handle_unknown=\"ignore\"), [\"city\"])",
+        "correctAnswer": "OneHotEncoder",
+        "hint": "The name describes creating one binary column per category."
+      }
+    }
+  ]
+},
 ]);
 
 export const ARTIFICIAL_INTELLIGENCE_CHAPTERS = createChapters([
@@ -156,4 +184,32 @@ export const ARTIFICIAL_INTELLIGENCE_CHAPTERS = createChapters([
       },
     ],
   },
+  {
+  "id": "ai-search-planning",
+  "title": "AI Search & Planning",
+  "section": "Artificial Intelligence Tutorial",
+  "summary": "Represent problem states as a graph and choose search or planning strategies that find valid paths to a goal.",
+  "sections": [
+    {
+      "heading": "Breadth-first search and heuristic search",
+      "description": [
+        "A search problem is defined by an initial state, a set of actions, a transition model, and a goal test.",
+        "Breadth-first search explores states level by level and finds the shortest path in unweighted graphs, but it can use a lot of memory.",
+        "A* search ranks frontier states with f(n) = g(n) + h(n), where h is an admissible heuristic that estimates the remaining cost."
+      ],
+      "code": "from collections import deque\n\ndef bfs(start, goal, neighbors):\n    queue = deque([[start]])\n    seen = {start}\n    while queue:\n        path = queue.popleft()\n        node = path[-1]\n        if node == goal:\n            return path\n        for nxt in neighbors[node]:\n            if nxt not in seen:\n                seen.add(nxt)\n                queue.append(path + [nxt])\n    return None\n\nprint(bfs(\"A\", \"D\", {\"A\": [\"B\", \"C\"], \"B\": [\"D\"], \"C\": [], \"D\": []}))",
+      "output": "['A', 'B', 'D']",
+      "notes": [
+        "Track visited states to avoid revisiting the same state in cyclic graphs.",
+        "Dijkstra's algorithm adds path costs to BFS-style frontier management for weighted graphs."
+      ],
+      "exercise": {
+        "question": "Which three-letter search explores states level by level in an unweighted graph?",
+        "codeSnippet": "queue = deque([start])  # ___ explores level by level",
+        "correctAnswer": "BFS",
+        "hint": "It abbreviates breadth-first search."
+      }
+    }
+  ]
+},
 ]);

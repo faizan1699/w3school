@@ -129,5 +129,33 @@ export const CSS_CHAPTERS: Chapter[] = [
         ]
       }
     ]
+  }),
+  createChapter({
+    id: "css-positioning",
+    title: "CSS Positioning & Layers",
+    section: "CSS Tutorial",
+    summary: "Control element placement and stacking with static, relative, absolute, fixed, and sticky positioning.",
+    sections: [
+      {
+        heading: "Positioning elements and managing z-index",
+        description: [
+          "position: relative keeps an element in normal flow and lets its offsets shift visually; it also creates a containing block for absolute children.",
+          "position: absolute removes an element from flow and places it relative to the nearest positioned ancestor.",
+          "position: fixed stays attached to the viewport, while sticky behaves relative until a scroll threshold is reached."
+        ],
+        code: `.card {\n  position: relative;\n  padding: 1rem;\n}\n\n.badge {\n  position: absolute;\n  top: 0.5rem;\n  right: 0.5rem;\n  z-index: 2;\n}\n\n.toolbar {\n  position: sticky;\n  top: 0;\n}`,
+        output: "The badge sits at the top-right corner of its card and the toolbar sticks to the top while scrolling.",
+        notes: [
+          "z-index only applies to positioned elements or elements in a stacking context.",
+          "Keep sticky elements from being blocked by an ancestor with overflow: hidden."
+        ],
+        exercise: {
+          question: "Which position value removes an element from normal flow relative to its positioned ancestor?",
+          codeSnippet: ".badge {\n  position: ___;\n  top: 0;\n}",
+          correctAnswer: "absolute",
+          hint: "It is not fixed to the viewport."
+        }
+      }
+    ]
   })
 ];

@@ -32,6 +32,7 @@ export default function HelpArticleSearch({
           : articles.filter((article) => article.category === topic),
     [articles, normalizedQuery, topic],
   );
+  const hasFilters = normalizedQuery.length > 0 || topic !== "all";
   const allExpanded =
     filteredArticles.length > 0 &&
     filteredArticles.every((article) => expandedIds.has(article.id));
@@ -71,11 +72,23 @@ export default function HelpArticleSearch({
           </option>
         ))}
       </select>
-      <p className="sr-only" aria-live="polite">
-        {filteredArticles.length} help article
-        {filteredArticles.length === 1 ? "" : "s"} found.
+      <p className="mt-3 text-xs font-semibold text-slate-500" aria-live="polite">
+        Showing {filteredArticles.length} of {articles.length} help article
+        {articles.length === 1 ? "" : "s"}
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
+        {hasFilters ? (
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              setTopic("all");
+            }}
+            className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-100"
+          >
+            Clear filters
+          </button>
+        ) : null}
         <button
           type="button"
           disabled={filteredArticles.length === 0 || allExpanded}

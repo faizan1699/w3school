@@ -127,5 +127,33 @@ export const JAVA_CHAPTERS: Chapter[] = [
         ]
       }
     ]
+  }),
+  createChapter({
+    id: "java-file-io",
+    title: "Java File I/O & NIO",
+    section: "Java Tutorial",
+    summary: "Read and write text files safely with the java.nio.file API and manage resources with try-with-resources.",
+    sections: [
+      {
+        heading: "Reading and writing files with NIO",
+        description: [
+          "The Files utility class offers readString, writeString, exists, and createDirectories for common file tasks.",
+          "Paths.get builds a platform-independent path to a file or folder.",
+          "Wrap streams and readers in try-with-resources so they close automatically when an exception occurs."
+        ],
+        code: `import java.io.IOException;\nimport java.nio.file.Files;\nimport java.nio.file.Path;\n\npublic class Notes {\n    public static void main(String[] args) throws IOException {\n        Path file = Path.of("notes.txt");\n        Files.writeString(file, "Hello, Java!");\n        String content = Files.readString(file);\n        System.out.println(content);\n    }\n}`,
+        output: "Hello, Java!",
+        notes: [
+          "Use Files.readAllLines when you want the file split into a list of lines.",
+          "Catch IOException or declare it with throws so callers know the operation can fail."
+        ],
+        exercise: {
+          question: "Which class provides static helpers such as readString and writeString?",
+          codeSnippet: "String text = ___.readString(Path.of(\"notes.txt\"));",
+          correctAnswer: "Files",
+          hint: "It is in the java.nio.file package."
+        }
+      }
+    ]
   })
 ];

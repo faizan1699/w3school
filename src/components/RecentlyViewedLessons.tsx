@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { ArrowRight, Clock3, Trash2 } from "lucide-react";
 import { useLearningState } from "@/components/LearningStateProvider";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
@@ -8,6 +9,7 @@ import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 
 export default function RecentlyViewedLessons() {
   const { clearRecentChapters, hasLoaded, recentChapters } = useLearningState();
+  const [showAll, setShowAll] = useState(false);
 
   if (!hasLoaded || recentChapters.length === 0) {
     return null;
@@ -30,6 +32,8 @@ export default function RecentlyViewedLessons() {
   if (lessons.length === 0) {
     return null;
   }
+
+  const visibleLessons = showAll ? lessons : lessons.slice(0, 6);
 
   return (
     <section
@@ -63,7 +67,7 @@ export default function RecentlyViewedLessons() {
         </div>
 
         <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {lessons.map(({ chapter, href, language }) => (
+          {visibleLessons.map(({ chapter, href, language }) => (
             <li key={href}>
               <Link
                 href={href}
@@ -92,6 +96,17 @@ export default function RecentlyViewedLessons() {
             </li>
           ))}
         </ul>
+        {lessons.length > 6 ? (
+          <div className="mt-4 text-center">
+            <button
+              type="button"
+              onClick={() => setShowAll((current) => !current)}
+              className="rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-bold text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-50"
+            >
+              {showAll ? "Show fewer lessons" : "Show all " + lessons.length + " lessons"}
+            </button>
+          </div>
+        ) : null}
       </div>
     </section>
   );

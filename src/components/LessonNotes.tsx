@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, Trash2 } from "lucide-react";
+import { Copy, Download, Trash2 } from "lucide-react";
 
 const NOTE_LIMIT = 5000;
 
@@ -11,6 +11,7 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
   const [canSave, setCanSave] = useState(false);
   const [saveStatus, setSaveStatus] = useState("Loading your notes...");
   const nearLimit = note.length >= NOTE_LIMIT * 0.9;
+  const wordCount = note.trim() ? note.trim().split(/\s+/).length : 0;
 
   useEffect(() => {
     try {
@@ -44,6 +45,18 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
     anchor.remove();
     URL.revokeObjectURL(url);
     setSaveStatus("Notes downloaded.");
+  }
+
+  async function copyNotes() {
+    if (!note.trim()) {
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(note);
+      setSaveStatus("Notes copied to your clipboard.");
+    } catch {
+      setSaveStatus("Notes could not be copied from this browser.");
+    }
   }
 
   function clearNotes() {
@@ -101,6 +114,15 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
         </button>
         <button
           type="button"
+          onClick={() => void copyNotes()}
+          disabled={!hasLoaded || !note.trim()}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+          Copy notes
+        </button>
+        <button
+          type="button"
           onClick={clearNotes}
           disabled={!hasLoaded || !note.trim()}
           className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3 py-1.5 text-xs font-bold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
@@ -130,7 +152,7 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
           nearLimit ? "font-semibold text-amber-700" : "text-slate-500"
         }`}
       >
-        {note.length}/{NOTE_LIMIT}
+        {wordCount} word{wordCount === 1 ? "" : "s"} - {note.length}/{NOTE_LIMIT}
         {nearLimit ? " - approaching the limit" : ""}
       </p>
     </section>

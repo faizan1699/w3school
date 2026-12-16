@@ -184,5 +184,33 @@ export const JAVASCRIPT_CHAPTERS: Chapter[] = [
         ]
       }
     ]
+  }),
+  createChapter({
+    id: "js-dom-events",
+    title: "JavaScript DOM Events",
+    section: "JavaScript Tutorial",
+    summary: "Select page elements, listen for user actions, and update the DOM safely in response.",
+    sections: [
+      {
+        heading: "Selecting elements and handling events",
+        description: [
+          "document.querySelector returns the first matching element, while querySelectorAll returns every match.",
+          "addEventListener attaches a handler for events such as click, input, and submit without overwriting other listeners.",
+          "Change content with textContent instead of innerHTML when working with user-provided strings."
+        ],
+        code: `const button = document.querySelector("#save");\nconst status = document.querySelector("#status");\n\nbutton.addEventListener("click", () => {\n  status.textContent = "Saved!";\n});`,
+        output: "Clicking the button changes the status text to Saved!",
+        notes: [
+          "Call event.preventDefault() inside a submit handler when you want to stop the browser reload.",
+          "Use event delegation on a parent element for lists whose items are added dynamically."
+        ],
+        exercise: {
+          question: "Which method attaches an event handler to a DOM element?",
+          codeSnippet: 'button.___("click", handleClick);',
+          correctAnswer: "addEventListener",
+          hint: "The name starts with add and ends with Listener."
+        }
+      }
+    ]
   })
 ];

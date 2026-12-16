@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Bookmark, BookmarkX, Search, X } from "lucide-react";
+import { ArrowRight, Bookmark, BookmarkX, Download, Search, X } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import { useLearningState } from "@/components/LearningStateProvider";
@@ -13,6 +13,7 @@ export default function BookmarksPage() {
     useLearningState();
   usePageTitle("Saved Lessons");
   const [query, setQuery] = useState("");
+  const [sortBy, setSortBy] = useState<"language" | "title">("language");
   const normalizedQuery = query.trim().toLowerCase();
   const savedLessons = AVAILABLE_LANGUAGES.flatMap((language) =>
     (TUTORIALS_BY_LANGUAGE[language.slug] ?? [])
@@ -26,6 +27,37 @@ export default function BookmarksPage() {
       .toLowerCase()
       .includes(normalizedQuery),
   );
+
+  const orderedLessons = [...visibleLessons].sort((left, right) =>
+    sortBy === "title"
+      ? left.chapter.title.localeCompare(right.chapter.title)
+      : left.language.name.localeCompare(right.language.name) ||
+        left.chapter.title.localeCompare(right.chapter.title),
+  );
+
+  function handleExportBookmarks() {
+    if (visibleLessons.length === 0) {
+      return;
+    }
+    const escapeCsv = (value: string) => '"' + value.replaceAll('"', '""') + '"';
+    const rows = [["Language", "Lesson", "Section", "URL"]];
+    for (const { chapter, language } of visibleLessons) {
+      rows.push([
+        language.name,
+        chapter.title,
+        chapter.section,
+        "/tutorials/" + language.slug + "/" + chapter.slug,
+      ]);
+    }
+    const csv = rows.map((row) => row.map(escapeCsv).join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "w3school-saved-lessons-" + new Date().toISOString().slice(0, 10) + ".csv";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
@@ -71,9 +103,31 @@ export default function BookmarksPage() {
               </button>
             ) : null}
           </label>
-          <p className="mt-2 px-1 text-xs font-semibold text-slate-500" aria-live="polite">
-            Showing {visibleLessons.length} of {savedLessons.length} saved lessons
-          </p>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1">
+            <p className="text-xs font-semibold text-slate-500" aria-live="polite">
+              Showing {visibleLessons.length} of {savedLessons.length} saved lessons
+            </p>
+            <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+              Sort
+              <select
+                value={sortBy}
+                onChange={(event) => setSortBy(event.target.value as "language" | "title")}
+                className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none"
+              >
+                <option value="language">Language A-Z</option>
+                <option value="title">Lesson title A-Z</option>
+              </select>
+            </label>
+            <button
+              type="button"
+              onClick={handleExportBookmarks}
+              disabled={visibleLessons.length === 0}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Download aria-hidden="true" className="h-3.5 w-3.5" />
+              Export CSV
+            </button>
+          </div>
         </div>
       ) : null}
 
@@ -95,7 +149,7 @@ export default function BookmarksPage() {
         </div>
       ) : savedLessons.length > 0 ? (
         <ul className="grid gap-4 sm:grid-cols-2">
-          {visibleLessons.map(({ chapter, language }) => (
+          {orderedLessons.map(({ chapter, language }) => (
             <li
               key={chapter.slug}
               className="flex items-start gap-4 rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur"

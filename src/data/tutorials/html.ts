@@ -128,5 +128,33 @@ export const HTML_CHAPTERS: Chapter[] = [
         ]
       }
     ]
+  }),
+  createChapter({
+    id: "html-tables-media",
+    title: "HTML Tables & Media",
+    section: "HTML Tutorial",
+    summary: "Present structured data with accessible tables and embed images, audio, and video responsibly.",
+    sections: [
+      {
+        heading: "Building data tables and embedding media",
+        description: [
+          "Use table, caption, thead, tbody, tr, th, and td to describe rows, headers, and data cells clearly.",
+          "Images need a meaningful alt attribute unless they are purely decorative. Add width and height to reduce layout shifts.",
+          "The video and audio elements support multiple sources plus fallback text for unsupported browsers."
+        ],
+        code: `<table>\n  <caption>Weekly study hours</caption>\n  <thead>\n    <tr><th scope="col">Day</th><th scope="col">Hours</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>Monday</td><td>2</td></tr>\n  </tbody>\n</table>\n<img src="/diagram.png" alt="Lesson progress diagram" width="640" height="360">`,
+        output: "An accessible two-column table with a caption and a labelled image.",
+        notes: [
+          "Do not use tables for page layout; use CSS Grid or Flexbox instead.",
+          "Give media controls with the controls attribute so keyboard and screen-reader users can operate them."
+        ],
+        exercise: {
+          question: "Which HTML element defines a header cell in a table?",
+          codeSnippet: "<tr>___ scope=\"col\">Day</th></tr>",
+          correctAnswer: "th",
+          hint: "It stands for table header."
+        }
+      }
+    ]
   })
 ];

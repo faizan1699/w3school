@@ -74,6 +74,7 @@ export default function ReportsPage() {
   const [error, setError] = useState<string | null>(null);
   const [languageFilter, setLanguageFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "passed" | "failed">("all");
+  const [sortBy, setSortBy] = useState<"newest" | "oldest" | "highest" | "lowest">("newest");
 
   const totalLessons = AVAILABLE_LANGUAGES.reduce(
     (total, language) =>
@@ -104,6 +105,18 @@ export default function ReportsPage() {
       statusFilter === "all" ||
       (statusFilter === "passed" ? attempt.passed : !attempt.passed);
     return matchesLanguage && matchesStatus;
+  });
+
+  const sortedAttempts = [...filteredAttempts].sort((left, right) => {
+    if (sortBy === "highest") {
+      return right.score - left.score;
+    }
+    if (sortBy === "lowest") {
+      return left.score - right.score;
+    }
+    const difference =
+      Date.parse(right.attemptedAt) - Date.parse(left.attemptedAt);
+    return sortBy === "oldest" ? -difference : difference;
   });
 
   useEffect(() => {
@@ -388,6 +401,19 @@ export default function ReportsPage() {
                     <option value="failed">Keep practicing</option>
                   </select>
                 </label>
+                <label className="text-xs font-bold text-slate-600">
+                  Sort
+                  <select
+                    value={sortBy}
+                    onChange={(event) => setSortBy(event.target.value as "newest" | "oldest" | "highest" | "lowest")}
+                    className="mt-1 block rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none"
+                  >
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                    <option value="highest">Highest score</option>
+                    <option value="lowest">Lowest score</option>
+                  </select>
+                </label>
                 <span className="ml-auto text-xs font-semibold text-slate-500" aria-live="polite">
                   Showing {Math.min(filteredAttempts.length, 10)} of {filteredAttempts.length} matching
                 </span>
@@ -404,7 +430,7 @@ export default function ReportsPage() {
               </p>
             ) : attempts.length > 0 ? (
               <ul className="mt-5 divide-y divide-slate-100">
-                {filteredAttempts.slice(0, 10).map((attempt) => {
+                {sortedAttempts.slice(0, 10).map((attempt) => {
                   const language = AVAILABLE_LANGUAGES.find(
                     (item) => item.slug === attempt.language,
                   );
