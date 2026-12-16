@@ -185,4 +185,37 @@ export const POWERSHELL_CHAPTERS = createChapters([
       },
     ],
   },
+  {
+    id: "powershell-functions-modules",
+    title: "PowerShell Functions & Modules",
+    section: "PowerShell Advanced Topics",
+    summary: "Package reusable logic in functions with parameters, then organize and share functions as modules.",
+    sections: [
+      {
+        heading: "Writing reusable functions and modules",
+        description: [
+          "A function groups commands under a Verb-Noun name. Use param() to declare named, typed parameters with optional defaults.",
+          "Save related functions in a .psm1 module file and load them with Import-Module.",
+          "Use Export-ModuleMember when a module should expose only its public commands."
+        ],
+        code: `function Get-Greeting {
+  param([string]$Name = "learner")
+  return "Hello, $Name"
+}
+
+Get-Greeting -Name "Ada"`,
+        output: "Hello, Ada",
+        notes: [
+          "Approved verbs such as Get, Set, New, and Remove make commands easier to discover.",
+          "Use [CmdletBinding()] to add common parameters and advanced function behavior."
+        ],
+        exercise: {
+          question: "Which keyword declares a PowerShell function?",
+          codeSnippet: "___ Get-Greeting { param([string]$Name); "Hello, $Name" }",
+          correctAnswer: "function",
+          hint: "It precedes the Verb-Noun name."
+        }
+      },
+    ],
+  },
 ]);
