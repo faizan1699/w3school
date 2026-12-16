@@ -1,4 +1,5 @@
 import { Chapter } from "@/types/tutorial";
+import { createChapter } from "./helpers";
 
 export const KOTLIN_CHAPTERS: Chapter[] = [
   {
@@ -136,4 +137,42 @@ export const KOTLIN_CHAPTERS: Chapter[] = [
       },
     ],
   },
+  createChapter({
+    id: "kotlin-coroutines",
+    title: "Kotlin Coroutines",
+    section: "Kotlin Tutorial",
+    summary: "Run non-blocking work with suspend functions, launch coroutines, and structure concurrency safely.",
+    sections: [
+      {
+        heading: "Suspending work without blocking threads",
+        description: [
+          "Coroutines let you write asynchronous code in a sequential style. A suspend function can call other suspend functions and pause without blocking a thread.",
+          "Use launch for fire-and-forget work and async plus await when a coroutine must return a value.",
+          "runBlocking is useful for small examples and tests, while production Android code usually uses a lifecycle-aware scope."
+        ],
+        code: `import kotlinx.coroutines.*
+
+suspend fun fetchUser(): String {
+    delay(500)
+    return "Ada"
+}
+
+fun main() = runBlocking {
+    val user = async { fetchUser() }
+    println("Loaded: " + user.await())
+}`,
+        output: "Loaded: Ada",
+        notes: [
+          "delay() is a suspending alternative to Thread.sleep() that does not block the thread.",
+          "Use structured concurrency with coroutineScope so child coroutines are cancelled when their parent fails."
+        ],
+        exercise: {
+          question: "Which keyword marks a function as able to pause without blocking a thread?",
+          codeSnippet: "___ fun loadProfile(): Profile { delay(1000); return profile }",
+          correctAnswer: "suspend",
+          hint: "It appears before the fun keyword."
+        }
+      }
+    ]
+  })
 ];
