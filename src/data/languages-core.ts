@@ -129,7 +129,7 @@ export const CORE_LANGUAGES: LanguageInfo[] = [
     status: "completed",
     badge: "Guide Live",
     defaultChapter: "go-intro",
-    chaptersCount: 4,
+    chaptersCount: 5,
   },
   {
     id: "rust",

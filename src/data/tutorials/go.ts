@@ -179,5 +179,33 @@ export const GO_CHAPTERS: Chapter[] = [
         ]
       }
     ]
-  })
+  }),
+  createChapter({
+  "id": "go-errors-testing",
+  "title": "Go Error Handling & Testing",
+  "section": "Go Tutorial",
+  "summary": "Return explicit errors, wrap them with context, and write table-driven tests with the testing package.",
+  "sections": [
+    {
+      "heading": "Wrapping errors and writing tests",
+      "description": [
+        "Go functions return errors as ordinary values, and callers check if err != nil before continuing.",
+        "fmt.Errorf with %w wraps an error so callers can inspect it with errors.Is or errors.As.",
+        "Tests live in files ending with _test.go and use functions named TestXxx that accept *testing.T."
+      ],
+      "code": "import (\n    \"errors\"\n    \"fmt\"\n)\n\nvar ErrNotFound = errors.New(\"not found\")\n\nfunc find(id int) error {\n    if id == 0 {\n        return fmt.Errorf(\"find %d: %w\", id, ErrNotFound)\n    }\n    return nil\n}\n\nfunc main() {\n    err := find(0)\n    fmt.Println(errors.Is(err, ErrNotFound))\n}",
+      "output": "true",
+      "notes": [
+        "Avoid panic for expected failures; reserve it for programmer errors that cannot be recovered.",
+        "Use t.Run in table-driven tests to give each case a clear name."
+      ],
+      "exercise": {
+        "question": "Which standard package provides errors.New and errors.Is?",
+        "codeSnippet": "import \"___\"\n\nvar ErrMissing = errors.New(\"missing\")",
+        "correctAnswer": "errors",
+        "hint": "The package name matches the prefix used in the call."
+      }
+    }
+  ]
+})
 ];
