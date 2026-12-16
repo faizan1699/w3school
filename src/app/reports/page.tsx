@@ -71,6 +71,8 @@ export default function ReportsPage() {
   const [attempts, setAttempts] = useState<QuizAttemptSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [languageFilter, setLanguageFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "passed" | "failed">("all");
 
   const totalLessons = AVAILABLE_LANGUAGES.reduce(
     (total, language) =>
@@ -91,6 +93,17 @@ export default function ReportsPage() {
     (best, attempt) => Math.max(best, attempt.score),
     0,
   );
+  const attemptLanguages = Array.from(
+    new Set(attempts.map((attempt) => attempt.language)),
+  ).sort();
+  const filteredAttempts = attempts.filter((attempt) => {
+    const matchesLanguage =
+      languageFilter === "all" || attempt.language === languageFilter;
+    const matchesStatus =
+      statusFilter === "all" ||
+      (statusFilter === "passed" ? attempt.passed : !attempt.passed);
+    return matchesLanguage && matchesStatus;
+  });
 
   useEffect(() => {
     let isCurrent = true;
@@ -312,13 +325,52 @@ export default function ReportsPage() {
               </Link>
             </div>
 
+            {attempts.length > 0 ? (
+              <div className="mt-4 flex flex-wrap items-end gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-3">
+                <label className="text-xs font-bold text-slate-600">
+                  Language
+                  <select
+                    value={languageFilter}
+                    onChange={(event) => setLanguageFilter(event.target.value)}
+                    className="mt-1 block rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none"
+                  >
+                    <option value="all">All languages</option>
+                    {attemptLanguages.map((slug) => (
+                      <option key={slug} value={slug}>
+                        {AVAILABLE_LANGUAGES.find((item) => item.slug === slug)?.name ?? slug}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="text-xs font-bold text-slate-600">
+                  Result
+                  <select
+                    value={statusFilter}
+                    onChange={(event) => setStatusFilter(event.target.value as "all" | "passed" | "failed")}
+                    className="mt-1 block rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none"
+                  >
+                    <option value="all">All results</option>
+                    <option value="passed">Passed</option>
+                    <option value="failed">Keep practicing</option>
+                  </select>
+                </label>
+                <span className="ml-auto text-xs font-semibold text-slate-500" aria-live="polite">
+                  Showing {Math.min(filteredAttempts.length, 10)} of {filteredAttempts.length} matching
+                </span>
+              </div>
+            ) : null}
+
             {isLoading ? (
               <p className="mt-6 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
                 Loading quiz results...
               </p>
+            ) : attempts.length > 0 && filteredAttempts.length === 0 ? (
+              <p className="mt-6 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
+                No quiz attempts match these filters. Try another language or result.
+              </p>
             ) : attempts.length > 0 ? (
               <ul className="mt-5 divide-y divide-slate-100">
-                {attempts.slice(0, 10).map((attempt) => {
+                {filteredAttempts.slice(0, 10).map((attempt) => {
                   const language = AVAILABLE_LANGUAGES.find(
                     (item) => item.slug === attempt.language,
                   );
