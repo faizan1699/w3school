@@ -128,5 +128,33 @@ export const SQL_CHAPTERS: Chapter[] = [
         ]
       }
     ]
+  }),
+  createChapter({
+    id: "sql-subqueries",
+    title: "SQL Subqueries & Set Operations",
+    section: "SQL Tutorial",
+    summary: "Nest queries to filter with another result set and combine rows with UNION and INTERSECT.",
+    sections: [
+      {
+        heading: "Nested queries and combining result sets",
+        description: [
+          "A subquery inside IN, EXISTS, or a comparison lets one query use the result of another query.",
+          "UNION combines two compatible SELECT statements and removes duplicates; UNION ALL keeps duplicates.",
+          "INTERSECT returns rows that appear in both queries, while EXCEPT returns rows from the first query that are not in the second."
+        ],
+        code: `SELECT name\nFROM students\nWHERE id IN (\n  SELECT student_id FROM enrollments WHERE course = 'SQL'\n);\n\nSELECT email FROM instructors\nUNION\nSELECT email FROM students;`,
+        output: "Students enrolled in SQL plus a de-duplicated list of instructor and student emails.",
+        notes: [
+          "Each SELECT in a set operation must have the same number of compatible columns.",
+          "Prefer EXISTS over IN when the subquery returns many rows and the outer query is large."
+        ],
+        exercise: {
+          question: "Which set operator combines two queries and removes duplicate rows?",
+          codeSnippet: "SELECT email FROM teachers\n___\nSELECT email FROM students;",
+          correctAnswer: "UNION",
+          hint: "Use ALL after it to keep duplicates."
+        }
+      }
+    ]
   })
 ];
