@@ -72,9 +72,9 @@ export default function HelpArticleSearch({
           </option>
         ))}
       </select>
-      <p className="sr-only" aria-live="polite">
-        {filteredArticles.length} help article
-        {filteredArticles.length === 1 ? "" : "s"} found.
+      <p className="mt-3 text-xs font-semibold text-slate-500" aria-live="polite">
+        Showing {filteredArticles.length} of {articles.length} help article
+        {articles.length === 1 ? "" : "s"}
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         {hasFilters ? (
