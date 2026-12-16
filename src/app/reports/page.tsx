@@ -7,6 +7,7 @@ import {
   BookOpen,
   CheckCircle2,
   ClipboardList,
+  FileSpreadsheet,
   Trophy,
 } from "lucide-react";
 import { useLearningState } from "@/components/LearningStateProvider";
@@ -151,6 +152,30 @@ export default function ReportsPage() {
       isCurrent = false;
     };
   }, []);
+
+  function handleExportCsv() {
+    const escapeCsv = (value: string) => '"' + value.replaceAll('"', '""') + '"';
+    const rows = [["Language", "Score", "Result", "Correct", "Total", "Attempted at"]];
+    for (const attempt of attempts) {
+      const language = AVAILABLE_LANGUAGES.find((item) => item.slug === attempt.language);
+      rows.push([
+        language?.name ?? attempt.language,
+        String(attempt.score),
+        attempt.passed ? "Passed" : "Keep practicing",
+        String(attempt.correctCount),
+        String(attempt.totalQuestions),
+        new Date(attempt.attemptedAt).toISOString(),
+      ]);
+    }
+    const csv = rows.map((row) => row.map(escapeCsv).join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "w3school-quiz-reports-" + new Date().toISOString().slice(0, 10) + ".csv";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-emerald-50/50 via-white to-sky-50/50">
@@ -323,6 +348,15 @@ export default function ReportsPage() {
               >
                 Certificates
               </Link>
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                disabled={attempts.length === 0}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <FileSpreadsheet aria-hidden="true" className="h-3.5 w-3.5" />
+                Export CSV
+              </button>
             </div>
 
             {attempts.length > 0 ? (
