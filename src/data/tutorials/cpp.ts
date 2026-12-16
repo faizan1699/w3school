@@ -126,5 +126,33 @@ export const CPP_CHAPTERS: Chapter[] = [
         ]
       }
     ]
+  }),
+  createChapter({
+    id: "cpp-stl",
+    title: "C++ STL Containers & Algorithms",
+    section: "C++ Tutorial",
+    summary: "Store and process data with standard containers and algorithms from the C++ standard library.",
+    sections: [
+      {
+        heading: "Working with vectors and algorithms",
+        description: [
+          "std::vector is a resizable array with fast indexed access and automatic memory management.",
+          "The algorithm header provides sort, find, count_if, and transform so you can avoid hand-written loops.",
+          "Use range-based for loops and references to avoid unnecessary copies of container elements."
+        ],
+        code: `#include <algorithm>\n#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> scores = {72, 95, 81};\n    std::sort(scores.begin(), scores.end());\n    for (int score : scores) {\n        std::cout << score << " ";\n    }\n    return 0;\n}`,
+        output: "72 81 95 ",
+        notes: [
+          "Use std::map or std::unordered_map when you need key-value lookup.",
+          "Prefer std::vector by default; switch containers only when your access pattern needs it."
+        ],
+        exercise: {
+          question: "Which header declares the std::vector container?",
+          codeSnippet: "#include <___>\nstd::vector<int> values;",
+          correctAnswer: "vector",
+          hint: "The header name matches the container name."
+        }
+      }
+    ]
   })
 ];
