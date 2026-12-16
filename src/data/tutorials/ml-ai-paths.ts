@@ -77,6 +77,34 @@ export const MACHINE_LEARNING_CHAPTERS = createChapters([
       },
     ],
   },
+  {
+  "id": "ml-feature-engineering",
+  "title": "Machine Learning Feature Engineering",
+  "section": "Machine Learning Tutorial",
+  "summary": "Prepare numeric and categorical features with scaling, encoding, and leakage-safe pipelines.",
+  "sections": [
+    {
+      "heading": "Building preprocessing pipelines",
+      "description": [
+        "Feature engineering turns raw columns into signals a model can use, such as scaled numbers and one-hot encoded categories.",
+        "Fit preprocessing steps only on the training split, then reuse the fitted transformer on validation and test data.",
+        "A scikit-learn Pipeline keeps preprocessing and the estimator together so cross-validation repeats the same steps safely."
+      ],
+      "code": "from sklearn.compose import ColumnTransformer\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.linear_model import LogisticRegression\n\npreprocess = ColumnTransformer([\n    (\"num\", StandardScaler(), [\"age\", \"score\"]),\n    (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"city\"]),\n])\nmodel = Pipeline([(\"prep\", preprocess), (\"clf\", LogisticRegression())])\nmodel.fit(train_features, train_labels)",
+      "output": "A pipeline that scales numeric columns, encodes city, and trains a classifier.",
+      "notes": [
+        "Create new features only from information available at prediction time to avoid data leakage.",
+        "Use handle_unknown=\"ignore\" on OneHotEncoder so unseen categories do not break production inference."
+      ],
+      "exercise": {
+        "question": "Which scikit-learn transformer one-hot encodes categorical columns?",
+        "codeSnippet": "(\"cat\", ___(handle_unknown=\"ignore\"), [\"city\"])",
+        "correctAnswer": "OneHotEncoder",
+        "hint": "The name describes creating one binary column per category."
+      }
+    }
+  ]
+},
 ]);
 
 export const ARTIFICIAL_INTELLIGENCE_CHAPTERS = createChapters([
