@@ -114,6 +114,7 @@ export default function CertificateCenter({
   const [copiedCertificateId, setCopiedCertificateId] = useState<string | null>(
     null,
   );
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
 
   const existingAttemptIds = new Set(
@@ -275,6 +276,16 @@ export default function CertificateCenter({
       didCopy
         ? "Verification link copied to your clipboard."
         : "The link could not be copied. Open the certificate and copy its address.",
+    );
+  }
+
+  async function copyCertificateId(certificateId: string) {
+    const didCopy = await copyText(certificateId);
+    setCopiedId(didCopy ? certificateId : null);
+    setActionMessage(
+      didCopy
+        ? "Certificate ID copied to your clipboard."
+        : "The certificate ID could not be copied. Select it from the verification page.",
     );
   }
 
@@ -510,6 +521,19 @@ export default function CertificateCenter({
                       {copiedCertificateId === certificate.certificateId
                         ? "Copied"
                         : "Copy"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void copyCertificateId(certificate.certificateId)}
+                      aria-label={`Copy certificate ID for ${language?.name ?? certificate.language} certificate`}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/70 bg-white px-2.5 py-2 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700"
+                    >
+                      {copiedId === certificate.certificateId ? (
+                        <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                      {copiedId === certificate.certificateId ? "ID copied" : "Copy ID"}
                     </button>
                     <button
                       type="button"
