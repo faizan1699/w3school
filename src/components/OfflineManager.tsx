@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Database, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
+import { Copy, Database, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 import { clearOfflineCaches, getOfflineCacheInfo } from "@/lib/offline-cache";
 
 function formatBytes(bytes: number): string {
@@ -74,6 +74,25 @@ export default function OfflineManager() {
       setPersistMessage("Persistent storage could not be requested.");
     } finally {
       setBusy(false);
+    }
+  };
+
+  const copyCacheSummary = async () => {
+    const storageText = storageEstimate
+      ? formatBytes(storageEstimate.usage) + " of " + formatBytes(storageEstimate.quota) + " used"
+      : "Storage estimate unavailable";
+    const summary =
+      cacheInfo.count +
+      " offline cache" +
+      (cacheInfo.count === 1 ? "" : "s") +
+      " ready. " +
+      storageText +
+      ".";
+    try {
+      await navigator.clipboard.writeText(summary);
+      setPersistMessage("Offline cache summary copied to your clipboard.");
+    } catch {
+      setPersistMessage("Offline cache summary could not be copied.");
     }
   };
 
@@ -161,6 +180,14 @@ export default function OfflineManager() {
         >
           <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5" />
           Persist storage
+        </button>
+        <button
+          type="button"
+          onClick={() => void copyCacheSummary()}
+          className="inline-flex items-center gap-2 rounded-2xl border border-white/70 bg-white/80 px-3 py-2 text-xs font-bold text-slate-700 shadow-sm backdrop-blur transition hover:border-emerald-300 hover:text-emerald-700"
+        >
+          <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+          Copy summary
         </button>
         <button
           type="button"
