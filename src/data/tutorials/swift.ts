@@ -182,5 +182,33 @@ print(learner.describe())`,
         }
       }
     ]
-  })
+  }),
+  createChapter({
+  "id": "swift-error-handling",
+  "title": "Swift Error Handling",
+  "section": "Swift Tutorial",
+  "summary": "Model recoverable failures with Error types and propagate them with throws, do, try, and catch.",
+  "sections": [
+    {
+      "heading": "Throwing and catching errors",
+      "description": [
+        "Define an enum that conforms to Error to represent the failure cases your code can produce.",
+        "A function that can fail is marked with throws. Callers use try inside a do-catch block.",
+        "Use defer to run cleanup code when the current scope exits, whether or not an error was thrown."
+      ],
+      "code": "enum LoginError: Error {\n    case emptyName\n    case wrongPassword\n}\n\nfunc login(name: String, password: String) throws -> String {\n    if name.isEmpty { throw LoginError.emptyName }\n    if password != \"secret\" { throw LoginError.wrongPassword }\n    return \"Welcome, \" + name\n}\n\ndo {\n    let message = try login(name: \"Ada\", password: \"secret\")\n    print(message)\n} catch {\n    print(\"Login failed: \" + String(describing: error))\n}",
+      "output": "Welcome, Ada",
+      "notes": [
+        "Use try? to convert a thrown error into an optional value when you only care about success.",
+        "Reserve fatalError for unrecoverable programmer mistakes, not expected user input errors."
+      ],
+      "exercise": {
+        "question": "Which keyword marks a Swift function as able to throw an error?",
+        "codeSnippet": "func loadProfile() ___ -> Profile { }",
+        "correctAnswer": "throws",
+        "hint": "The keyword ends with s and appears before the return arrow."
+      }
+    }
+  ]
+})
 ];
