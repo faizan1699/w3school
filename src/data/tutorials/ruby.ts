@@ -181,5 +181,33 @@ puts student.greeting
         }
       }
     ]
-  })
+  }),
+  createChapter({
+  "id": "ruby-testing",
+  "title": "Ruby Testing with Minitest",
+  "section": "Ruby Tutorial",
+  "summary": "Write focused unit tests with Minitest assertions and run them from the command line.",
+  "sections": [
+    {
+      "heading": "Unit tests and assertions",
+      "description": [
+        "Minitest ships with Ruby. Require minitest/autorun and define test classes that inherit from Minitest::Test.",
+        "Each test method starts with test_ and uses assertions such as assert_equal and assert_nil.",
+        "Run the file with ruby test_calculator.rb and read the summary to see failures and assertion counts."
+      ],
+      "code": "require \"minitest/autorun\"\n\nclass Calculator\n  def add(left, right)\n    left + right\n  end\nend\n\nclass TestCalculator < Minitest::Test\n  def setup\n    @calculator = Calculator.new\n  end\n\n  def test_adds_numbers\n    assert_equal 5, @calculator.add(2, 3)\n  end\nend",
+      "output": "1 runs, 1 assertions, 0 failures, 0 errors",
+      "notes": [
+        "Use setup to create shared objects and teardown to release resources after each test.",
+        "Test one behavior per method and give the test a name that explains the expected outcome."
+      ],
+      "exercise": {
+        "question": "Which Minitest assertion checks that two values are equal?",
+        "codeSnippet": "___ 5, calculator.add(2, 3)",
+        "correctAnswer": "assert_equal",
+        "hint": "The assertion name includes equal."
+      }
+    }
+  ]
+})
 ];
