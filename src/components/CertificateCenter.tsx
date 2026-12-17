@@ -7,6 +7,7 @@ import {
   Award,
   Check,
   Copy,
+  Download,
   ExternalLink,
   Search,
   Share2,
@@ -230,6 +231,35 @@ export default function CertificateCenter({
         .includes(normalizedCertificateQuery)
     );
   });
+
+  function handleExportCertificates() {
+    if (filteredCertificates.length === 0) {
+      return;
+    }
+    const escapeCsv = (value: string) => '"' + value.replaceAll('"', '""') + '"';
+    const rows = [["Certificate ID", "Language", "Learner", "Score", "Issued at"]];
+    for (const certificate of filteredCertificates) {
+      const language = AVAILABLE_LANGUAGES.find(
+        (item) => item.slug === certificate.language,
+      );
+      rows.push([
+        certificate.certificateId,
+        language?.name ?? certificate.language,
+        certificate.learnerName,
+        String(certificate.score),
+        new Date(certificate.issuedAt).toISOString(),
+      ]);
+    }
+    const csv = rows.map((row) => row.map(escapeCsv).join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "w3school-certificates-" + new Date().toISOString().slice(0, 10) + ".csv";
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setActionMessage("Certificate list exported as CSV.");
+  }
 
   async function handleIssue(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -528,9 +558,20 @@ export default function CertificateCenter({
                   </button>
                 ) : null}
               </label>
-              <p className="mt-2 text-xs font-semibold text-slate-500" aria-live="polite">
-                Showing {filteredCertificates.length} of {certificates.length} certificates
-              </p>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-slate-500" aria-live="polite">
+                  Showing {filteredCertificates.length} of {certificates.length} certificates
+                </p>
+                <button
+                  type="button"
+                  onClick={handleExportCertificates}
+                  disabled={filteredCertificates.length === 0}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Download aria-hidden="true" className="h-3.5 w-3.5" />
+                  Export CSV
+                </button>
+              </div>
             </div>
             {filteredCertificates.length > 0 ? (
               <ul className="mt-5 space-y-3">
