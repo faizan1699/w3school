@@ -95,6 +95,12 @@ export default function ReportsPage() {
     (best, attempt) => Math.max(best, attempt.score),
     0,
   );
+  const averageScore = attempts.length
+    ? Math.round(
+        attempts.reduce((total, attempt) => total + attempt.score, 0) /
+          attempts.length,
+      )
+    : 0;
   const attemptLanguages = Array.from(
     new Set(attempts.map((attempt) => attempt.language)),
   ).sort();
@@ -235,7 +241,7 @@ export default function ReportsPage() {
           </div>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <article className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-slate-600">
@@ -279,6 +285,20 @@ export default function ReportsPage() {
             </p>
             <p className="mt-1 text-xs text-slate-500">
               Across {isLoading ? "—" : attempts.length} saved attempts
+            </p>
+          </article>
+          <article className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold text-slate-600">
+                Average score
+              </span>
+              <ClipboardList className="h-5 w-5 text-sky-700" />
+            </div>
+            <p className="mt-4 text-3xl font-black text-slate-900">
+              {isLoading || attempts.length === 0 ? "?" : averageScore + "%"}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              Mean score across saved attempts
             </p>
           </article>
         </div>
