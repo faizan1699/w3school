@@ -309,7 +309,9 @@ export default function ProgressPage() {
             </h2>
             <p className="mt-1 text-sm text-slate-600">
               {hasLoaded
-                ? `${weeklyCompletedCount} of ${weeklyGoal} lessons completed`
+                ? weeklyCompletedCount >= weeklyGoal
+                  ? `Weekly goal reached! ${weeklyCompletedCount} of ${weeklyGoal} lessons completed.`
+                  : `${weeklyCompletedCount} of ${weeklyGoal} lessons completed (${Math.round(weeklyProgress)}%) ? ${weeklyGoal - weeklyCompletedCount} to go.`
                 : "Loading your weekly progress..."}
             </p>
           </div>
