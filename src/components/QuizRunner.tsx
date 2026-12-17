@@ -336,6 +336,11 @@ export default function QuizRunner({
               }}
             />
           </div>
+          <p className={`mt-2 text-xs font-semibold ${answeredCount === quiz.questions.length ? "text-emerald-700" : "text-amber-700"}`}>
+            {answeredCount === quiz.questions.length
+              ? "All questions answered."
+              : `${quiz.questions.length - answeredCount} question${quiz.questions.length - answeredCount === 1 ? "" : "s"} still unanswered.`}
+          </p>
           <p className="sr-only" role="status" aria-live="polite">
             {answeredCount} of {quiz.questions.length} questions answered.
           </p>
