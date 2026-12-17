@@ -164,5 +164,33 @@ export const C_CHAPTERS: Chapter[] = [
         }
       }
     ]
-  })
+  }),
+  createChapter({
+  "id": "c-file-io",
+  "title": "C File I/O & Error Handling",
+  "section": "C Tutorial",
+  "summary": "Open, read, write, and close files safely while checking return values for errors.",
+  "sections": [
+    {
+      "heading": "Reading and writing text files",
+      "description": [
+        "fopen opens a file in a mode such as \"r\" for reading, \"w\" for writing, or \"a\" for appending.",
+        "Check whether fopen returns NULL before calling fprintf, fgets, or fclose.",
+        "Always close every opened stream with fclose so buffered data is flushed and resources are released."
+      ],
+      "code": "#include <stdio.h>\n\nint main(void) {\n    FILE *file = fopen(\"notes.txt\", \"w\");\n    if (file == NULL) {\n        perror(\"fopen\");\n        return 1;\n    }\n    fprintf(file, \"Hello, C!\\n\");\n    fclose(file);\n\n    char buffer[64];\n    file = fopen(\"notes.txt\", \"r\");\n    if (file != NULL && fgets(buffer, sizeof buffer, file) != NULL) {\n        printf(\"%s\", buffer);\n    }\n    if (file != NULL) fclose(file);\n    return 0;\n}",
+      "output": "Hello, C!",
+      "notes": [
+        "Use \"rb\" and \"wb\" for binary files and check fread or fwrite return counts.",
+        "Remove sensitive temporary files and validate user-supplied paths before opening them."
+      ],
+      "exercise": {
+        "question": "Which standard C function opens a file and returns a FILE pointer?",
+        "codeSnippet": "FILE *file = ___(\\\"notes.txt\\\", \\\"r\\\");",
+        "correctAnswer": "fopen",
+        "hint": "The name combines f for file with open."
+      }
+    }
+  ]
+})
 ];
