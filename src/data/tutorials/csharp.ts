@@ -164,5 +164,33 @@ export const CSHARP_CHAPTERS: Chapter[] = [
         }
       }
     ]
-  })
+  }),
+  createChapter({
+  "id": "csharp-async",
+  "title": "C# Async / Await",
+  "section": "C# Tutorial",
+  "summary": "Write non-blocking C# code with Task, async methods, and await without freezing the calling thread.",
+  "sections": [
+    {
+      "heading": "Awaiting asynchronous work",
+      "description": [
+        "Mark a method async when it uses await. The method returns a Task or Task<T> so callers can wait for completion.",
+        "await pauses the current method without blocking the thread, allowing other work to continue.",
+        "Use Task.WhenAll when several independent operations can run at the same time."
+      ],
+      "code": "using System;\nusing System.Threading.Tasks;\n\nclass Program\n{\n    static async Task<string> LoadUserAsync()\n    {\n        await Task.Delay(500);\n        return \"Ada\";\n    }\n\n    static async Task Main()\n    {\n        string user = await LoadUserAsync();\n        Console.WriteLine(\"Loaded: \" + user);\n    }\n}",
+      "output": "Loaded: Ada",
+      "notes": [
+        "Avoid async void except for event handlers because callers cannot await or catch its errors.",
+        "Pass CancellationToken to long-running operations so users can cancel them."
+      ],
+      "exercise": {
+        "question": "Which keyword waits for an asynchronous Task to finish?",
+        "codeSnippet": "string user = ___ LoadUserAsync();",
+        "correctAnswer": "await",
+        "hint": "It appears before the asynchronous call."
+      }
+    }
+  ]
+})
 ];
