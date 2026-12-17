@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Bookmark, BookmarkX, Download, Search, X } from "lucide-react";
+import { ArrowRight, Bookmark, BookmarkX, Download, Search, Trash2, X } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import { useLearningState } from "@/components/LearningStateProvider";
@@ -42,6 +42,22 @@ export default function BookmarksPage() {
       : left.language.name.localeCompare(right.language.name) ||
         left.chapter.title.localeCompare(right.chapter.title),
   );
+
+  function handleClearAll() {
+    if (savedLessons.length === 0) {
+      return;
+    }
+    if (
+      !window.confirm(
+        "Remove all " + savedLessons.length + " saved lessons? This cannot be undone.",
+      )
+    ) {
+      return;
+    }
+    for (const { chapter } of savedLessons) {
+      toggleChapterBookmark(chapter.slug);
+    }
+  }
 
   function handleExportBookmarks() {
     if (visibleLessons.length === 0) {
@@ -139,6 +155,15 @@ export default function BookmarksPage() {
                 <option value="title">Lesson title A-Z</option>
               </select>
             </label>
+            <button
+              type="button"
+              onClick={handleClearAll}
+              disabled={savedLessons.length === 0}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-bold text-red-700 transition hover:border-red-300 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+              Clear all
+            </button>
             <button
               type="button"
               onClick={handleExportBookmarks}
