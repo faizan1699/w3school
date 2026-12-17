@@ -7,6 +7,7 @@ import {
   BookOpen,
   CheckCircle2,
   ClipboardList,
+  Copy,
   FileSpreadsheet,
   Trophy,
 } from "lucide-react";
@@ -75,6 +76,7 @@ export default function ReportsPage() {
   const [languageFilter, setLanguageFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "passed" | "failed">("all");
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "highest" | "lowest">("newest");
+  const [copiedSummary, setCopiedSummary] = useState(false);
 
   const totalLessons = AVAILABLE_LANGUAGES.reduce(
     (total, language) =>
@@ -171,6 +173,28 @@ export default function ReportsPage() {
       isCurrent = false;
     };
   }, []);
+
+  async function handleCopySummary() {
+    const summary =
+      "W3Schools learning report: " +
+      completedLessons +
+      " lessons completed, " +
+      passedLanguages +
+      " assessments passed, best score " +
+      bestScore +
+      "%, average score " +
+      averageScore +
+      "% across " +
+      attempts.length +
+      " quiz attempts.";
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopiedSummary(true);
+      window.setTimeout(() => setCopiedSummary(false), 2000);
+    } catch {
+      setCopiedSummary(false);
+    }
+  }
 
   function handleExportCsv() {
     const escapeCsv = (value: string) => '"' + value.replaceAll('"', '""') + '"';
@@ -389,6 +413,14 @@ export default function ReportsPage() {
               >
                 <FileSpreadsheet aria-hidden="true" className="h-3.5 w-3.5" />
                 Export CSV
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleCopySummary()}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700"
+              >
+                <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+                {copiedSummary ? "Copied" : "Copy summary"}
               </button>
             </div>
 
