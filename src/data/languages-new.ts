@@ -13,7 +13,7 @@ export const NEW_LANGUAGES: LanguageInfo[] = [
     status: "completed",
     badge: "New Path",
     defaultChapter: "bash-intro",
-    chaptersCount: 3,
+    chaptersCount: 4,
     category: "tooling",
     level: "Beginner",
     advancedTopics: ["Error handling", "Pipes and redirection", "Reusable scripts"],

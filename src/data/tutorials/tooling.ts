@@ -106,6 +106,34 @@ export const BASH_CHAPTERS = createChapters([
       },
     ],
   },
+  {
+  "id": "bash-arrays-loops",
+  "title": "Bash Arrays & Loops",
+  "section": "Bash Advanced Topics",
+  "summary": "Store multiple values in arrays and iterate safely over files, arguments, and command output.",
+  "sections": [
+    {
+      "heading": "Array expansion and safe iteration",
+      "description": [
+        "Create an indexed array with files=(\"a.txt\" \"b.txt\") and read one item with ${files[0]}.",
+        "Quote the expansion \"${files[@]}\" so items containing spaces stay intact.",
+        "Use for item in \"${files[@]}\"; do ... done to process every element exactly once."
+      ],
+      "code": "files=(\"notes.txt\" \"my report.txt\")\n\nfor file in \"${files[@]}\"; do\n  if [[ -f \"$file\" ]]; then\n    echo \"Found: $file\"\n  fi\ndone\n\necho \"Total: ${#files[@]}\"",
+      "output": "Found: notes.txt\nFound: my report.txt\nTotal: 2",
+      "notes": [
+        "Use mapfile -t lines < file.txt to read a file into an array safely.",
+        "Avoid parsing ls output; use globs or find -print0 with a while read loop instead."
+      ],
+      "exercise": {
+        "question": "Which expansion returns every element of a Bash array named files?",
+        "codeSnippet": "for file in \"___\"; do echo \"$file\"; done",
+        "correctAnswer": "${files[@]}",
+        "hint": "It uses brackets and an at sign."
+      }
+    }
+  ]
+},
 ]);
 
 export const POWERSHELL_CHAPTERS = createChapters([
