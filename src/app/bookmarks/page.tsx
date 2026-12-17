@@ -14,19 +14,27 @@ export default function BookmarksPage() {
   usePageTitle("Saved Lessons");
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState<"language" | "title">("language");
+  const [languageFilter, setLanguageFilter] = useState("all");
   const normalizedQuery = query.trim().toLowerCase();
   const savedLessons = AVAILABLE_LANGUAGES.flatMap((language) =>
     (TUTORIALS_BY_LANGUAGE[language.slug] ?? [])
       .filter((chapter) => bookmarkedChapters.has(chapter.slug))
       .map((chapter) => ({ chapter, language })),
   );
-  const visibleLessons = savedLessons.filter(({ chapter, language }) =>
-    !normalizedQuery ||
-    [language.name, chapter.title, chapter.summary, chapter.section]
-      .join(" ")
-      .toLowerCase()
-      .includes(normalizedQuery),
-  );
+  const savedLanguageOptions = Array.from(
+    new Map(savedLessons.map(({ language }) => [language.slug, language])).values(),
+  ).sort((left, right) => left.name.localeCompare(right.name));
+  const visibleLessons = savedLessons.filter(({ chapter, language }) => {
+    const matchesLanguage =
+      languageFilter === "all" || language.slug === languageFilter;
+    const matchesQuery =
+      !normalizedQuery ||
+      [language.name, chapter.title, chapter.summary, chapter.section]
+        .join(" ")
+        .toLowerCase()
+        .includes(normalizedQuery);
+    return matchesLanguage && matchesQuery;
+  });
 
   const orderedLessons = [...visibleLessons].sort((left, right) =>
     sortBy === "title"
@@ -107,6 +115,19 @@ export default function BookmarksPage() {
             <p className="text-xs font-semibold text-slate-500" aria-live="polite">
               Showing {visibleLessons.length} of {savedLessons.length} saved lessons
             </p>
+            <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+              Language
+              <select
+                value={languageFilter}
+                onChange={(event) => setLanguageFilter(event.target.value)}
+                className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none"
+              >
+                <option value="all">All languages</option>
+                {savedLanguageOptions.map((language) => (
+                  <option key={language.slug} value={language.slug}>{language.name}</option>
+                ))}
+              </select>
+            </label>
             <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
               Sort
               <select
