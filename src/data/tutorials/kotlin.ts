@@ -174,5 +174,33 @@ fun main() = runBlocking {
         }
       }
     ]
-  })
+  }),
+  createChapter({
+  "id": "kotlin-collections",
+  "title": "Kotlin Collections & Sequences",
+  "section": "Kotlin Tutorial",
+  "summary": "Transform lists and maps with functional operators and use sequences for lazy pipelines.",
+  "sections": [
+    {
+      "heading": "Functional collection operations",
+      "description": [
+        "Kotlin collections support operators such as map, filter, sortedBy, groupBy, and sumOf.",
+        "Sequences evaluate lazily, which can avoid creating intermediate lists for long pipelines.",
+        "Use associateBy to index a list by a key and groupBy when several items share the same key."
+      ],
+      "code": "data class Student(val name: String, val score: Int)\n\nval students = listOf(\n    Student(\"Ada\", 92),\n    Student(\"Linus\", 78),\n    Student(\"Grace\", 88),\n)\n\nval passed = students\n    .filter { it.score >= 80 }\n    .sortedByDescending { it.score }\n    .map { it.name }\n\nprintln(passed.joinToString(\", \"))\nprintln(students.sumOf { it.score })",
+      "output": "Ada, Grace\n258",
+      "notes": [
+        "Convert a collection to a sequence with asSequence when chaining several transformations.",
+        "Use firstOrNull and find instead of first when a matching element may not exist."
+      ],
+      "exercise": {
+        "question": "Which operator transforms every element in a Kotlin collection?",
+        "codeSnippet": "val names = students.___ { it.name }",
+        "correctAnswer": "map",
+        "hint": "It converts each item into a new value."
+      }
+    }
+  ]
+})
 ];
