@@ -35,6 +35,13 @@ export default function RecentlyViewedLessons() {
 
   const visibleLessons = showAll ? lessons : lessons.slice(0, 6);
 
+  function handleClearHistory() {
+    if (!window.confirm("Clear your recently viewed lesson history?")) {
+      return;
+    }
+    clearRecentChapters();
+  }
+
   return (
     <section
       aria-labelledby="recent-lessons-heading"
@@ -58,7 +65,7 @@ export default function RecentlyViewedLessons() {
           </div>
           <button
             type="button"
-            onClick={clearRecentChapters}
+            onClick={handleClearHistory}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
           >
             <Trash2 aria-hidden="true" className="h-4 w-4" />
