@@ -19,6 +19,7 @@ interface ExercisePath {
 export default function ExerciseCatalog({ languages }: { languages: ExercisePath[] }) {
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState("all");
+  const [sortBy, setSortBy] = useState<"name" | "level">("name");
   const normalizedQuery = query.trim().toLowerCase();
   const levels = Array.from(
     new Set(languages.map((language) => language.level).filter(Boolean)),
@@ -36,6 +37,16 @@ export default function ExerciseCatalog({ languages }: { languages: ExercisePath
         return matchesQuery && matchesLevel;
       }),
     [level, languages, normalizedQuery],
+  );
+  const sorted = useMemo(
+    () =>
+      [...filtered].sort((left, right) =>
+        sortBy === "level"
+          ? (left.level ?? "").localeCompare(right.level ?? "") ||
+            left.name.localeCompare(right.name)
+          : left.name.localeCompare(right.name),
+      ),
+    [filtered, sortBy],
   );
   const hasFilters = normalizedQuery.length > 0 || level !== "all";
 
@@ -66,6 +77,17 @@ export default function ExerciseCatalog({ languages }: { languages: ExercisePath
             ))}
           </select>
         </label>
+        <label className="text-xs font-bold text-slate-600">
+          <span className="sr-only">Sort quizzes</span>
+          <select
+            value={sortBy}
+            onChange={(event) => setSortBy(event.target.value as "name" | "level")}
+            className="rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+          >
+            <option value="name">Name A-Z</option>
+            <option value="level">Level</option>
+          </select>
+        </label>
         {hasFilters ? (
           <button
             type="button"
@@ -78,17 +100,17 @@ export default function ExerciseCatalog({ languages }: { languages: ExercisePath
         ) : null}
       </div>
       <p className="mt-4 text-xs font-semibold text-slate-500" aria-live="polite">
-        Showing {filtered.length} of {languages.length} quizzes
+        Showing {sorted.length} of {languages.length} quizzes
       </p>
 
-      {filtered.length === 0 ? (
+      {sorted.length === 0 ? (
         <div className="mt-6 rounded-3xl border border-dashed border-slate-300 bg-white/70 p-8 text-center">
           <p className="font-bold text-slate-800">No quizzes match.</p>
           <p className="mt-1 text-sm text-slate-600">Try another keyword or clear the level filter.</p>
         </div>
       ) : (
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((language) => (
+          {sorted.map((language) => (
             <article
               key={language.id}
               className="group flex flex-col rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur transition duration-200 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-lg"
