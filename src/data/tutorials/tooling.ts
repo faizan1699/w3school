@@ -245,5 +245,33 @@ Get-Greeting -Name "Ada"`,
         }
       },
     ],
-  },
+  },,
+  {
+  "id": "powershell-json-rest",
+  "title": "PowerShell JSON & REST APIs",
+  "section": "PowerShell Advanced Topics",
+  "summary": "Call REST APIs with Invoke-RestMethod and convert objects to and from JSON safely.",
+  "sections": [
+    {
+      "heading": "Consuming REST APIs and JSON",
+      "description": [
+        "Invoke-RestMethod sends an HTTP request and automatically parses JSON or XML responses into PowerShell objects.",
+        "ConvertTo-Json serializes objects for requests or storage, and ConvertFrom-Json turns JSON text back into objects.",
+        "Set an explicit -Method, request headers, and a timeout when calling external services from a script."
+      ],
+      "code": "$response = Invoke-RestMethod -Uri \"https://api.example.com/lessons\" -Method Get -TimeoutSec 15\n\n$response.lessons |\n  Where-Object { $_.completed } |\n  Select-Object title, completed |\n  ConvertTo-Json -Depth 3",
+      "output": "[\n  {\n    \"title\": \"Arrays and loops\",\n    \"completed\": true\n  }\n]",
+      "notes": [
+        "Never hard-code API keys in scripts; read them from environment variables or a secret store.",
+        "Use -UseBasicParsing only on older Windows PowerShell versions when needed for compatibility."
+      ],
+      "exercise": {
+        "question": "Which cmdlet sends an HTTP request and parses a JSON response into objects?",
+        "codeSnippet": "$data = ___ -Uri \"https://api.example.com/lessons\"",
+        "correctAnswer": "Invoke-RestMethod",
+        "hint": "Its name combines invoking a request with REST and automatically parsing the result."
+      }
+    }
+  ]
+}
 ]);
