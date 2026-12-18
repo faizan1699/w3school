@@ -120,7 +120,7 @@ function WidthBadge() {
         }
       },
     ],
-  },,
+  },
   {
   "id": "react-context",
   "title": "React Context & State Sharing",
@@ -255,7 +255,7 @@ export const NODE_CHAPTERS = createChapters([
       }
     }
   ]
-},,
+},
   {
   "id": "node-express-api",
   "title": "Node.js REST APIs with Express",

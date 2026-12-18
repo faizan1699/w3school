@@ -245,7 +245,7 @@ Get-Greeting -Name "Ada"`,
         }
       },
     ],
-  },,
+  },
   {
   "id": "powershell-json-rest",
   "title": "PowerShell JSON & REST APIs",
