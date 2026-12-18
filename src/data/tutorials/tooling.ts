@@ -106,6 +106,34 @@ export const BASH_CHAPTERS = createChapters([
       },
     ],
   },
+  {
+  "id": "bash-arrays-loops",
+  "title": "Bash Arrays & Loops",
+  "section": "Bash Advanced Topics",
+  "summary": "Store multiple values in arrays and iterate safely over files, arguments, and command output.",
+  "sections": [
+    {
+      "heading": "Array expansion and safe iteration",
+      "description": [
+        "Create an indexed array with files=(\"a.txt\" \"b.txt\") and read one item with ${files[0]}.",
+        "Quote the expansion \"${files[@]}\" so items containing spaces stay intact.",
+        "Use for item in \"${files[@]}\"; do ... done to process every element exactly once."
+      ],
+      "code": "files=(\"notes.txt\" \"my report.txt\")\n\nfor file in \"${files[@]}\"; do\n  if [[ -f \"$file\" ]]; then\n    echo \"Found: $file\"\n  fi\ndone\n\necho \"Total: ${#files[@]}\"",
+      "output": "Found: notes.txt\nFound: my report.txt\nTotal: 2",
+      "notes": [
+        "Use mapfile -t lines < file.txt to read a file into an array safely.",
+        "Avoid parsing ls output; use globs or find -print0 with a while read loop instead."
+      ],
+      "exercise": {
+        "question": "Which expansion returns every element of a Bash array named files?",
+        "codeSnippet": "for file in \"___\"; do echo \"$file\"; done",
+        "correctAnswer": "${files[@]}",
+        "hint": "It uses brackets and an at sign."
+      }
+    }
+  ]
+},
 ]);
 
 export const POWERSHELL_CHAPTERS = createChapters([
@@ -218,4 +246,32 @@ Get-Greeting -Name "Ada"`,
       },
     ],
   },
+  {
+  "id": "powershell-json-rest",
+  "title": "PowerShell JSON & REST APIs",
+  "section": "PowerShell Advanced Topics",
+  "summary": "Call REST APIs with Invoke-RestMethod and convert objects to and from JSON safely.",
+  "sections": [
+    {
+      "heading": "Consuming REST APIs and JSON",
+      "description": [
+        "Invoke-RestMethod sends an HTTP request and automatically parses JSON or XML responses into PowerShell objects.",
+        "ConvertTo-Json serializes objects for requests or storage, and ConvertFrom-Json turns JSON text back into objects.",
+        "Set an explicit -Method, request headers, and a timeout when calling external services from a script."
+      ],
+      "code": "$response = Invoke-RestMethod -Uri \"https://api.example.com/lessons\" -Method Get -TimeoutSec 15\n\n$response.lessons |\n  Where-Object { $_.completed } |\n  Select-Object title, completed |\n  ConvertTo-Json -Depth 3",
+      "output": "[\n  {\n    \"title\": \"Arrays and loops\",\n    \"completed\": true\n  }\n]",
+      "notes": [
+        "Never hard-code API keys in scripts; read them from environment variables or a secret store.",
+        "Use -UseBasicParsing only on older Windows PowerShell versions when needed for compatibility."
+      ],
+      "exercise": {
+        "question": "Which cmdlet sends an HTTP request and parses a JSON response into objects?",
+        "codeSnippet": "$data = ___ -Uri \"https://api.example.com/lessons\"",
+        "correctAnswer": "Invoke-RestMethod",
+        "hint": "Its name combines invoking a request with REST and automatically parsing the result."
+      }
+    }
+  ]
+}
 ]);

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Bookmark, BookmarkX, Download, Search, X } from "lucide-react";
+import { ArrowRight, Bookmark, BookmarkX, Download, Search, Trash2, X } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import { useLearningState } from "@/components/LearningStateProvider";
@@ -14,19 +14,27 @@ export default function BookmarksPage() {
   usePageTitle("Saved Lessons");
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState<"language" | "title">("language");
+  const [languageFilter, setLanguageFilter] = useState("all");
   const normalizedQuery = query.trim().toLowerCase();
   const savedLessons = AVAILABLE_LANGUAGES.flatMap((language) =>
     (TUTORIALS_BY_LANGUAGE[language.slug] ?? [])
       .filter((chapter) => bookmarkedChapters.has(chapter.slug))
       .map((chapter) => ({ chapter, language })),
   );
-  const visibleLessons = savedLessons.filter(({ chapter, language }) =>
-    !normalizedQuery ||
-    [language.name, chapter.title, chapter.summary, chapter.section]
-      .join(" ")
-      .toLowerCase()
-      .includes(normalizedQuery),
-  );
+  const savedLanguageOptions = Array.from(
+    new Map(savedLessons.map(({ language }) => [language.slug, language])).values(),
+  ).sort((left, right) => left.name.localeCompare(right.name));
+  const visibleLessons = savedLessons.filter(({ chapter, language }) => {
+    const matchesLanguage =
+      languageFilter === "all" || language.slug === languageFilter;
+    const matchesQuery =
+      !normalizedQuery ||
+      [language.name, chapter.title, chapter.summary, chapter.section]
+        .join(" ")
+        .toLowerCase()
+        .includes(normalizedQuery);
+    return matchesLanguage && matchesQuery;
+  });
 
   const orderedLessons = [...visibleLessons].sort((left, right) =>
     sortBy === "title"
@@ -34,6 +42,22 @@ export default function BookmarksPage() {
       : left.language.name.localeCompare(right.language.name) ||
         left.chapter.title.localeCompare(right.chapter.title),
   );
+
+  function handleClearAll() {
+    if (savedLessons.length === 0) {
+      return;
+    }
+    if (
+      !window.confirm(
+        "Remove all " + savedLessons.length + " saved lessons? This cannot be undone.",
+      )
+    ) {
+      return;
+    }
+    for (const { chapter } of savedLessons) {
+      toggleChapterBookmark(chapter.slug);
+    }
+  }
 
   function handleExportBookmarks() {
     if (visibleLessons.length === 0) {
@@ -108,6 +132,19 @@ export default function BookmarksPage() {
               Showing {visibleLessons.length} of {savedLessons.length} saved lessons
             </p>
             <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+              Language
+              <select
+                value={languageFilter}
+                onChange={(event) => setLanguageFilter(event.target.value)}
+                className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none"
+              >
+                <option value="all">All languages</option>
+                {savedLanguageOptions.map((language) => (
+                  <option key={language.slug} value={language.slug}>{language.name}</option>
+                ))}
+              </select>
+            </label>
+            <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
               Sort
               <select
                 value={sortBy}
@@ -118,6 +155,15 @@ export default function BookmarksPage() {
                 <option value="title">Lesson title A-Z</option>
               </select>
             </label>
+            <button
+              type="button"
+              onClick={handleClearAll}
+              disabled={savedLessons.length === 0}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-bold text-red-700 transition hover:border-red-300 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+              Clear all
+            </button>
             <button
               type="button"
               onClick={handleExportBookmarks}

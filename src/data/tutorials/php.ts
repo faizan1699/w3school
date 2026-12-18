@@ -164,5 +164,33 @@ export const PHP_CHAPTERS: Chapter[] = [
         }
       }
     ]
-  })
+  }),
+  createChapter({
+  "id": "php-arrays-json",
+  "title": "PHP Arrays & JSON APIs",
+  "section": "PHP Tutorial",
+  "summary": "Transform associative arrays into JSON responses and decode incoming JSON safely.",
+  "sections": [
+    {
+      "heading": "Encoding and decoding JSON",
+      "description": [
+        "PHP arrays can represent records with string keys and lists with numeric indexes.",
+        "json_encode converts arrays and objects into JSON, while json_decode turns JSON text into PHP values.",
+        "Pass true as the second argument to json_decode to receive associative arrays instead of objects."
+      ],
+      "code": "<?php\n$students = [\n    [\"name\" => \"Ada\", \"score\" => 92],\n    [\"name\" => \"Linus\", \"score\" => 78],\n];\n\n$json = json_encode($students, JSON_PRETTY_PRINT);\n$decoded = json_decode($json, true);\n$passed = array_filter($decoded, fn ($student) => $student[\"score\"] >= 80);\n\nheader(\"Content-Type: application/json\");\necho json_encode(array_values($passed));\n?>",
+      "output": "[{\"name\":\"Ada\",\"score\":92}]",
+      "notes": [
+        "Check json_last_error or use JSON_THROW_ON_ERROR when decoding untrusted input.",
+        "Never echo decoded values directly into HTML without escaping them."
+      ],
+      "exercise": {
+        "question": "Which PHP function converts a PHP array into JSON text?",
+        "codeSnippet": "$json = ___(\\$students);",
+        "correctAnswer": "json_encode",
+        "hint": "The name pairs json with encode."
+      }
+    }
+  ]
+})
 ];

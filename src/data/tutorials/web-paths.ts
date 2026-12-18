@@ -121,6 +121,34 @@ function WidthBadge() {
       },
     ],
   },
+  {
+  "id": "react-context",
+  "title": "React Context & State Sharing",
+  "section": "React Tutorial",
+  "summary": "Share state across distant components with createContext, Provider, and useContext.",
+  "sections": [
+    {
+      "heading": "Providing and consuming shared state",
+      "description": [
+        "createContext creates a context object with a default value. Wrap the part of the tree that needs it in Context.Provider.",
+        "Components read the nearest provider value with useContext instead of receiving it through every intermediate prop.",
+        "Keep state in the provider component and pass update functions through context when children need to change it."
+      ],
+      "code": "import { createContext, useContext, useState } from \"react\";\n\nconst ThemeContext = createContext(\"light\");\n\nfunction ThemeStatus() {\n  const theme = useContext(ThemeContext);\n  return <p>Current theme: {theme}</p>;\n}\n\nexport default function App() {\n  const [theme, setTheme] = useState(\"dark\");\n\n  return (\n    <ThemeContext.Provider value={theme}>\n      <ThemeStatus />\n      <button\n        onClick={() => setTheme(theme === \"dark\" ? \"light\" : \"dark\")}\n      >\n        Toggle theme\n      </button>\n    </ThemeContext.Provider>\n  );\n}",
+      "output": "Current theme: dark",
+      "notes": [
+        "Avoid putting a new object literal into a provider value on every render unless consumers should all re-render.",
+        "Context is best for shared app-wide values; keep component-specific state local when possible."
+      ],
+      "exercise": {
+        "question": "Which React hook reads the value from the nearest context provider?",
+        "codeSnippet": "const theme = ___(ThemeContext);",
+        "correctAnswer": "useContext",
+        "hint": "The hook name combines use with Context."
+      }
+    }
+  ]
+}
 ]);
 
 export const NODE_CHAPTERS = createChapters([
@@ -228,4 +256,32 @@ export const NODE_CHAPTERS = createChapters([
     }
   ]
 },
+  {
+  "id": "node-express-api",
+  "title": "Node.js REST APIs with Express",
+  "section": "Node.js Tutorial",
+  "summary": "Build JSON REST endpoints with Express routes, middleware, request bodies, and status codes.",
+  "sections": [
+    {
+      "heading": "Defining REST routes and middleware",
+      "description": [
+        "Express maps HTTP methods and URL patterns to handlers with app.get, app.post, app.put, and app.delete.",
+        "Register express.json() middleware so JSON request bodies are available on req.body.",
+        "Send JSON with res.json and use appropriate status codes such as 201 for a created resource and 404 for a missing one."
+      ],
+      "code": "const express = require(\"express\");\nconst app = express();\n\napp.use(express.json());\n\nconst lessons = [{ id: 1, title: \"File system\" }];\n\napp.get(\"/api/lessons\", (req, res) => {\n  res.json(lessons);\n});\n\napp.post(\"/api/lessons\", (req, res) => {\n  if (!req.body.title) {\n    return res.status(400).json({ error: \"Title is required\" });\n  }\n  const lesson = { id: lessons.length + 1, title: req.body.title };\n  lessons.push(lesson);\n  res.status(201).json(lesson);\n});\n\napp.listen(3000, () => {\n  console.log(\"API listening on http://localhost:3000\");\n});",
+      "output": "API listening on http://localhost:3000",
+      "notes": [
+        "Validate and sanitize request bodies before saving data; never trust client input.",
+        "Keep route handlers small and move database access and business logic into separate modules."
+      ],
+      "exercise": {
+        "question": "Which Express method registers a handler for HTTP GET requests?",
+        "codeSnippet": "app.___(\"/api/lessons\", (req, res) => res.json(lessons));",
+        "correctAnswer": "get",
+        "hint": "It matches the HTTP method name."
+      }
+    }
+  ]
+}
 ]);

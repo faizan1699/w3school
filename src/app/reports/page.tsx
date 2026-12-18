@@ -7,6 +7,7 @@ import {
   BookOpen,
   CheckCircle2,
   ClipboardList,
+  Copy,
   FileSpreadsheet,
   Trophy,
 } from "lucide-react";
@@ -75,6 +76,7 @@ export default function ReportsPage() {
   const [languageFilter, setLanguageFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "passed" | "failed">("all");
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "highest" | "lowest">("newest");
+  const [copiedSummary, setCopiedSummary] = useState(false);
 
   const totalLessons = AVAILABLE_LANGUAGES.reduce(
     (total, language) =>
@@ -95,6 +97,12 @@ export default function ReportsPage() {
     (best, attempt) => Math.max(best, attempt.score),
     0,
   );
+  const averageScore = attempts.length
+    ? Math.round(
+        attempts.reduce((total, attempt) => total + attempt.score, 0) /
+          attempts.length,
+      )
+    : 0;
   const attemptLanguages = Array.from(
     new Set(attempts.map((attempt) => attempt.language)),
   ).sort();
@@ -166,6 +174,28 @@ export default function ReportsPage() {
     };
   }, []);
 
+  async function handleCopySummary() {
+    const summary =
+      "W3Schools learning report: " +
+      completedLessons +
+      " lessons completed, " +
+      passedLanguages +
+      " assessments passed, best score " +
+      bestScore +
+      "%, average score " +
+      averageScore +
+      "% across " +
+      attempts.length +
+      " quiz attempts.";
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopiedSummary(true);
+      window.setTimeout(() => setCopiedSummary(false), 2000);
+    } catch {
+      setCopiedSummary(false);
+    }
+  }
+
   function handleExportCsv() {
     const escapeCsv = (value: string) => '"' + value.replaceAll('"', '""') + '"';
     const rows = [["Language", "Score", "Result", "Correct", "Total", "Attempted at"]];
@@ -235,7 +265,7 @@ export default function ReportsPage() {
           </div>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <article className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-slate-600">
@@ -279,6 +309,20 @@ export default function ReportsPage() {
             </p>
             <p className="mt-1 text-xs text-slate-500">
               Across {isLoading ? "—" : attempts.length} saved attempts
+            </p>
+          </article>
+          <article className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold text-slate-600">
+                Average score
+              </span>
+              <ClipboardList className="h-5 w-5 text-sky-700" />
+            </div>
+            <p className="mt-4 text-3xl font-black text-slate-900">
+              {isLoading || attempts.length === 0 ? "?" : averageScore + "%"}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              Mean score across saved attempts
             </p>
           </article>
         </div>
@@ -369,6 +413,14 @@ export default function ReportsPage() {
               >
                 <FileSpreadsheet aria-hidden="true" className="h-3.5 w-3.5" />
                 Export CSV
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleCopySummary()}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700"
+              >
+                <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+                {copiedSummary ? "Copied" : "Copy summary"}
               </button>
             </div>
 
