@@ -255,5 +255,33 @@ export const NODE_CHAPTERS = createChapters([
       }
     }
   ]
-},
+},,
+  {
+  "id": "node-express-api",
+  "title": "Node.js REST APIs with Express",
+  "section": "Node.js Tutorial",
+  "summary": "Build JSON REST endpoints with Express routes, middleware, request bodies, and status codes.",
+  "sections": [
+    {
+      "heading": "Defining REST routes and middleware",
+      "description": [
+        "Express maps HTTP methods and URL patterns to handlers with app.get, app.post, app.put, and app.delete.",
+        "Register express.json() middleware so JSON request bodies are available on req.body.",
+        "Send JSON with res.json and use appropriate status codes such as 201 for a created resource and 404 for a missing one."
+      ],
+      "code": "const express = require(\"express\");\nconst app = express();\n\napp.use(express.json());\n\nconst lessons = [{ id: 1, title: \"File system\" }];\n\napp.get(\"/api/lessons\", (req, res) => {\n  res.json(lessons);\n});\n\napp.post(\"/api/lessons\", (req, res) => {\n  if (!req.body.title) {\n    return res.status(400).json({ error: \"Title is required\" });\n  }\n  const lesson = { id: lessons.length + 1, title: req.body.title };\n  lessons.push(lesson);\n  res.status(201).json(lesson);\n});\n\napp.listen(3000, () => {\n  console.log(\"API listening on http://localhost:3000\");\n});",
+      "output": "API listening on http://localhost:3000",
+      "notes": [
+        "Validate and sanitize request bodies before saving data; never trust client input.",
+        "Keep route handlers small and move database access and business logic into separate modules."
+      ],
+      "exercise": {
+        "question": "Which Express method registers a handler for HTTP GET requests?",
+        "codeSnippet": "app.___(\"/api/lessons\", (req, res) => res.json(lessons));",
+        "correctAnswer": "get",
+        "hint": "It matches the HTTP method name."
+      }
+    }
+  ]
+}
 ]);
