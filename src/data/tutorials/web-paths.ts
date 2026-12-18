@@ -120,7 +120,35 @@ function WidthBadge() {
         }
       },
     ],
-  },
+  },,
+  {
+  "id": "react-context",
+  "title": "React Context & State Sharing",
+  "section": "React Tutorial",
+  "summary": "Share state across distant components with createContext, Provider, and useContext.",
+  "sections": [
+    {
+      "heading": "Providing and consuming shared state",
+      "description": [
+        "createContext creates a context object with a default value. Wrap the part of the tree that needs it in Context.Provider.",
+        "Components read the nearest provider value with useContext instead of receiving it through every intermediate prop.",
+        "Keep state in the provider component and pass update functions through context when children need to change it."
+      ],
+      "code": "import { createContext, useContext, useState } from \"react\";\n\nconst ThemeContext = createContext(\"light\");\n\nfunction ThemeStatus() {\n  const theme = useContext(ThemeContext);\n  return <p>Current theme: {theme}</p>;\n}\n\nexport default function App() {\n  const [theme, setTheme] = useState(\"dark\");\n\n  return (\n    <ThemeContext.Provider value={theme}>\n      <ThemeStatus />\n      <button\n        onClick={() => setTheme(theme === \"dark\" ? \"light\" : \"dark\")}\n      >\n        Toggle theme\n      </button>\n    </ThemeContext.Provider>\n  );\n}",
+      "output": "Current theme: dark",
+      "notes": [
+        "Avoid putting a new object literal into a provider value on every render unless consumers should all re-render.",
+        "Context is best for shared app-wide values; keep component-specific state local when possible."
+      ],
+      "exercise": {
+        "question": "Which React hook reads the value from the nearest context provider?",
+        "codeSnippet": "const theme = ___(ThemeContext);",
+        "correctAnswer": "useContext",
+        "hint": "The hook name combines use with Context."
+      }
+    }
+  ]
+}
 ]);
 
 export const NODE_CHAPTERS = createChapters([
