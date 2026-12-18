@@ -64,7 +64,7 @@ export const NEW_LANGUAGES: LanguageInfo[] = [
     status: "completed",
     badge: "New Path",
     defaultChapter: "node-intro",
-    chaptersCount: 3,
+    chaptersCount: 4,
     category: "web",
     level: "Intermediate",
     advancedTopics: ["Async I/O", "HTTP APIs", "Environment configuration"],
