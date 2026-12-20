@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, useMemo } from "react";
-import { ArrowRight, CheckCircle2, Circle, Copy, Download, FileSpreadsheet, Flame, Trash2, Trophy, Upload } from "lucide-react";
+import { ArrowRight, CheckCircle2, Circle, Copy, Download, FileSpreadsheet, Flame, Printer, Trash2, Trophy, Upload } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import AchievementsSection from "@/components/AchievementsSection";
@@ -435,6 +435,15 @@ export default function ProgressPage() {
           >
             <Download aria-hidden="true" className="h-4 w-4" />
             Export backup
+          </button>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            title="Print or save your learning summary as a PDF"
+            className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700"
+          >
+            <Printer aria-hidden="true" className="h-4 w-4" />
+            Print summary
           </button>
           <button
             type="button"
