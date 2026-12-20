@@ -212,5 +212,33 @@ export const JAVASCRIPT_CHAPTERS: Chapter[] = [
         }
       }
     ]
-  })
+  }),
+  createChapter({
+  "id": "js-fetch-api",
+  "title": "JavaScript Fetch API & HTTP Requests",
+  "section": "JavaScript Tutorial",
+  "summary": "Request JSON data with fetch, check response status, and handle network errors cleanly.",
+  "sections": [
+    {
+      "heading": "Fetching and handling responses",
+      "description": [
+        "fetch returns a Promise that resolves to a Response object even for HTTP errors such as 404, so check response.ok manually.",
+        "Call response.json() to parse a JSON body. That call also returns a Promise, so await it.",
+        "Wrap the request in try/catch to handle network failures and cancelled requests."
+      ],
+      "code": "async function loadLessons() {\n  try {\n    const response = await fetch(\"https://api.example.com/lessons\");\n    if (!response.ok) {\n      throw new Error(\"Request failed: \" + response.status);\n    }\n    const lessons = await response.json();\n    console.log(lessons.map((lesson) => lesson.title));\n  } catch (error) {\n    console.error(\"Could not load lessons\", error);\n  }\n}\n\nloadLessons();",
+      "output": "[\"Arrays & Methods\", \"Async / Await\"]",
+      "notes": [
+        "Use AbortController to cancel fetch requests when a component unmounts or a newer search starts.",
+        "Never put secret API keys in browser JavaScript; proxy authenticated calls through your server."
+      ],
+      "exercise": {
+        "question": "Which Response method parses the body as JSON and returns a Promise?",
+        "codeSnippet": "const data = await response.___();",
+        "correctAnswer": "json",
+        "hint": "The method is named after the JSON format."
+      }
+    }
+  ]
+})
 ];
