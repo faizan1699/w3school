@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Bookmark, BookmarkX, Download, Search, Trash2, X } from "lucide-react";
+import { ArrowRight, Bookmark, BookmarkX, Copy, Download, Search, Trash2, X } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import { useLearningState } from "@/components/LearningStateProvider";
@@ -15,6 +15,7 @@ export default function BookmarksPage() {
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState<"language" | "title">("language");
   const [languageFilter, setLanguageFilter] = useState("all");
+  const [copiedLinks, setCopiedLinks] = useState(false);
   const normalizedQuery = query.trim().toLowerCase();
   const savedLessons = AVAILABLE_LANGUAGES.flatMap((language) =>
     (TUTORIALS_BY_LANGUAGE[language.slug] ?? [])
@@ -42,6 +43,33 @@ export default function BookmarksPage() {
       : left.language.name.localeCompare(right.language.name) ||
         left.chapter.title.localeCompare(right.chapter.title),
   );
+
+  async function handleCopyLinks() {
+    if (orderedLessons.length === 0) {
+      return;
+    }
+    const text = orderedLessons
+      .map(
+        ({ chapter, language }) =>
+          chapter.title +
+          " (" +
+          language.name +
+          ") - " +
+          window.location.origin +
+          "/tutorials/" +
+          language.slug +
+          "/" +
+          chapter.slug,
+      )
+      .join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedLinks(true);
+      window.setTimeout(() => setCopiedLinks(false), 2000);
+    } catch {
+      setCopiedLinks(false);
+    }
+  }
 
   function handleClearAll() {
     if (savedLessons.length === 0) {
@@ -172,6 +200,15 @@ export default function BookmarksPage() {
             >
               <Download aria-hidden="true" className="h-3.5 w-3.5" />
               Export CSV
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleCopyLinks()}
+              disabled={visibleLessons.length === 0}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+              {copiedLinks ? "Links copied" : "Copy links"}
             </button>
           </div>
         </div>
