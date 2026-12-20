@@ -181,7 +181,7 @@ export const CORE_LANGUAGES: LanguageInfo[] = [
     status: "completed",
     badge: "Guide Live",
     defaultChapter: "php-intro",
-    chaptersCount: 5,
+    chaptersCount: 6,
   },
   {
     id: "ruby",
