@@ -156,5 +156,33 @@ export const SQL_CHAPTERS: Chapter[] = [
         }
       }
     ]
-  })
+  }),
+  createChapter({
+  "id": "sql-window-functions",
+  "title": "SQL Window Functions",
+  "section": "SQL Tutorial",
+  "summary": "Calculate rankings and running totals across rows without collapsing the result set.",
+  "sections": [
+    {
+      "heading": "Ranking rows with OVER",
+      "description": [
+        "A window function performs a calculation across a set of rows related to the current row while keeping each row in the result.",
+        "PARTITION BY splits the window into groups, and ORDER BY controls the order used by ranking or running calculations.",
+        "Use ROW_NUMBER for unique sequence numbers, RANK to leave gaps after ties, and DENSE_RANK for consecutive ranks across ties."
+      ],
+      "code": "SELECT\n  name,\n  department,\n  salary,\n  RANK() OVER (\n    PARTITION BY department\n    ORDER BY salary DESC\n  ) AS department_rank\nFROM employees;",
+      "output": "name    department   salary   department_rank\nAda     Engineering  120000   1\nGrace   Engineering  110000   2\nLinus   Support       70000   1",
+      "notes": [
+        "Use a subquery or CTE when you need to filter on the result of a window function.",
+        "SUM(amount) OVER (ORDER BY created_at) calculates a running total without grouping rows together."
+      ],
+      "exercise": {
+        "question": "Which SQL keyword defines the window for a function such as RANK()?",
+        "codeSnippet": "RANK() ___ (ORDER BY salary DESC)",
+        "correctAnswer": "OVER",
+        "hint": "It is a four-letter keyword placed after the function call."
+      }
+    }
+  ]
+})
 ];
