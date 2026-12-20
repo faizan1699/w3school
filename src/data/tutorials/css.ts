@@ -157,5 +157,33 @@ export const CSS_CHAPTERS: Chapter[] = [
         }
       }
     ]
-  })
+  }),
+  createChapter({
+  "id": "css-grid",
+  "title": "CSS Grid Layout",
+  "section": "CSS Tutorial",
+  "summary": "Build two-dimensional page layouts with CSS Grid tracks, gaps, and responsive areas.",
+  "sections": [
+    {
+      "heading": "Defining rows and columns",
+      "description": [
+        "Set display: grid on a container, then define columns with grid-template-columns and rows with grid-template-rows.",
+        "repeat(auto-fit, minmax(180px, 1fr)) creates as many equal columns as fit while each stays at least 180px wide.",
+        "Place an item across tracks with grid-column or grid-row, or use named grid-template-areas for page layouts."
+      ],
+      "code": ".gallery {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));\n  gap: 1rem;\n}\n\n.gallery .featured {\n  grid-column: span 2;\n}",
+      "output": "Cards arrange in responsive columns; the featured card spans two columns when space allows.",
+      "notes": [
+        "Use gap instead of margins on grid children to keep spacing consistent between tracks.",
+        "Grid handles page-level two-dimensional layout, while Flexbox is ideal for aligning items within one row or column."
+      ],
+      "exercise": {
+        "question": "Which CSS property defines the columns of a grid container?",
+        "codeSnippet": ".layout { display: grid; ___: 1fr 2fr; }",
+        "correctAnswer": "grid-template-columns",
+        "hint": "The property combines grid, template, and columns."
+      }
+    }
+  ]
+})
 ];
