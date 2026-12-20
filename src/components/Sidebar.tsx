@@ -18,6 +18,13 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
   const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const normalizedQuery = searchQuery.trim().toLowerCase();
+  const completedInTutorial = chapters.filter((chapter) =>
+    completedChapters.has(chapter.slug),
+  ).length;
+  const completionPercent =
+    chapters.length === 0
+      ? 0
+      : Math.round((completedInTutorial / chapters.length) * 100);
 
   const visibleChapters = useMemo(
     () =>
@@ -64,6 +71,25 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
             <Bookmark className="h-3.5 w-3.5 text-amber-600" />
             {bookmarkedChapters.size} saved
           </span>
+        </div>
+        <div className="mt-2">
+          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500">
+            <span>Tutorial progress</span>
+            <span>{completionPercent}%</span>
+          </div>
+          <div
+            className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-200"
+            role="progressbar"
+            aria-label={languageSlug + " tutorial completion"}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={completionPercent}
+          >
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-all"
+              style={{ width: completionPercent + "%" }}
+            />
+          </div>
         </div>
         <button
           type="button"
