@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, BookOpen, CheckCircle2, Search, X } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Search, Shuffle, X } from "lucide-react";
 
 interface ExercisePath {
   id: string;
@@ -50,6 +50,14 @@ export default function ExerciseCatalog({ languages }: { languages: ExercisePath
   );
   const hasFilters = normalizedQuery.length > 0 || level !== "all";
 
+  function openRandomQuiz() {
+    const candidates = sorted.length > 0 ? sorted : languages;
+    const pick = candidates[Math.floor(Math.random() * candidates.length)];
+    if (pick) {
+      window.location.assign("/quizzes/" + pick.slug);
+    }
+  }
+
   return (
     <div>
       <div className="flex flex-col gap-3 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center">
@@ -88,6 +96,15 @@ export default function ExerciseCatalog({ languages }: { languages: ExercisePath
             <option value="level">Level</option>
           </select>
         </label>
+        <button
+          type="button"
+          onClick={openRandomQuiz}
+          disabled={sorted.length === 0}
+          className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-bold text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Shuffle aria-hidden="true" className="h-3.5 w-3.5" />
+          Random quiz
+        </button>
         {hasFilters ? (
           <button
             type="button"

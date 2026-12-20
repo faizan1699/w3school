@@ -119,6 +119,7 @@ export default function CertificateCenter({
   );
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [certificateQuery, setCertificateQuery] = useState("");
+  const [certificateSort, setCertificateSort] = useState<"newest" | "oldest" | "highest">("newest");
   const [actionMessage, setActionMessage] = useState<string | null>(null);
 
   const existingAttemptIds = new Set(
@@ -232,13 +233,24 @@ export default function CertificateCenter({
     );
   });
 
+  const sortedCertificates = [...filteredCertificates].sort((left, right) => {
+    if (certificateSort === "highest") {
+      return (
+        right.score - left.score ||
+        Date.parse(right.issuedAt) - Date.parse(left.issuedAt)
+      );
+    }
+    const difference = Date.parse(right.issuedAt) - Date.parse(left.issuedAt);
+    return certificateSort === "oldest" ? -difference : difference;
+  });
+
   function handleExportCertificates() {
-    if (filteredCertificates.length === 0) {
+    if (sortedCertificates.length === 0) {
       return;
     }
     const escapeCsv = (value: string) => '"' + value.replaceAll('"', '""') + '"';
     const rows = [["Certificate ID", "Language", "Learner", "Score", "Issued at"]];
-    for (const certificate of filteredCertificates) {
+    for (const certificate of sortedCertificates) {
       const language = AVAILABLE_LANGUAGES.find(
         (item) => item.slug === certificate.language,
       );
@@ -562,6 +574,22 @@ export default function CertificateCenter({
                 <p className="text-xs font-semibold text-slate-500" aria-live="polite">
                   Showing {filteredCertificates.length} of {certificates.length} certificates
                 </p>
+                <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                  Sort
+                  <select
+                    value={certificateSort}
+                    onChange={(event) =>
+                      setCertificateSort(
+                        event.target.value as "newest" | "oldest" | "highest",
+                      )
+                    }
+                    className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none"
+                  >
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                    <option value="highest">Highest score</option>
+                  </select>
+                </label>
                 <button
                   type="button"
                   onClick={handleExportCertificates}
@@ -575,7 +603,7 @@ export default function CertificateCenter({
             </div>
             {filteredCertificates.length > 0 ? (
               <ul className="mt-5 space-y-3">
-                {filteredCertificates.map((certificate) => {
+                {sortedCertificates.map((certificate) => {
               const language = AVAILABLE_LANGUAGES.find(
                 (item) => item.slug === certificate.language,
               );

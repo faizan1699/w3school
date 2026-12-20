@@ -27,6 +27,7 @@ export default function OfflineManager() {
   } | null>(null);
   const [busy, setBusy] = useState(false);
   const [persistMessage, setPersistMessage] = useState<string | null>(null);
+  const [lastRefreshed, setLastRefreshed] = useState<string | null>(null);
 
   const refresh = async () => {
     setBusy(true);
@@ -47,6 +48,12 @@ export default function OfflineManager() {
           quota: estimate.quota,
         });
       }
+      setLastRefreshed(
+        new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      );
     } finally {
       setBusy(false);
     }
@@ -121,6 +128,11 @@ export default function OfflineManager() {
         {cacheInfo.names.length > 0 ? (
           <p className="mt-1 break-all text-[10px] text-slate-400">
             {cacheInfo.names.join(", ")}
+          </p>
+        ) : null}
+        {lastRefreshed ? (
+          <p className="mt-1 text-[10px] text-slate-400">
+            Last checked at {lastRefreshed}
           </p>
         ) : null}
         {storageEstimate ? (

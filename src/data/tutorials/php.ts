@@ -192,5 +192,33 @@ export const PHP_CHAPTERS: Chapter[] = [
       }
     }
   ]
+}),
+  createChapter({
+  "id": "php-composer",
+  "title": "PHP Dependencies with Composer",
+  "section": "PHP Tutorial",
+  "summary": "Manage PHP packages, autoloading, and version constraints with Composer.",
+  "sections": [
+    {
+      "heading": "Installing packages and autoloading",
+      "description": [
+        "Composer reads composer.json to install libraries into the vendor directory and records exact versions in composer.lock.",
+        "Use composer require vendor/package to add a dependency and update both files automatically.",
+        "Require vendor/autoload.php once in your entry point so PHP can load installed classes without manual include statements."
+      ],
+      "code": "<?php\nrequire __DIR__ . \"/vendor/autoload.php\";\n\nuse Monolog\\Logger;\nuse Monolog\\Handler\\StreamHandler;\n\n$logger = new Logger(\"app\");\n$logger->pushHandler(new StreamHandler(__DIR__ . \"/app.log\"));\n$logger->info(\"Lesson completed\");",
+      "output": "Writes \"Lesson completed\" to app.log.",
+      "notes": [
+        "Commit composer.json and composer.lock so every environment installs the same dependency versions.",
+        "Use semantic version constraints such as ^3.0 for compatible updates and avoid editing vendor files directly."
+      ],
+      "exercise": {
+        "question": "Which Composer command installs the dependencies listed in composer.json?",
+        "codeSnippet": "composer ___",
+        "correctAnswer": "install",
+        "hint": "It is the standard command for setting up an existing project."
+      }
+    }
+  ]
 })
 ];

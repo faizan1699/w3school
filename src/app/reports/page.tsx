@@ -75,6 +75,7 @@ export default function ReportsPage() {
   const [error, setError] = useState<string | null>(null);
   const [languageFilter, setLanguageFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "passed" | "failed">("all");
+  const [dateRange, setDateRange] = useState<"all" | "7" | "30" | "90">("all");
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "highest" | "lowest">("newest");
   const [copiedSummary, setCopiedSummary] = useState(false);
 
@@ -106,13 +107,20 @@ export default function ReportsPage() {
   const attemptLanguages = Array.from(
     new Set(attempts.map((attempt) => attempt.language)),
   ).sort();
+  const dateRangeStart =
+    dateRange === "all"
+      ? null
+      : Date.now() - Number(dateRange) * 24 * 60 * 60 * 1000;
   const filteredAttempts = attempts.filter((attempt) => {
     const matchesLanguage =
       languageFilter === "all" || attempt.language === languageFilter;
     const matchesStatus =
       statusFilter === "all" ||
       (statusFilter === "passed" ? attempt.passed : !attempt.passed);
-    return matchesLanguage && matchesStatus;
+    const matchesDate =
+      dateRangeStart === null ||
+      Date.parse(attempt.attemptedAt) >= dateRangeStart;
+    return matchesLanguage && matchesStatus && matchesDate;
   });
 
   const sortedAttempts = [...filteredAttempts].sort((left, right) => {
@@ -451,6 +459,21 @@ export default function ReportsPage() {
                     <option value="all">All results</option>
                     <option value="passed">Passed</option>
                     <option value="failed">Keep practicing</option>
+                  </select>
+                </label>
+                <label className="text-xs font-bold text-slate-600">
+                  Date range
+                  <select
+                    value={dateRange}
+                    onChange={(event) =>
+                      setDateRange(event.target.value as "all" | "7" | "30" | "90")
+                    }
+                    className="mt-1 block rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none"
+                  >
+                    <option value="all">All time</option>
+                    <option value="7">Last 7 days</option>
+                    <option value="30">Last 30 days</option>
+                    <option value="90">Last 90 days</option>
                   </select>
                 </label>
                 <label className="text-xs font-bold text-slate-600">

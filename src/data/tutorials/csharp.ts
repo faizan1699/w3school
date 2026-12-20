@@ -192,5 +192,33 @@ export const CSHARP_CHAPTERS: Chapter[] = [
       }
     }
   ]
+}),
+  createChapter({
+  "id": "csharp-testing-xunit",
+  "title": "C# Unit Testing with xUnit",
+  "section": "C# Tutorial",
+  "summary": "Write repeatable C# unit tests with xUnit facts, theories, and assertions.",
+  "sections": [
+    {
+      "heading": "Facts, theories, and assertions",
+      "description": [
+        "xUnit discovers public test classes and methods marked with attributes such as [Fact] and [Theory].",
+        "A fact runs once, while a theory runs once for each row of [InlineData] values supplied to the method.",
+        "Assert methods compare actual results with expected values; a failing assertion marks the test as failed."
+      ],
+      "code": "using Xunit;\n\npublic class Calculator\n{\n    public int Add(int left, int right) => left + right;\n}\n\npublic class CalculatorTests\n{\n    [Fact]\n    public void Add_ReturnsSum()\n    {\n        var calculator = new Calculator();\n        Assert.Equal(5, calculator.Add(2, 3));\n    }\n\n    [Theory]\n    [InlineData(1, 2, 3)]\n    [InlineData(-1, 1, 0)]\n    public void Add_WorksForSeveralInputs(int a, int b, int expected)\n    {\n        Assert.Equal(expected, new Calculator().Add(a, b));\n    }\n}",
+      "output": "Passed! - Failed: 0, Passed: 3, Skipped: 0",
+      "notes": [
+        "Test observable behavior through public methods instead of reaching into private implementation details.",
+        "Run dotnet test locally and in CI so regressions are caught before merging a change."
+      ],
+      "exercise": {
+        "question": "Which xUnit attribute marks a parameterized test that receives InlineData?",
+        "codeSnippet": "[___]\n[InlineData(1, 2, 3)]\npublic void Add_Works(int a, int b, int expected) { }",
+        "correctAnswer": "Theory",
+        "hint": "It describes a test that runs for multiple data cases."
+      }
+    }
+  ]
 })
 ];
