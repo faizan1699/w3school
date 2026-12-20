@@ -207,5 +207,33 @@ export const RUST_CHAPTERS: Chapter[] = [
       }
     }
   ]
+}),
+  createChapter({
+  "id": "rust-traits-generics",
+  "title": "Rust Traits & Generics",
+  "section": "Rust Tutorial",
+  "summary": "Write reusable Rust code with generic types, trait bounds, and trait implementations.",
+  "sections": [
+    {
+      "heading": "Shared behavior with traits",
+      "description": [
+        "A trait defines a set of method signatures that types can implement to share behavior.",
+        "Generic functions accept many concrete types, and trait bounds such as T: Summary restrict them to types with the required behavior.",
+        "Implement a trait for your own type with an impl block that provides each required method."
+      ],
+      "code": "trait Summary {\n    fn summarize(&self) -> String;\n}\n\nstruct Lesson {\n    title: String,\n    minutes: u32,\n}\n\nimpl Summary for Lesson {\n    fn summarize(&self) -> String {\n        format!(\"{} ({} min)\", self.title, self.minutes)\n    }\n}\n\nfn print_summary<T: Summary>(item: &T) {\n    println!(\"{}\", item.summarize());\n}\n\nfn main() {\n    let lesson = Lesson {\n        title: String::from(\"Ownership\"),\n        minutes: 8,\n    };\n    print_summary(&lesson);\n}",
+      "output": "Ownership (8 min)",
+      "notes": [
+        "A function can take impl Summary instead of a named generic parameter when it only needs the trait methods.",
+        "Use where clauses when multiple generic parameters and trait bounds make the function signature hard to read."
+      ],
+      "exercise": {
+        "question": "Which keyword defines shared behavior that types can implement in Rust?",
+        "codeSnippet": "___ Summary { fn summarize(&self) -> String; }",
+        "correctAnswer": "trait",
+        "hint": "It is the Rust term for an interface-like contract."
+      }
+    }
+  ]
 })
 ];
