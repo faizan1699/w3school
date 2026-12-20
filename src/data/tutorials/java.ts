@@ -155,5 +155,33 @@ export const JAVA_CHAPTERS: Chapter[] = [
         }
       }
     ]
-  })
+  }),
+  createChapter({
+  "id": "java-streams",
+  "title": "Java Streams & Lambdas",
+  "section": "Java Tutorial",
+  "summary": "Process collections declaratively with lambdas, streams, map, filter, and collectors.",
+  "sections": [
+    {
+      "heading": "Filtering and transforming collections",
+      "description": [
+        "A lambda expression such as score -> score >= 80 provides a short implementation of a functional interface.",
+        "Calling stream() creates a pipeline that transforms data through intermediate operations without changing the original collection.",
+        "Intermediate operations like filter and map are lazy; a terminal operation such as collect, forEach, or count runs the pipeline."
+      ],
+      "code": "import java.util.List;\nimport java.util.stream.Collectors;\n\nrecord Student(String name, int score) {}\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Student> students = List.of(\n            new Student(\"Ada\", 92),\n            new Student(\"Linus\", 78),\n            new Student(\"Grace\", 88)\n        );\n\n        List<String> passed = students.stream()\n            .filter(s -> s.score() >= 80)\n            .map(Student::name)\n            .collect(Collectors.toList());\n\n        System.out.println(passed);\n    }\n}",
+      "output": "[Ada, Grace]",
+      "notes": [
+        "Use method references like Student::name when a lambda simply calls one existing method.",
+        "A stream can be consumed only once; create a fresh stream if you need another terminal operation."
+      ],
+      "exercise": {
+        "question": "Which stream operation keeps only elements that match a predicate?",
+        "codeSnippet": "names.stream().___(name -> name.startsWith(\"A\"))",
+        "correctAnswer": "filter",
+        "hint": "Its name describes removing non-matching items."
+      }
+    }
+  ]
+})
 ];
