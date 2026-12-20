@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Copy, Download, Trash2 } from "lucide-react";
+import { CalendarPlus, Copy, Download, Trash2 } from "lucide-react";
 
 const NOTE_LIMIT = 5000;
 
@@ -25,6 +25,20 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
       setHasLoaded(true);
     }
   }, [storageKey]);
+
+  function insertDate() {
+    if (!hasLoaded || !canSave) {
+      return;
+    }
+    const dateLabel = new Date().toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+    const separator = note && !note.endsWith("\n") ? "\n" : "";
+    setNote(note + separator + dateLabel + ": ");
+    setSaveStatus("Date inserted. Add your note after it.");
+  }
 
   function downloadNotes() {
     if (!note.trim()) {
@@ -103,6 +117,15 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
         </p>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={insertDate}
+          disabled={!hasLoaded || !canSave}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <CalendarPlus aria-hidden="true" className="h-3.5 w-3.5" />
+          Insert date
+        </button>
         <button
           type="button"
           onClick={downloadNotes}
