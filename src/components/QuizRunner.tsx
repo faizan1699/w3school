@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowRight, Award, CheckCircle2, CircleHelp, Copy } from "lucide-react";
+import { ArrowRight, Award, CheckCircle2, CircleHelp, Copy, Download } from "lucide-react";
 import { getLearnerId } from "@/lib/learner-id";
 import QuizQuestionNavigator from "@/components/QuizQuestionNavigator";
 import {
@@ -191,11 +191,11 @@ export default function QuizRunner({
     setElapsedSeconds(0);
   }
 
-  async function copyResultSummary() {
+  function buildResultSummary() {
     if (!result) {
-      return;
+      return "";
     }
-    const summary =
+    return (
       "W3Schools " +
       languageName +
       " quiz: " +
@@ -206,7 +206,15 @@ export default function QuizRunner({
       result.totalQuestions +
       "), " +
       (result.passed ? "passed" : "keep practicing") +
-      ".";
+      "."
+    );
+  }
+
+  async function copyResultSummary() {
+    const summary = buildResultSummary();
+    if (!summary) {
+      return;
+    }
     try {
       await navigator.clipboard.writeText(summary);
       setCopiedResult(true);
@@ -214,6 +222,22 @@ export default function QuizRunner({
     } catch {
       setCopiedResult(false);
     }
+  }
+
+  function downloadResult() {
+    const summary = buildResultSummary();
+    if (!summary) {
+      return;
+    }
+    const blob = new Blob([summary], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "w3school-" + language + "-quiz-result.txt";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
   }
 
   function retryQuiz() {
@@ -423,6 +447,14 @@ export default function QuizRunner({
                   >
                     <Copy className="h-4 w-4" />
                     {copiedResult ? "Result copied" : "Copy result"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={downloadResult}
+                    className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-slate-400"
+                  >
+                    <Download className="h-4 w-4" />
+                    Download result
                   </button>
                   <button
                     type="button"
