@@ -154,5 +154,33 @@ export const CPP_CHAPTERS: Chapter[] = [
         }
       }
     ]
-  })
+  }),
+  createChapter({
+  "id": "cpp-smart-pointers",
+  "title": "C++ Smart Pointers & Ownership",
+  "section": "C++ Tutorial",
+  "summary": "Manage heap objects automatically with unique_ptr, shared_ptr, and make_unique.",
+  "sections": [
+    {
+      "heading": "Automatic lifetime management",
+      "description": [
+        "std::unique_ptr owns one object exclusively and deletes it automatically when the pointer goes out of scope.",
+        "std::shared_ptr shares ownership between several pointers and destroys the object when the last owner is released.",
+        "Create smart pointers with std::make_unique and std::make_shared so allocation and construction happen safely together."
+      ],
+      "code": "#include <iostream>\n#include <memory>\n#include <string>\n\nint main() {\n    auto lesson = std::make_unique<std::string>(\"Smart pointers\");\n    std::cout << *lesson << \"\\n\";\n\n    auto shared = std::make_shared<int>(42);\n    auto copy = shared;\n    std::cout << \"owners: \" << shared.use_count() << \"\\n\";\n    return 0;\n}",
+      "output": "Smart pointers\nowners: 2",
+      "notes": [
+        "A unique_ptr can be moved with std::move but cannot be copied, which makes ownership clear.",
+        "Use std::weak_ptr for non-owning references that observe a shared_ptr without keeping it alive."
+      ],
+      "exercise": {
+        "question": "Which smart pointer allows multiple owners and tracks a reference count?",
+        "codeSnippet": "auto item = std::make___<Lesson>(data);",
+        "correctAnswer": "shared",
+        "hint": "Its name starts with shared."
+      }
+    }
+  ]
+})
 ];
