@@ -445,5 +445,34 @@ export const PYTHON_CHAPTERS: Chapter[] = [
         }
       }
     ]
-  })
+  }),
+  createChapter({
+  "id": "python-async",
+  "slug": "python-async",
+  "title": "Python Async with asyncio",
+  "section": "Python Tutorial",
+  "summary": "Write concurrent Python code with async functions, await, and asyncio tasks.",
+  "sections": [
+    {
+      "heading": "Running coroutines concurrently",
+      "description": [
+        "An async def function returns a coroutine. Calling it does not run the body until you await it or schedule it as a task.",
+        "asyncio.gather runs several awaitables concurrently and returns their results in order.",
+        "Use asyncio.run for the main entry point and handle exceptions from individual tasks when needed."
+      ],
+      "code": "import asyncio\n\nasync def fetch(name: str, delay: float) -> str:\n    await asyncio.sleep(delay)\n    return f\"Loaded {name}\"\n\nasync def main() -> None:\n    results = await asyncio.gather(\n        fetch(\"lessons\", 0.2),\n        fetch(\"quizzes\", 0.1),\n    )\n    print(results)\n\nasyncio.run(main())",
+      "output": "['Loaded lessons', 'Loaded quizzes']",
+      "notes": [
+        "Use asyncio.create_task to start background work, and keep a reference to each task until it finishes.",
+        "Do not call blocking functions like time.sleep inside async code; use asyncio.sleep or run blocking work in a thread."
+      ],
+      "exercise": {
+        "question": "Which asyncio helper waits for several awaitables and returns all results?",
+        "codeSnippet": "results = await asyncio.___(fetch_a(), fetch_b())",
+        "correctAnswer": "gather",
+        "hint": "Its name suggests collecting values from multiple sources."
+      }
+    }
+  ]
+})
 ];
