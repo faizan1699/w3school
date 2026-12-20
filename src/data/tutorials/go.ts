@@ -207,5 +207,33 @@ export const GO_CHAPTERS: Chapter[] = [
       }
     }
   ]
+}),
+  createChapter({
+  "id": "go-concurrency-patterns",
+  "title": "Go Concurrency Patterns",
+  "section": "Go Tutorial",
+  "summary": "Coordinate goroutines safely with channels, WaitGroups, and context cancellation.",
+  "sections": [
+    {
+      "heading": "Worker pools and channel coordination",
+      "description": [
+        "The go keyword starts a goroutine, allowing a function to run concurrently with the rest of the program.",
+        "Channels pass values between goroutines safely; a send arrows value into a channel and a receive takes it out.",
+        "Use sync.WaitGroup to wait for a group of goroutines and close a channel only after every sender has finished."
+      ],
+      "code": "package main\n\nimport (\n    \"fmt\"\n    \"sync\"\n)\n\nfunc worker(jobs <-chan int, results chan<- int, wg *sync.WaitGroup) {\n    defer wg.Done()\n    for job := range jobs {\n        results <- job * job\n    }\n}\n\nfunc main() {\n    jobs := make(chan int, 3)\n    results := make(chan int, 3)\n    var wg sync.WaitGroup\n\n    for i := 1; i <= 2; i++ {\n        wg.Add(1)\n        go worker(jobs, results, &wg)\n    }\n\n    for i := 1; i <= 3; i++ {\n        jobs <- i\n    }\n    close(jobs)\n    wg.Wait()\n    close(results)\n\n    for result := range results {\n        fmt.Println(result)\n    }\n}",
+      "output": "1\n4\n9 (goroutine completion order may vary)",
+      "notes": [
+        "Only the sender should close a channel, and never send on a closed channel.",
+        "Pass a context.Context through long-running work so callers can cancel requests and goroutines can stop promptly."
+      ],
+      "exercise": {
+        "question": "Which Go keyword starts a new goroutine?",
+        "codeSnippet": "___ worker(jobs, results, &wg)",
+        "correctAnswer": "go",
+        "hint": "It is a short keyword placed before the function call."
+      }
+    }
+  ]
 })
 ];
