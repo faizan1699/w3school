@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Copy } from "lucide-react";
 import type { HelpArticle } from "@/data/help";
 
 export default function HelpArticleSearch({
@@ -11,6 +12,7 @@ export default function HelpArticleSearch({
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState("all");
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
+  const [copiedArticleId, setCopiedArticleId] = useState<string | null>(null);
   const normalizedQuery = query.trim().toLowerCase();
   const topics = useMemo(
     () => [...new Set(articles.map((article) => article.category))].sort(),
@@ -36,6 +38,17 @@ export default function HelpArticleSearch({
   const allExpanded =
     filteredArticles.length > 0 &&
     filteredArticles.every((article) => expandedIds.has(article.id));
+
+  async function copyArticleLink(articleId: string) {
+    const url = window.location.origin + "/help#" + articleId;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedArticleId(articleId);
+      window.setTimeout(() => setCopiedArticleId(null), 2000);
+    } catch {
+      setCopiedArticleId(null);
+    }
+  }
 
   return (
     <>
@@ -157,6 +170,14 @@ export default function HelpArticleSearch({
               <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-emerald-700">
                 {article.category}
               </p>
+              <button
+                type="button"
+                onClick={() => void copyArticleLink(article.id)}
+                className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:bg-white hover:text-emerald-700"
+              >
+                <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+                {copiedArticleId === article.id ? "Link copied" : "Copy link"}
+              </button>
             </details>
           ))
         ) : (
