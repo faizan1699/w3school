@@ -448,7 +448,6 @@ export const PYTHON_CHAPTERS: Chapter[] = [
   }),
   createChapter({
   "id": "python-async",
-  "slug": "python-async",
   "title": "Python Async with asyncio",
   "section": "Python Tutorial",
   "summary": "Write concurrent Python code with async functions, await, and asyncio tasks.",
