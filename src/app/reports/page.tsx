@@ -209,9 +209,12 @@ export default function ReportsPage() {
   }
 
   function handleExportCsv() {
+    if (sortedAttempts.length === 0) {
+      return;
+    }
     const escapeCsv = (value: string) => '"' + value.replaceAll('"', '""') + '"';
     const rows = [["Language", "Score", "Result", "Correct", "Total", "Attempted at"]];
-    for (const attempt of attempts) {
+    for (const attempt of sortedAttempts) {
       const language = AVAILABLE_LANGUAGES.find((item) => item.slug === attempt.language);
       rows.push([
         language?.name ?? attempt.language,
@@ -227,7 +230,10 @@ export default function ReportsPage() {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = "w3school-quiz-reports-" + new Date().toISOString().slice(0, 10) + ".csv";
+    anchor.download =
+      "w3school-quiz-reports-filtered-" +
+      new Date().toISOString().slice(0, 10) +
+      ".csv";
     anchor.click();
     URL.revokeObjectURL(url);
   }
@@ -436,11 +442,11 @@ export default function ReportsPage() {
               <button
                 type="button"
                 onClick={handleExportCsv}
-                disabled={attempts.length === 0}
+                disabled={sortedAttempts.length === 0}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <FileSpreadsheet aria-hidden="true" className="h-3.5 w-3.5" />
-                Export CSV
+                Export filtered CSV
               </button>
               <button
                 type="button"
