@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Copy } from "lucide-react";
+import { Copy, Printer } from "lucide-react";
 import type { HelpArticle } from "@/data/help";
 
 export default function HelpArticleSearch({
@@ -129,6 +129,15 @@ export default function HelpArticleSearch({
           className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Collapse all
+        </button>
+        <button
+          type="button"
+          disabled={filteredArticles.length === 0}
+          onClick={() => window.print()}
+          className="inline-flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Printer aria-hidden="true" className="mr-1.5 h-4 w-4" />
+          Print results
         </button>
       </div>
       <div className="mt-4 space-y-3">
