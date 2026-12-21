@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, BookOpen, CheckCircle2, Search, Shuffle, X } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Copy, Search, Shuffle, X } from "lucide-react";
 
 interface ExercisePath {
   id: string;
@@ -20,6 +20,7 @@ export default function ExerciseCatalog({ languages }: { languages: ExercisePath
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState("all");
   const [sortBy, setSortBy] = useState<"name" | "level">("name");
+  const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const normalizedQuery = query.trim().toLowerCase();
   const levels = Array.from(
     new Set(languages.map((language) => language.level).filter(Boolean)),
@@ -55,6 +56,21 @@ export default function ExerciseCatalog({ languages }: { languages: ExercisePath
     const pick = candidates[Math.floor(Math.random() * candidates.length)];
     if (pick) {
       window.location.assign("/quizzes/" + pick.slug);
+    }
+  }
+
+  async function copyQuizLink(slug: string) {
+    try {
+      await navigator.clipboard.writeText(
+        window.location.origin + "/quizzes/" + slug,
+      );
+      setCopiedSlug(slug);
+      window.setTimeout(
+        () => setCopiedSlug((current) => (current === slug ? null : current)),
+        2000,
+      );
+    } catch {
+      setCopiedSlug(null);
     }
   }
 
@@ -152,6 +168,15 @@ export default function ExerciseCatalog({ languages }: { languages: ExercisePath
                   Take quiz
                   <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                 </Link>
+                <button
+                  type="button"
+                  onClick={() => void copyQuizLink(language.slug)}
+                  aria-label={"Copy " + language.name + " quiz link"}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700"
+                >
+                  <Copy className="h-4 w-4" />
+                  {copiedSlug === language.slug ? "Copied" : "Copy link"}
+                </button>
                 <Link href={"/tutorials/" + language.slug + "/" + language.defaultChapter} aria-label={"Review " + language.name + " lessons"} className="inline-flex items-center justify-center rounded-xl border border-slate-200 px-3 text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700">
                   <BookOpen className="h-4 w-4" />
                 </Link>
