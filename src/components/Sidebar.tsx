@@ -16,6 +16,7 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
   const pathname = usePathname();
   const { bookmarkedChapters, completedChapters } = useLearningState();
   const [showSavedOnly, setShowSavedOnly] = useState(false);
+  const [showCompletedOnly, setShowCompletedOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const completedInTutorial = chapters.filter((chapter) =>
@@ -31,15 +32,24 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
       chapters.filter((chapter) => {
         const matchesSaved =
           !showSavedOnly || bookmarkedChapters.has(chapter.slug);
+        const matchesCompleted =
+          !showCompletedOnly || completedChapters.has(chapter.slug);
         const matchesQuery =
           !normalizedQuery ||
           [chapter.title, chapter.section, chapter.summary]
             .join(" ")
             .toLowerCase()
             .includes(normalizedQuery);
-        return matchesSaved && matchesQuery;
+        return matchesSaved && matchesCompleted && matchesQuery;
       }),
-    [bookmarkedChapters, chapters, normalizedQuery, showSavedOnly],
+    [
+      bookmarkedChapters,
+      chapters,
+      completedChapters,
+      normalizedQuery,
+      showCompletedOnly,
+      showSavedOnly,
+    ],
   );
 
   // Group chapters by section
@@ -107,6 +117,19 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
           />
           {showSavedOnly ? "Showing saved lessons" : "Show saved only"}
         </button>
+        <button
+          type="button"
+          aria-pressed={showCompletedOnly}
+          onClick={() => setShowCompletedOnly((current) => !current)}
+          className={`mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
+            showCompletedOnly
+              ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+              : "border-white/70 bg-white/70 text-slate-600 hover:border-emerald-300 hover:text-emerald-700"
+          }`}
+        >
+          <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
+          {showCompletedOnly ? "Showing completed lessons" : "Show completed only"}
+        </button>
         <div className="relative mt-2">
           <Search
             aria-hidden="true"
@@ -137,11 +160,14 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
       </div>
 
       <div className="space-y-6">
-        {visibleChapters.length === 0 && (showSavedOnly || normalizedQuery) && (
+        {visibleChapters.length === 0 &&
+          (showSavedOnly || showCompletedOnly || normalizedQuery) && (
           <p className="rounded-xl border border-amber-100 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
-            {showSavedOnly && !normalizedQuery
-              ? "No saved lessons in this tutorial yet. Open a lesson and choose Save lesson to add it here."
-              : `No chapters match "${searchQuery.trim()}".`}
+            {normalizedQuery
+              ? "No chapters match your search."
+              : showSavedOnly
+                ? "No saved lessons in this tutorial yet. Open a lesson and choose Save lesson to add it here."
+                : "No completed lessons in this tutorial yet. Mark a lesson complete to see it here."}
           </p>
         )}
         {Object.entries(sections).map(([sectionTitle, sectionChapters]) => (
