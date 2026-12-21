@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowRight, Award, CheckCircle2, CircleHelp, Copy, Download } from "lucide-react";
+import { ArrowRight, Award, CheckCircle2, CircleHelp, Copy, Download, Share2 } from "lucide-react";
 import { getLearnerId } from "@/lib/learner-id";
 import QuizQuestionNavigator from "@/components/QuizQuestionNavigator";
 import {
@@ -84,6 +84,7 @@ export default function QuizRunner({
   const [draftReady, setDraftReady] = useState(false);
   const [draftStatus, setDraftStatus] = useState<string | null>(null);
   const [copiedResult, setCopiedResult] = useState(false);
+  const [sharedResult, setSharedResult] = useState(false);
 
   const answeredCount = Object.keys(answers).length;
   const answeredPercent =
@@ -228,6 +229,35 @@ export default function QuizRunner({
     }
   }
 
+  async function shareResult() {
+    const summary = buildResultSummary();
+    if (!summary) {
+      return;
+    }
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: "W3Schools " + languageName + " quiz result",
+          text: summary,
+        });
+        setSharedResult(true);
+        window.setTimeout(() => setSharedResult(false), 2000);
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopiedResult(true);
+      window.setTimeout(() => setCopiedResult(false), 2000);
+    } catch {
+      setCopiedResult(false);
+    }
+  }
+
   function downloadResult() {
     const summary = buildResultSummary();
     if (!summary) {
@@ -246,6 +276,7 @@ export default function QuizRunner({
 
   function retryQuiz() {
     setCopiedResult(false);
+    setSharedResult(false);
     setAnswers({});
     setResult(null);
     setError(null);
@@ -451,6 +482,14 @@ export default function QuizRunner({
                   >
                     <Copy className="h-4 w-4" />
                     {copiedResult ? "Result copied" : "Copy result"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void shareResult()}
+                    className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-slate-400"
+                  >
+                    <Share2 className="h-4 w-4" />
+                    {sharedResult ? "Result shared" : "Share result"}
                   </button>
                   <button
                     type="button"
