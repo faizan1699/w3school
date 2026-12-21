@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CalendarPlus, Copy, Download, Trash2 } from "lucide-react";
+import { CalendarPlus, Copy, Download, FileText, Trash2 } from "lucide-react";
 
 const NOTE_LIMIT = 5000;
 
@@ -38,6 +38,30 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
     const separator = note && !note.endsWith("\n") ? "\n" : "";
     setNote(note + separator + dateLabel + ": ");
     setSaveStatus("Date inserted. Add your note after it.");
+  }
+
+  function downloadNotesMarkdown() {
+    if (!note.trim()) {
+      return;
+    }
+    const lessonName = storageKey
+      .split(".")
+      .pop()
+      ?.replace(/[^a-z0-9-]+/gi, "-");
+    const title = (lessonName || "lesson").replace(/-/g, " ");
+    const markdown = "# Lesson notes: " + title + "\n\n" + note + "\n";
+    const blob = new Blob([markdown], {
+      type: "text/markdown;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = (lessonName || "lesson") + "-notes.md";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+    setSaveStatus("Markdown notes downloaded.");
   }
 
   function downloadNotes() {
@@ -134,6 +158,15 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
         >
           <Download aria-hidden="true" className="h-3.5 w-3.5" />
           Download notes
+        </button>
+        <button
+          type="button"
+          onClick={downloadNotesMarkdown}
+          disabled={!hasLoaded || !note.trim()}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <FileText aria-hidden="true" className="h-3.5 w-3.5" />
+          Download Markdown
         </button>
         <button
           type="button"
