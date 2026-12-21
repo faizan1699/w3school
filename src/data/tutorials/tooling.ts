@@ -134,6 +134,34 @@ export const BASH_CHAPTERS = createChapters([
     }
   ]
 },
+  createChapter({
+  "id": "bash-process-management",
+  "title": "Bash Process Management & Signals",
+  "section": "Bash Tutorial",
+  "summary": "Run background jobs, track process IDs, and handle cleanup signals in shell scripts.",
+  "sections": [
+    {
+      "heading": "Background jobs and cleanup traps",
+      "description": [
+        "Appending & starts a command in the background, and the special variable $! stores that job's process ID.",
+        "Use wait to pause until a background process finishes or kill to send it a signal when work should stop.",
+        "A trap on EXIT or INT runs cleanup code reliably so temporary files and child processes are not left behind."
+      ],
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\n\nsleep 5 &\njob_pid=$!\n\ncleanup() {\n  echo \"Stopping worker $job_pid\"\n  kill \"$job_pid\" 2>/dev/null || true\n}\ntrap cleanup EXIT\n\necho \"Worker started with PID $job_pid\"\nwait \"$job_pid\"",
+      "output": "Worker started with PID 12345 (the actual PID varies; cleanup runs when the script exits).",
+      "notes": [
+        "Always quote process IDs and file paths to avoid word splitting when values contain spaces or special characters.",
+        "Prefer trap cleanup EXIT over repeating cleanup commands on every possible exit path."
+      ],
+      "exercise": {
+        "question": "Which special variable stores the process ID of the most recent background command?",
+        "codeSnippet": "sleep 5 &\necho ___",
+        "correctAnswer": "$!",
+        "hint": "The exclamation mark refers to the last background job."
+      }
+    }
+  ]
+})
 ]);
 
 export const POWERSHELL_CHAPTERS = createChapters([
