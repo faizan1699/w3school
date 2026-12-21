@@ -105,6 +105,34 @@ export const MACHINE_LEARNING_CHAPTERS = createChapters([
     }
   ]
 },
+  createChapter({
+  "id": "ml-deployment",
+  "title": "Machine Learning Deployment & Monitoring",
+  "section": "Machine Learning Tutorial",
+  "summary": "Serve trained models safely and monitor data drift, performance, and rollback signals.",
+  "sections": [
+    {
+      "heading": "Serving and watching a model in production",
+      "description": [
+        "Package preprocessing and the trained model together as one pipeline so training and serving transformations stay identical.",
+        "Expose predictions behind an API that validates input shapes and returns the model version alongside each result.",
+        "Log input distributions, prediction counts, and outcome metrics so you can detect data drift and roll back a bad release."
+      ],
+      "code": "from fastapi import FastAPI\nimport joblib\n\napp = FastAPI()\nmodel = joblib.load(\"models/score_predictor.joblib\")\n\n@app.post(\"/predict\")\ndef predict(features: dict):\n    score = model.predict([features[\"values\"]])[0]\n    return {\"score\": float(score), \"model_version\": \"v1.2\"}",
+      "output": "POST /predict returns JSON such as {\"score\": 0.86, \"model_version\": \"v1.2\"}.",
+      "notes": [
+        "Track offline evaluation metrics before release and compare them with live performance after deployment.",
+        "Keep a versioned model registry and a simple rollback path so a regression can be reverted quickly."
+      ],
+      "exercise": {
+        "question": "Which term describes live input data shifting away from the training distribution over time?",
+        "codeSnippet": "monitor(metric=\"___\", baseline=train_features)",
+        "correctAnswer": "data drift",
+        "hint": "It happens when production inputs change from what the model learned."
+      }
+    }
+  ]
+})
 ]);
 
 export const ARTIFICIAL_INTELLIGENCE_CHAPTERS = createChapters([
