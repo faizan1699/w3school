@@ -90,7 +90,7 @@ export const CORE_LANGUAGES: LanguageInfo[] = [
     status: "completed",
     badge: "Full Guide Live",
     defaultChapter: "ts-intro",
-    chaptersCount: 5,
+    chaptersCount: 6,
   },
   {
     id: "cpp",
