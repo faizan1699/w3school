@@ -210,5 +210,33 @@ print(learner.describe())`,
       }
     }
   ]
+}),
+  createChapter({
+  "id": "swiftui-basics",
+  "title": "SwiftUI Basics & Declarative Layout",
+  "section": "Swift Tutorial",
+  "summary": "Build declarative SwiftUI views with state, stacks, lists, and reusable components.",
+  "sections": [
+    {
+      "heading": "Describing interfaces as view state",
+      "description": [
+        "A SwiftUI view is a struct conforming to View whose body property describes the interface for the current state.",
+        "Stacks arrange views along an axis, while List and ForEach build scrolling collections from identified data.",
+        "Property wrappers such as @State store local mutable state and trigger a fresh body when values change."
+      ],
+      "code": "import SwiftUI\n\nstruct Lesson: Identifiable {\n    let id = UUID()\n    let title: String\n}\n\nstruct LessonListView: View {\n    let lessons = [\n        Lesson(title: \"Views and modifiers\"),\n        Lesson(title: \"State and binding\")\n    ]\n\n    var body: some View {\n        NavigationStack {\n            List(lessons) { lesson in\n                Text(lesson.title)\n            }\n            .navigationTitle(\"Lessons\")\n        }\n    }\n}",
+      "output": "A navigation screen titled Lessons shows a scrollable list with two lesson rows.",
+      "notes": [
+        "Use @Binding when a child view edits state owned by a parent, and @StateObject or @ObservedObject for reference-type models.",
+        "Extract repeated view code into small subviews to keep body expressions readable and previewable."
+      ],
+      "exercise": {
+        "question": "Which SwiftUI property wrapper stores mutable state owned by a view?",
+        "codeSnippet": "___ var isExpanded = false",
+        "correctAnswer": "@State",
+        "hint": "It starts with @ and is local to the view."
+      }
+    }
+  ]
 })
 ];
