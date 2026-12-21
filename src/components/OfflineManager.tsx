@@ -103,6 +103,18 @@ export default function OfflineManager() {
     }
   };
 
+  const copyCacheNames = async () => {
+    if (cacheInfo.names.length === 0) {
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(cacheInfo.names.join("\n"));
+      setPersistMessage("Offline cache names copied to your clipboard.");
+    } catch {
+      setPersistMessage("Offline cache names could not be copied.");
+    }
+  };
+
   const clear = async () => {
     setBusy(true);
     try {
@@ -200,6 +212,15 @@ export default function OfflineManager() {
         >
           <Copy aria-hidden="true" className="h-3.5 w-3.5" />
           Copy summary
+        </button>
+        <button
+          type="button"
+          onClick={() => void copyCacheNames()}
+          disabled={cacheInfo.names.length === 0}
+          className="inline-flex items-center gap-2 rounded-2xl border border-white/70 bg-white/80 px-3 py-2 text-xs font-bold text-slate-700 shadow-sm backdrop-blur transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Database aria-hidden="true" className="h-3.5 w-3.5" />
+          Copy cache names
         </button>
         <button
           type="button"
