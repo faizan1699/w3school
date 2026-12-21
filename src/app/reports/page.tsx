@@ -104,6 +104,10 @@ export default function ReportsPage() {
           attempts.length,
       )
     : 0;
+  const passedAttempts = attempts.filter((attempt) => attempt.passed).length;
+  const passRate = attempts.length
+    ? Math.round((passedAttempts / attempts.length) * 100)
+    : 0;
   const attemptLanguages = Array.from(
     new Set(attempts.map((attempt) => attempt.language)),
   ).sort();
@@ -273,7 +277,7 @@ export default function ReportsPage() {
           </div>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <article className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-slate-600">
@@ -331,6 +335,22 @@ export default function ReportsPage() {
             </p>
             <p className="mt-1 text-xs text-slate-500">
               Mean score across saved attempts
+            </p>
+          </article>
+          <article className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold text-slate-600">
+                Pass rate
+              </span>
+              <CheckCircle2 className="h-5 w-5 text-emerald-700" />
+            </div>
+            <p className="mt-4 text-3xl font-black text-slate-900">
+              {isLoading || attempts.length === 0 ? "-" : passRate + "%"}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              {isLoading
+                ? "Loading saved attempts"
+                : passedAttempts + " passed of " + attempts.length + " attempts"}
             </p>
           </article>
         </div>
