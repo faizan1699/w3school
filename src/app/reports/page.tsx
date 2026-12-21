@@ -78,6 +78,7 @@ export default function ReportsPage() {
   const [dateRange, setDateRange] = useState<"all" | "7" | "30" | "90">("all");
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "highest" | "lowest">("newest");
   const [copiedSummary, setCopiedSummary] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const totalLessons = AVAILABLE_LANGUAGES.reduce(
     (total, language) =>
@@ -141,6 +142,8 @@ export default function ReportsPage() {
 
   useEffect(() => {
     let isCurrent = true;
+    setIsLoading(true);
+    setError(null);
 
     async function loadAttempts() {
       try {
@@ -184,7 +187,7 @@ export default function ReportsPage() {
     return () => {
       isCurrent = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   async function handleCopySummary() {
     const summary =
@@ -280,6 +283,13 @@ export default function ReportsPage() {
             <p className="mt-1">
               Your lesson progress below is still available in this browser.
             </p>
+            <button
+              type="button"
+              onClick={() => setReloadKey((current) => current + 1)}
+              className="mt-3 inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-amber-900 transition hover:border-amber-400 hover:bg-amber-100"
+            >
+              Try loading reports again
+            </button>
           </div>
         )}
 
