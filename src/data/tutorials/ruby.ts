@@ -209,5 +209,33 @@ puts student.greeting
       }
     }
   ]
+}),
+  createChapter({
+  "id": "ruby-classes",
+  "title": "Ruby Classes, Objects & Attributes",
+  "section": "Ruby Tutorial",
+  "summary": "Model data with Ruby classes, constructors, attribute readers, and custom methods.",
+  "sections": [
+    {
+      "heading": "Creating objects with classes",
+      "description": [
+        "A class groups instance variables and methods that describe one concept, while initialize sets up each new object.",
+        "attr_reader creates getter methods, attr_writer creates setters, and attr_accessor creates both.",
+        "Instance variables start with @ and remain available to every method on the same object."
+      ],
+      "code": "class Lesson\n  attr_reader :title, :minutes\n\n  def initialize(title, minutes)\n    @title = title\n    @minutes = minutes\n  end\n\n  def summary\n    \"#{title} takes #{minutes} minutes\"\n  end\nend\n\nlesson = Lesson.new(\"Classes\", 12)\nputs lesson.summary\nputs lesson.title",
+      "output": "Classes takes 12 minutes\nClasses",
+      "notes": [
+        "Expose only the attributes callers need; use attr_reader instead of attr_accessor when values should not change.",
+        "Keep methods focused on one behavior and let initialize validate or normalize the object's starting state."
+      ],
+      "exercise": {
+        "question": "Which Ruby macro creates read-only getter methods for instance variables?",
+        "codeSnippet": "class Lesson\n  ___ :title\nend",
+        "correctAnswer": "attr_reader",
+        "hint": "It creates readers rather than writers."
+      }
+    }
+  ]
 })
 ];
