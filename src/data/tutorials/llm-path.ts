@@ -105,32 +105,32 @@ export const LLM_ENGINEERING_CHAPTERS = createChapters([
     }
   ]
 },
-  createChapter({
-  "id": "llm-agents-tools",
-  "title": "LLM Agents & Tool Calling",
-  "section": "LLM Engineering Tutorial",
-  "summary": "Connect language models to tools so they can plan, call functions, and return grounded answers.",
-  "sections": [
-    {
-      "heading": "Giving models safe, structured actions",
-      "description": [
-        "A tool-calling agent presents the model with function schemas, lets it choose a tool and arguments, and executes the chosen function.",
-        "The tool result is returned to the model as a new message so the final answer can be grounded in real data.",
-        "Validate every generated argument and limit iterations, permissions, and side effects before running production tools."
-      ],
-      "code": "import json\n\ntools = {\n    \"get_lesson_progress\": lambda learner_id: {\"completed\": 12, \"total\": 20}\n}\n\ndef run_agent(message, learner_id):\n    if \"progress\" in message.lower():\n        result = tools[\"get_lesson_progress\"](learner_id)\n        return \"You completed \" + str(result[\"completed\"]) + \" of \" + str(result[\"total\"]) + \" lessons.\"\n    return \"Ask me about your progress.\"\n\nprint(run_agent(\"Show my progress\", \"learner-42\"))",
-      "output": "You completed 12 of 20 lessons.",
-      "notes": [
-        "Treat model-generated tool arguments as untrusted input and validate them against strict schemas.",
-        "Keep tools small and purpose-specific, and return clear error messages so the model can recover or ask for help."
-      ],
-      "exercise": {
-        "question": "What should an agent do with model-generated tool arguments before running a sensitive tool?",
-        "codeSnippet": "___(tool_call.arguments, schema)  # check before execution",
-        "correctAnswer": "validate",
-        "hint": "It checks the arguments against the tool schema."
+  {
+    "id": "llm-agents-tools",
+    "title": "LLM Agents & Tool Calling",
+    "section": "LLM Engineering Tutorial",
+    "summary": "Connect language models to tools so they can plan, call functions, and return grounded answers.",
+    "sections": [
+      {
+        "heading": "Giving models safe, structured actions",
+        "description": [
+          "A tool-calling agent presents the model with function schemas, lets it choose a tool and arguments, and executes the chosen function.",
+          "The tool result is returned to the model as a new message so the final answer can be grounded in real data.",
+          "Validate every generated argument and limit iterations, permissions, and side effects before running production tools."
+        ],
+        "code": "import json\n\ntools = {\n    \"get_lesson_progress\": lambda learner_id: {\"completed\": 12, \"total\": 20}\n}\n\ndef run_agent(message, learner_id):\n    if \"progress\" in message.lower():\n        result = tools[\"get_lesson_progress\"](learner_id)\n        return \"You completed \" + str(result[\"completed\"]) + \" of \" + str(result[\"total\"]) + \" lessons.\"\n    return \"Ask me about your progress.\"\n\nprint(run_agent(\"Show my progress\", \"learner-42\"))",
+        "output": "You completed 12 of 20 lessons.",
+        "notes": [
+          "Treat model-generated tool arguments as untrusted input and validate them against strict schemas.",
+          "Keep tools small and purpose-specific, and return clear error messages so the model can recover or ask for help."
+        ],
+        "exercise": {
+          "question": "What should an agent do with model-generated tool arguments before running a sensitive tool?",
+          "codeSnippet": "___(tool_call.arguments, schema)  # check before execution",
+          "correctAnswer": "validate",
+          "hint": "It checks the arguments against the tool schema."
+        }
       }
-    }
-  ]
-})
+    ]
+  }
 ]);
