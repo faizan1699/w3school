@@ -47,7 +47,7 @@ export const NEW_LANGUAGES: LanguageInfo[] = [
     status: "completed",
     badge: "New Path",
     defaultChapter: "react-intro",
-    chaptersCount: 4,
+    chaptersCount: 5,
     category: "web",
     level: "Intermediate",
     advancedTopics: ["Hooks", "Effects", "Component composition"],
