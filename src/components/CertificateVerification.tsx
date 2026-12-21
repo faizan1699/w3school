@@ -62,6 +62,7 @@ export default function CertificateVerification({
 }) {
   const [state, setState] = useState<VerificationState>({ status: "loading" });
   const [copied, setCopied] = useState(false);
+  const [copiedId, setCopiedId] = useState(false);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [verificationUrl, setVerificationUrl] = useState("");
 
@@ -126,6 +127,16 @@ export default function CertificateVerification({
       didCopy
         ? "Verification link copied to your clipboard."
         : "The link could not be copied. You can copy it from the address bar.",
+    );
+  }
+
+  async function copyCertificateId(certificateId: string) {
+    const didCopy = await copyText(certificateId);
+    setCopiedId(didCopy);
+    setActionMessage(
+      didCopy
+        ? "Certificate ID copied to your clipboard."
+        : "The certificate ID could not be copied.",
     );
   }
 
@@ -245,6 +256,18 @@ export default function CertificateVerification({
               <Copy className="h-4 w-4" />
             )}
             {copied ? "Copied" : "Copy link"}
+          </button>
+          <button
+            type="button"
+            onClick={() => void copyCertificateId(certificate.certificateId)}
+            className="inline-flex items-center gap-2 rounded-2xl border border-white/70 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            {copiedId ? (
+              <Check className="h-4 w-4 text-emerald-600" />
+            ) : (
+              <Copy className="h-4 w-4" />
+            )}
+            {copiedId ? "ID copied" : "Copy ID"}
           </button>
           <button
             type="button"

@@ -156,5 +156,33 @@ export const HTML_CHAPTERS: Chapter[] = [
         }
       }
     ]
-  })
+  }),
+  createChapter({
+  "id": "html-canvas-svg",
+  "title": "HTML Canvas & SVG Graphics",
+  "section": "HTML Tutorial",
+  "summary": "Draw scalable vector graphics with SVG and dynamic bitmap graphics with HTML canvas.",
+  "sections": [
+    {
+      "heading": "Vector graphics versus bitmap drawing",
+      "description": [
+        "SVG describes shapes as elements in the DOM, so they stay sharp at any zoom level and can be styled or accessed like other HTML.",
+        "The canvas element exposes a bitmap surface through a JavaScript drawing context such as getContext(\"2d\").",
+        "Redraw canvas content when its size changes, and add role or aria-label text when a graphic carries meaning."
+      ],
+      "code": "<svg width=\"120\" height=\"80\" role=\"img\" aria-label=\"Green badge\">\n  <rect width=\"120\" height=\"80\" rx=\"16\" fill=\"#04AA6D\" />\n  <text x=\"60\" y=\"47\" text-anchor=\"middle\" fill=\"white\" font-size=\"20\">SVG</text>\n</svg>\n\n<canvas id=\"chart\" width=\"120\" height=\"80\"></canvas>\n<script>\n  const ctx = document.getElementById(\"chart\").getContext(\"2d\");\n  ctx.fillStyle = \"#0f172a\";\n  ctx.fillRect(10, 10, 100, 60);\n</script>",
+      "output": "An SVG badge and a dark rectangle drawn on the canvas appear side by side.",
+      "notes": [
+        "Prefer SVG for icons, logos, and diagrams that need crisp scaling or individual element styling.",
+        "Prefer canvas for many animated or pixel-based objects where drawing everything in JavaScript is practical."
+      ],
+      "exercise": {
+        "question": "Which HTML element provides a bitmap drawing surface controlled by JavaScript?",
+        "codeSnippet": "<___ id=\"chart\" width=\"300\" height=\"150\"></___>",
+        "correctAnswer": "canvas",
+        "hint": "Its 2D context is created with getContext(\"2d\")."
+      }
+    }
+  ]
+})
 ];

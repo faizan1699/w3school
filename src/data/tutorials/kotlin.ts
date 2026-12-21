@@ -202,5 +202,33 @@ fun main() = runBlocking {
       }
     }
   ]
+}),
+  createChapter({
+  "id": "kotlin-null-safety",
+  "title": "Kotlin Null Safety & Sealed Classes",
+  "section": "Kotlin Tutorial",
+  "summary": "Handle nullable values safely with safe calls, Elvis expressions, and sealed results.",
+  "sections": [
+    {
+      "heading": "Making null states explicit",
+      "description": [
+        "A type ending in ? can hold null, so the compiler requires a safe call, Elvis default, or explicit check before use.",
+        "The Elvis operator ?: returns the right-hand value when the left side is null, which keeps defaults concise.",
+        "Sealed classes restrict the possible subclasses, letting a when expression cover every valid state exhaustively."
+      ],
+      "code": "sealed class LoadState {\n    data class Ready(val lessons: List<String>) : LoadState()\n    data class Failed(val message: String) : LoadState()\n    data object Loading : LoadState()\n}\n\nfun describe(state: LoadState): String = when (state) {\n    is LoadState.Ready -> \"Loaded \" + state.lessons.size + \" lessons\"\n    is LoadState.Failed -> \"Error: \" + state.message\n    LoadState.Loading -> \"Loading...\"\n}\n\nfun main() {\n    val cached: String? = null\n    val label = cached ?: \"No cache\"\n    println(label)\n    println(describe(LoadState.Ready(listOf(\"Null safety\", \"Sealed classes\"))))\n}",
+      "output": "No cache\nLoaded 2 lessons",
+      "notes": [
+        "Avoid the !! operator in production code because it throws when a nullable value is actually null.",
+        "Use safe calls such as user?.profile?.name to chain through several nullable properties without nested checks."
+      ],
+      "exercise": {
+        "question": "Which Kotlin operator returns the right-hand value when the left side is null?",
+        "codeSnippet": "val label = cached ___ \"No cache\"",
+        "correctAnswer": "?:",
+        "hint": "It is nicknamed the Elvis operator."
+      }
+    }
+  ]
 })
 ];

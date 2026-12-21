@@ -209,5 +209,33 @@ export const R_CHAPTERS: Chapter[] = [
         }
       }
     ]
-  })
+  }),
+  createChapter({
+  "id": "r-visualization",
+  "title": "R Data Visualization with ggplot2",
+  "section": "R Tutorial",
+  "summary": "Build clear charts in R with ggplot2 aesthetics, geoms, facets, and labels.",
+  "sections": [
+    {
+      "heading": "Building layered charts with ggplot2",
+      "description": [
+        "ggplot2 charts start with a data frame and an aes() mapping that connects columns to visual properties such as x, y, and fill.",
+        "Add geoms like geom_col() or geom_point() with the + operator to draw marks from the mapped data.",
+        "Use labs() to label the chart clearly and theme_minimal() to remove distracting background elements."
+      ],
+      "code": "library(ggplot2)\n\nscores <- data.frame(\n  language = c(\"R\", \"Python\", \"JavaScript\"),\n  score = c(88, 94, 81)\n)\n\nggplot(scores, aes(x = language, y = score, fill = language)) +\n  geom_col(show.legend = FALSE) +\n  labs(\n    title = \"Quiz scores by language\",\n    x = \"Language\",\n    y = \"Score\"\n  ) +\n  theme_minimal()",
+      "output": "A bar chart with one column per language and scores scaled on the y-axis.",
+      "notes": [
+        "Every layer inherits the data and aesthetics from ggplot() unless it defines its own.",
+        "Use facet_wrap() to split one chart into small multiples, and ggsave() to export the final plot."
+      ],
+      "exercise": {
+        "question": "Which ggplot2 function maps data columns to visual properties such as x and fill?",
+        "codeSnippet": "ggplot(scores, ___(x = language, y = score)) + geom_col()",
+        "correctAnswer": "aes",
+        "hint": "It is short for aesthetics."
+      }
+    }
+  ]
+})
 ];

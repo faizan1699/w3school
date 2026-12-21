@@ -105,4 +105,32 @@ export const MONGODB_CHAPTERS = createChapters([
     }
   ]
 },
+  {
+    "id": "mongodb-replication",
+    "title": "MongoDB Replication & Sharding",
+    "section": "MongoDB Tutorial",
+    "summary": "Understand replica sets for high availability and sharding for horizontal scale in MongoDB.",
+    "sections": [
+      {
+        "heading": "High availability and horizontal scaling",
+        "description": [
+          "A replica set keeps multiple copies of the same data; one primary accepts writes while secondaries replay its operations log.",
+          "If the primary becomes unavailable, the remaining members elect a new primary so the cluster can keep serving requests.",
+          "Sharding partitions collections across shards by a shard key, while mongos routers direct client operations to the right shard."
+        ],
+        "code": "rs.initiate({\n  _id: \"w3school-rs\",\n  members: [\n    { _id: 0, host: \"mongo1:27017\", priority: 2 },\n    { _id: 1, host: \"mongo2:27017\", priority: 1 },\n    { _id: 2, host: \"mongo3:27017\", priority: 1 }\n  ]\n})\n\nsh.enableSharding(\"w3school\")\nsh.shardCollection(\"w3school.lessons\", { language: \"hashed\" })",
+        "output": "{ ok: 1 }\n{ ok: 1 }",
+        "notes": [
+          "Choose a shard key that appears in common queries and spreads writes evenly; a poor key creates hot shards.",
+          "Read preferences let applications route reads to secondaries when slightly stale data is acceptable."
+        ],
+        "exercise": {
+          "question": "Which replica set state names the single member that accepts writes?",
+          "codeSnippet": "m.stateStr === \"___\"",
+          "correctAnswer": "PRIMARY",
+          "hint": "Other members are SECONDARY and replay its oplog."
+        }
+      }
+    ]
+  }
 ]);

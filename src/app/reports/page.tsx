@@ -78,6 +78,7 @@ export default function ReportsPage() {
   const [dateRange, setDateRange] = useState<"all" | "7" | "30" | "90">("all");
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "highest" | "lowest">("newest");
   const [copiedSummary, setCopiedSummary] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const totalLessons = AVAILABLE_LANGUAGES.reduce(
     (total, language) =>
@@ -103,6 +104,10 @@ export default function ReportsPage() {
         attempts.reduce((total, attempt) => total + attempt.score, 0) /
           attempts.length,
       )
+    : 0;
+  const passedAttempts = attempts.filter((attempt) => attempt.passed).length;
+  const passRate = attempts.length
+    ? Math.round((passedAttempts / attempts.length) * 100)
     : 0;
   const attemptLanguages = Array.from(
     new Set(attempts.map((attempt) => attempt.language)),
@@ -137,6 +142,8 @@ export default function ReportsPage() {
 
   useEffect(() => {
     let isCurrent = true;
+    setIsLoading(true);
+    setError(null);
 
     async function loadAttempts() {
       try {
@@ -180,7 +187,7 @@ export default function ReportsPage() {
     return () => {
       isCurrent = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   async function handleCopySummary() {
     const summary =
@@ -205,9 +212,12 @@ export default function ReportsPage() {
   }
 
   function handleExportCsv() {
+    if (sortedAttempts.length === 0) {
+      return;
+    }
     const escapeCsv = (value: string) => '"' + value.replaceAll('"', '""') + '"';
     const rows = [["Language", "Score", "Result", "Correct", "Total", "Attempted at"]];
-    for (const attempt of attempts) {
+    for (const attempt of sortedAttempts) {
       const language = AVAILABLE_LANGUAGES.find((item) => item.slug === attempt.language);
       rows.push([
         language?.name ?? attempt.language,
@@ -223,7 +233,10 @@ export default function ReportsPage() {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = "w3school-quiz-reports-" + new Date().toISOString().slice(0, 10) + ".csv";
+    anchor.download =
+      "w3school-quiz-reports-filtered-" +
+      new Date().toISOString().slice(0, 10) +
+      ".csv";
     anchor.click();
     URL.revokeObjectURL(url);
   }
@@ -270,10 +283,17 @@ export default function ReportsPage() {
             <p className="mt-1">
               Your lesson progress below is still available in this browser.
             </p>
+            <button
+              type="button"
+              onClick={() => setReloadKey((current) => current + 1)}
+              className="mt-3 inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-amber-900 transition hover:border-amber-400 hover:bg-amber-100"
+            >
+              Try loading reports again
+            </button>
           </div>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <article className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-slate-600">
@@ -331,6 +351,22 @@ export default function ReportsPage() {
             </p>
             <p className="mt-1 text-xs text-slate-500">
               Mean score across saved attempts
+            </p>
+          </article>
+          <article className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold text-slate-600">
+                Pass rate
+              </span>
+              <CheckCircle2 className="h-5 w-5 text-emerald-700" />
+            </div>
+            <p className="mt-4 text-3xl font-black text-slate-900">
+              {isLoading || attempts.length === 0 ? "-" : passRate + "%"}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              {isLoading
+                ? "Loading saved attempts"
+                : passedAttempts + " passed of " + attempts.length + " attempts"}
             </p>
           </article>
         </div>
@@ -416,11 +452,11 @@ export default function ReportsPage() {
               <button
                 type="button"
                 onClick={handleExportCsv}
-                disabled={attempts.length === 0}
+                disabled={sortedAttempts.length === 0}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <FileSpreadsheet aria-hidden="true" className="h-3.5 w-3.5" />
-                Export CSV
+                Export filtered CSV
               </button>
               <button
                 type="button"

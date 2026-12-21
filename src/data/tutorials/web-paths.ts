@@ -148,7 +148,35 @@ function WidthBadge() {
       }
     }
   ]
-}
+},
+  {
+    "id": "react-forms",
+    "title": "React Forms & Controlled Inputs",
+    "section": "React Tutorial",
+    "summary": "Manage form state in React with controlled inputs, validation, and submit handlers.",
+    "sections": [
+      {
+        "heading": "Keeping form values in state",
+        "description": [
+          "A controlled input receives its value from React state and updates that state through onChange on every keystroke.",
+          "Call event.preventDefault() in the submit handler so the browser does not reload the page during client-side validation.",
+          "Show validation messages in an element with role=\"alert\" so assistive technology announces problems promptly."
+        ],
+        "code": "import { useState, type FormEvent } from \"react\";\n\nexport default function LessonForm() {\n  const [title, setTitle] = useState(\"\");\n  const [error, setError] = useState(\"\");\n\n  function handleSubmit(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault();\n    if (!title.trim()) {\n      setError(\"Enter a lesson title.\");\n      return;\n    }\n    setError(\"\");\n    console.log(\"Saved\", title.trim());\n  }\n\n  return (\n    <form onSubmit={handleSubmit}>\n      <label>\n        Lesson title\n        <input\n          value={title}\n          onChange={(event) => setTitle(event.target.value)}\n        />\n      </label>\n      {error && <p role=\"alert\">{error}</p>}\n      <button type=\"submit\">Save lesson</button>\n    </form>\n  );\n}",
+        "output": "Typing updates the input; submitting an empty title shows a validation alert, while a valid title logs a saved message.",
+        "notes": [
+          "Give every input a label or aria-label so the purpose of the field is clear to keyboard and screen-reader users.",
+          "For larger forms, store fields in one object state and update them with a computed property name in the change handler."
+        ],
+        "exercise": {
+          "question": "Which input prop connects a controlled field to state updates?",
+          "codeSnippet": "<input value={title} ___={(event) => setTitle(event.target.value)} />",
+          "correctAnswer": "onChange",
+          "hint": "It runs whenever the input value changes."
+        }
+      }
+    ]
+  }
 ]);
 
 export const NODE_CHAPTERS = createChapters([
@@ -283,5 +311,33 @@ export const NODE_CHAPTERS = createChapters([
       }
     }
   ]
-}
+},
+  {
+    "id": "node-testing",
+    "title": "Node.js Testing with node:test",
+    "section": "Node.js Tutorial",
+    "summary": "Write fast built-in tests in Node.js using node:test and node:assert/strict.",
+    "sections": [
+      {
+        "heading": "Testing behavior without extra dependencies",
+        "description": [
+          "Node.js ships with the node:test runner, so a project can run unit tests using only the standard library.",
+          "Each test registers a name and callback; failing assertions throw and mark that test as failed.",
+          "The node:assert/strict module provides clear equality and error checks that work well with async tests."
+        ],
+        "code": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\n\nfunction normalizeTitle(title) {\n  if (!title.trim()) {\n    throw new Error(\"title is required\");\n  }\n  return title.trim().replace(/\\s+/g, \" \");\n}\n\ntest(\"normalizes extra whitespace in titles\", () => {\n  assert.equal(normalizeTitle(\"  Async   APIs  \"), \"Async APIs\");\n});\n\ntest(\"rejects empty titles\", () => {\n  assert.throws(() => normalizeTitle(\"\"), /title is required/);\n});",
+        "output": "Tests pass: 2 passed, 0 failed.",
+        "notes": [
+          "Run the suite with node --test and point it at a tests directory or use the default test discovery patterns.",
+          "Test observable behavior and edge cases such as empty input, invalid types, and rejected promises."
+        ],
+        "exercise": {
+          "question": "Which built-in module specifier imports the Node.js test runner?",
+          "codeSnippet": "import test from \"___\";",
+          "correctAnswer": "node:test",
+          "hint": "It is a built-in module prefixed with node:."
+        }
+      }
+    ]
+  }
 ]);
