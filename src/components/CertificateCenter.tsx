@@ -119,6 +119,7 @@ export default function CertificateCenter({
   );
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [certificateQuery, setCertificateQuery] = useState("");
+  const [certificateLanguage, setCertificateLanguage] = useState("all");
   const [certificateSort, setCertificateSort] = useState<"newest" | "oldest" | "highest">("newest");
   const [actionMessage, setActionMessage] = useState<string | null>(null);
 
@@ -216,20 +217,33 @@ export default function CertificateCenter({
   }, [initialAttemptId]);
 
   const normalizedCertificateQuery = certificateQuery.trim().toLowerCase();
+  const certificateLanguageOptions = Array.from(
+    new Set(certificates.map((certificate) => certificate.language)),
+  ).sort((left, right) => {
+    const leftName =
+      AVAILABLE_LANGUAGES.find((item) => item.slug === left)?.name ?? left;
+    const rightName =
+      AVAILABLE_LANGUAGES.find((item) => item.slug === right)?.name ?? right;
+    return leftName.localeCompare(rightName);
+  });
   const filteredCertificates = certificates.filter((certificate) => {
     const language = AVAILABLE_LANGUAGES.find(
       (item) => item.slug === certificate.language,
     );
+    const matchesLanguage =
+      certificateLanguage === "all" ||
+      certificate.language === certificateLanguage;
     return (
-      !normalizedCertificateQuery ||
-      [
-        language?.name ?? certificate.language,
-        certificate.learnerName,
-        certificate.certificateId,
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(normalizedCertificateQuery)
+      matchesLanguage &&
+      (!normalizedCertificateQuery ||
+        [
+          language?.name ?? certificate.language,
+          certificate.learnerName,
+          certificate.certificateId,
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(normalizedCertificateQuery))
     );
   });
 
@@ -569,6 +583,21 @@ export default function CertificateCenter({
                     <X aria-hidden="true" className="h-3.5 w-3.5" />
                   </button>
                 ) : null}
+              </label>
+              <label className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
+                Language
+                <select
+                  value={certificateLanguage}
+                  onChange={(event) => setCertificateLanguage(event.target.value)}
+                  className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none"
+                >
+                  <option value="all">All languages</option>
+                  {certificateLanguageOptions.map((slug) => (
+                    <option key={slug} value={slug}>
+                      {AVAILABLE_LANGUAGES.find((item) => item.slug === slug)?.name ?? slug}
+                    </option>
+                  ))}
+                </select>
               </label>
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-semibold text-slate-500" aria-live="polite">
