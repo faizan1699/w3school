@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Bookmark, BookmarkX, Copy, Download, Search, Trash2, X } from "lucide-react";
+import { ArrowRight, Bookmark, BookmarkX, Copy, Download, Printer, Search, Trash2, X } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import { useLearningState } from "@/components/LearningStateProvider";
@@ -211,6 +211,16 @@ export default function BookmarksPage() {
                 <option value="title">Lesson title A-Z</option>
               </select>
             </label>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              disabled={visibleLessons.length === 0}
+              title="Print the saved lessons currently shown"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Printer aria-hidden="true" className="h-3.5 w-3.5" />
+              Print list
+            </button>
             <button
               type="button"
               onClick={handleClearAll}
