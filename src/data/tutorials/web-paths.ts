@@ -311,5 +311,33 @@ export const NODE_CHAPTERS = createChapters([
       }
     }
   ]
-}
+},
+  createChapter({
+  "id": "node-testing",
+  "title": "Node.js Testing with node:test",
+  "section": "Node.js Tutorial",
+  "summary": "Write fast built-in tests in Node.js using node:test and node:assert/strict.",
+  "sections": [
+    {
+      "heading": "Testing behavior without extra dependencies",
+      "description": [
+        "Node.js ships with the node:test runner, so a project can run unit tests using only the standard library.",
+        "Each test registers a name and callback; failing assertions throw and mark that test as failed.",
+        "The node:assert/strict module provides clear equality and error checks that work well with async tests."
+      ],
+      "code": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\n\nfunction normalizeTitle(title) {\n  if (!title.trim()) {\n    throw new Error(\"title is required\");\n  }\n  return title.trim().replace(/\\s+/g, \" \");\n}\n\ntest(\"normalizes extra whitespace in titles\", () => {\n  assert.equal(normalizeTitle(\"  Async   APIs  \"), \"Async APIs\");\n});\n\ntest(\"rejects empty titles\", () => {\n  assert.throws(() => normalizeTitle(\"\"), /title is required/);\n});",
+      "output": "Tests pass: 2 passed, 0 failed.",
+      "notes": [
+        "Run the suite with node --test and point it at a tests directory or use the default test discovery patterns.",
+        "Test observable behavior and edge cases such as empty input, invalid types, and rejected promises."
+      ],
+      "exercise": {
+        "question": "Which built-in module specifier imports the Node.js test runner?",
+        "codeSnippet": "import test from \"___\";",
+        "correctAnswer": "node:test",
+        "hint": "It is a built-in module prefixed with node:."
+      }
+    }
+  ]
+})
 ]);
