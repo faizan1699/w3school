@@ -192,5 +192,33 @@ export const C_CHAPTERS: Chapter[] = [
       }
     }
   ]
+}),
+  createChapter({
+  "id": "c-preprocessor",
+  "title": "C Preprocessor & Header Files",
+  "section": "C Tutorial",
+  "summary": "Organize C programs with macros, include guards, and shared header declarations.",
+  "sections": [
+    {
+      "heading": "Sharing declarations across source files",
+      "description": [
+        "Header files declare functions, types, and constants that several .c files can include without duplicating code.",
+        "Include guards such as #ifndef, #define, and #endif stop the same header from being expanded twice in one translation unit.",
+        "Use #include with angle brackets for system headers and quotes for headers that live in your project."
+      ],
+      "code": "// math_utils.h\n#ifndef MATH_UTILS_H\n#define MATH_UTILS_H\n\nint square(int value);\n\n#endif\n\n// main.c\n#include <stdio.h>\n#include \"math_utils.h\"\n\nint main(void) {\n    printf(\"%d\\n\", square(6));\n    return 0;\n}",
+      "output": "36",
+      "notes": [
+        "Declarations go in headers and definitions go in .c files; compile every implementation file together.",
+        "Prefer inline functions or constants to complex function-like macros so the compiler can type-check arguments."
+      ],
+      "exercise": {
+        "question": "Which preprocessor directive expands another file into the current source file?",
+        "codeSnippet": "#___ \"math_utils.h\"",
+        "correctAnswer": "#include",
+        "hint": "It starts with a hash and brings in a header."
+      }
+    }
+  ]
 })
 ];
