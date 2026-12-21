@@ -155,5 +155,33 @@ export const TYPESCRIPT_CHAPTERS: Chapter[] = [
         }
       }
     ]
-  })
+  }),
+  createChapter({
+  "id": "ts-utility-types",
+  "title": "TypeScript Utility Types",
+  "section": "TypeScript Tutorial",
+  "summary": "Derive safe types with Partial, Pick, Omit, Record, and ReturnType.",
+  "sections": [
+    {
+      "heading": "Deriving types instead of duplicating them",
+      "description": [
+        "Utility types transform existing types so forms, patches, and lookup maps stay in sync with the original model.",
+        "Omit removes fields such as server-generated IDs, while Partial and Pick model update payloads that include only some editable fields.",
+        "Record builds a dictionary keyed by a specific string or union type, keeping lookups type-safe."
+      ],
+      "code": "interface Lesson {\n  id: string;\n  title: string;\n  minutes: number;\n  completed: boolean;\n}\n\ntype LessonDraft = Omit<Lesson, \"id\" | \"completed\">;\ntype LessonPatch = Partial<Pick<Lesson, \"title\" | \"minutes\">>;\ntype LessonMap = Record<string, Lesson>;\n\nconst draft: LessonDraft = { title: \"Utility types\", minutes: 8 };\nconst patch: LessonPatch = { minutes: 10 };\nconst lessons: LessonMap = {};",
+      "output": "Compiles cleanly: draft has title and minutes, while patch may include either field.",
+      "notes": [
+        "Use Required when every optional field must be present and Readonly when callers should not mutate the object.",
+        "ReturnType and Parameters extract function signatures so wrappers stay aligned with the functions they call."
+      ],
+      "exercise": {
+        "question": "Which utility type makes every property optional?",
+        "codeSnippet": "type LessonUpdate = ___<Lesson>;",
+        "correctAnswer": "Partial",
+        "hint": "It means not all fields are required."
+      }
+    }
+  ]
+})
 ];
