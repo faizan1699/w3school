@@ -240,4 +240,32 @@ export const ARTIFICIAL_INTELLIGENCE_CHAPTERS = createChapters([
     }
   ]
 },
+  createChapter({
+  "id": "ai-reinforcement-learning",
+  "title": "AI Reinforcement Learning Basics",
+  "section": "Artificial Intelligence Tutorial",
+  "summary": "Teach agents through rewards, actions, states, and exploration in reinforcement learning.",
+  "sections": [
+    {
+      "heading": "Learning from rewards instead of labels",
+      "description": [
+        "In reinforcement learning an agent observes a state, chooses an action, and receives a reward that evaluates the outcome.",
+        "The agent updates its value estimates so actions that lead to higher long-term rewards become more likely.",
+        "Exploration tries new actions while exploitation uses the best-known action, often balanced with an epsilon-greedy rule."
+      ],
+      "code": "import random\n\nq = {(0, 0): 0.0, (0, 1): 0.0}  # (state, action) -> value\nalpha = 0.1\ngamma = 0.9\n\nstate, action = (0, 0), random.choice([0, 1])\nreward, next_state, next_action = 1.0, (1, 0), 0\nold_value = q[(state, action)]\nq[(state, action)] = old_value + alpha * (\n    reward + gamma * q[(next_state, next_action)] - old_value\n)\nprint(round(q[(state, action)], 2))",
+      "output": "0.1",
+      "notes": [
+        "The discount factor gamma controls how strongly future rewards matter compared with immediate rewards.",
+        "Q-learning is off-policy: it updates toward the best estimated next action while still exploring during training."
+      ],
+      "exercise": {
+        "question": "Which parameter sets how often an epsilon-greedy agent explores random actions?",
+        "codeSnippet": "if random.random() < ___:\n    action = random.choice(actions)",
+        "correctAnswer": "epsilon",
+        "hint": "It is the Greek letter named in the strategy."
+      }
+    }
+  ]
+})
 ]);
