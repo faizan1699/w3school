@@ -63,6 +63,10 @@ export default function ProgressPage() {
       ).length,
     [completedChapters],
   );
+  const overallPercent =
+    totalChapters > 0
+      ? Math.round((completedCount / totalChapters) * 100)
+      : 0;
   const achievements = getAchievements({
     completedCount,
     totalChapters,
@@ -244,6 +248,9 @@ export default function ProgressPage() {
           </span>
           <span className="text-sm text-slate-300">
             of {totalChapters} lessons completed
+            {hasLoaded && totalChapters > 0
+              ? " (" + overallPercent + "% complete)"
+              : ""}
           </span>
         </div>
         <div
