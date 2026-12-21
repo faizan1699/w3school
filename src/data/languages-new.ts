@@ -30,7 +30,7 @@ export const NEW_LANGUAGES: LanguageInfo[] = [
     status: "completed",
     badge: "New Path",
     defaultChapter: "powershell-intro",
-    chaptersCount: 4,
+    chaptersCount: 5,
     category: "tooling",
     level: "Beginner",
     advancedTopics: ["Object pipelines", "Try/catch", "Reusable modules"],

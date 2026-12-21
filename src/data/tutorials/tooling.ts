@@ -301,5 +301,33 @@ Get-Greeting -Name "Ada"`,
       }
     }
   ]
-}
+},
+  createChapter({
+  "id": "powershell-regex",
+  "title": "PowerShell Regular Expressions & Text Parsing",
+  "section": "PowerShell Tutorial",
+  "summary": "Match, capture, and replace text patterns with PowerShell regex operators and .NET regex.",
+  "sections": [
+    {
+      "heading": "Matching and replacing patterns",
+      "description": [
+        "The -match operator tests a string against a regular expression and stores capture groups in the automatic $Matches variable.",
+        "The -replace operator substitutes every regex match, making it easy to normalize whitespace or reformat identifiers.",
+        "Use [regex]::Matches() when you need every match instead of only the first, and [regex]::Escape() for literal text."
+      ],
+      "code": "$line = \"lesson=react;score=88\"\nif ($line -match 'score=(\\d+)') {\n    \"Score: $($Matches[1])\"\n}\n\n$clean = \"  W3Schools  \" -replace '\\s+', ' '\n$clean.Trim()",
+      "output": "Score: 88\nW3Schools",
+      "notes": [
+        "PowerShell string comparison operators are case-insensitive by default; prefix with c for case-sensitive variants such as -cmatch.",
+        "Escape literal periods, brackets, and plus signs when building regex patterns from user-provided text."
+      ],
+      "exercise": {
+        "question": "Which operator tests a string against a regular expression and populates $Matches?",
+        "codeSnippet": "if ($line ___ 'score=(\\d+)') { $Matches[1] }",
+        "correctAnswer": "-match",
+        "hint": "It is the pattern-matching comparison operator."
+      }
+    }
+  ]
+})
 ]);
