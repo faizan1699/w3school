@@ -16,6 +16,7 @@ export default function BookmarksPage() {
   const [sortBy, setSortBy] = useState<"language" | "title">("language");
   const [languageFilter, setLanguageFilter] = useState("all");
   const [copiedLinks, setCopiedLinks] = useState(false);
+  const [copiedSummary, setCopiedSummary] = useState(false);
   const normalizedQuery = query.trim().toLowerCase();
   const savedLessons = AVAILABLE_LANGUAGES.flatMap((language) =>
     (TUTORIALS_BY_LANGUAGE[language.slug] ?? [])
@@ -68,6 +69,33 @@ export default function BookmarksPage() {
       window.setTimeout(() => setCopiedLinks(false), 2000);
     } catch {
       setCopiedLinks(false);
+    }
+  }
+
+  async function handleCopySummary() {
+    if (savedLessons.length === 0) {
+      return;
+    }
+    const languageCount = new Set(
+      savedLessons.map(({ language }) => language.slug),
+    ).size;
+    const summary =
+      "Saved lessons: " +
+      savedLessons.length +
+      " across " +
+      languageCount +
+      " language" +
+      (languageCount === 1 ? "" : "s") +
+      "." +
+      (visibleLessons.length !== savedLessons.length
+        ? " Showing " + visibleLessons.length + " with current filters."
+        : "");
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopiedSummary(true);
+      window.setTimeout(() => setCopiedSummary(false), 2000);
+    } catch {
+      setCopiedSummary(false);
     }
   }
 
@@ -200,6 +228,15 @@ export default function BookmarksPage() {
             >
               <Download aria-hidden="true" className="h-3.5 w-3.5" />
               Export CSV
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleCopySummary()}
+              disabled={savedLessons.length === 0}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+              {copiedSummary ? "Summary copied" : "Copy summary"}
             </button>
             <button
               type="button"
