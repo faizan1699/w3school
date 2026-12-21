@@ -86,6 +86,10 @@ export default function QuizRunner({
   const [copiedResult, setCopiedResult] = useState(false);
 
   const answeredCount = Object.keys(answers).length;
+  const answeredPercent =
+    quiz.questions.length > 0
+      ? Math.round((answeredCount / quiz.questions.length) * 100)
+      : 0;
   const allQuestionsAnswered = answeredCount === quiz.questions.length;
 
   useEffect(() => {
@@ -342,7 +346,7 @@ export default function QuizRunner({
           <div className="flex items-center justify-between gap-3 text-sm font-semibold text-slate-700">
             <span>Questions answered</span>
             <span className="tabular-nums text-emerald-700">
-              {answeredCount} / {quiz.questions.length}
+              {answeredCount} / {quiz.questions.length} ({answeredPercent}%)
             </span>
           </div>
           <div
