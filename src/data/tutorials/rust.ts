@@ -235,5 +235,33 @@ export const RUST_CHAPTERS: Chapter[] = [
       }
     }
   ]
+}),
+  createChapter({
+  "id": "rust-async",
+  "title": "Rust Async & Tokio",
+  "section": "Rust Tutorial",
+  "summary": "Run concurrent Rust tasks with async functions, futures, and the Tokio runtime.",
+  "sections": [
+    {
+      "heading": "Futures, await, and concurrent tasks",
+      "description": [
+        "An async function returns a future, which represents work that has not finished yet.",
+        "Calling .await suspends the current task until the future is ready, allowing the runtime to run other tasks in the meantime.",
+        "The #[tokio::main] attribute starts a Tokio runtime, and macros such as tokio::join! wait for several futures concurrently."
+      ],
+      "code": "use tokio::time::{sleep, Duration};\n\nasync fn fetch_lesson(name: &str) -> String {\n    sleep(Duration::from_millis(10)).await;\n    format!(\"Loaded {}\", name)\n}\n\n#[tokio::main]\nasync fn main() {\n    let first = fetch_lesson(\"Async\");\n    let second = fetch_lesson(\"Tokio\");\n    let (a, b) = tokio::join!(first, second);\n    println!(\"{}\", a);\n    println!(\"{}\", b);\n}",
+      "output": "Loaded Async\nLoaded Tokio",
+      "notes": [
+        "Never call a blocking sleep or long CPU loop inside an async task without moving it to a blocking thread.",
+        "Use tokio::spawn when tasks should run independently and you need their JoinHandle."
+      ],
+      "exercise": {
+        "question": "Which keyword suspends a Rust async function until a future completes?",
+        "codeSnippet": "let data = fetch_lesson().___;",
+        "correctAnswer": "await",
+        "hint": "It follows a dot."
+      }
+    }
+  ]
 })
 ];
