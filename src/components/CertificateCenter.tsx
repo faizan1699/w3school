@@ -9,6 +9,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  Printer,
   Search,
   Share2,
   ShieldCheck,
@@ -417,7 +418,7 @@ export default function CertificateCenter({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
-      <section className="h-fit rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur sm:p-6">
+      <section className="h-fit print:hidden rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur sm:p-6">
         <div className="flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
             <Award className="h-5 w-5" />
@@ -590,7 +591,7 @@ export default function CertificateCenter({
 
         {certificates.length > 0 ? (
           <>
-            <div className="mt-4">
+            <div className="mt-4 print:hidden">
               <label className="relative block">
                 <span className="sr-only">Search certificates</span>
                 <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -665,6 +666,15 @@ export default function CertificateCenter({
                   <Copy aria-hidden="true" className="h-3.5 w-3.5" />
                   {copiedAllLinks ? "Links copied" : "Copy links"}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  disabled={filteredCertificates.length === 0}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Printer aria-hidden="true" className="h-3.5 w-3.5" />
+                  Print list
+                </button>
               </div>
             </div>
             {filteredCertificates.length > 0 ? (
@@ -690,7 +700,7 @@ export default function CertificateCenter({
                       {new Date(certificate.issuedAt).toLocaleDateString()}
                     </p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5 print:hidden">
                     <button
                       type="button"
                       onClick={() => void copyCertificateLink(certificate.certificateId)}
