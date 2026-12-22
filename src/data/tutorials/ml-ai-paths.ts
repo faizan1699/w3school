@@ -132,7 +132,35 @@ export const MACHINE_LEARNING_CHAPTERS = createChapters([
         }
       }
     ]
-  }
+  },
+  {
+  "id": "ml-time-series",
+  "title": "Machine Learning for Time Series",
+  "section": "Machine Learning Tutorial",
+  "summary": "Build and evaluate time-ordered forecasts with lag features and careful train/test splits.",
+  "sections": [
+    {
+      "heading": "Respecting time order in forecasts",
+      "description": [
+        "Time series data is ordered, so random train/test splits leak future information into training.",
+        "Lag features such as yesterday's value give a model historical context without looking ahead.",
+        "Evaluate forecasts with time-aware backtests and metrics such as mean absolute error."
+      ],
+      "code": "import pandas as pd\nfrom sklearn.ensemble import RandomForestRegressor\nfrom sklearn.metrics import mean_absolute_error\n\nseries = pd.Series(\n    [12, 15, 14, 18, 20, 19, 23, 25],\n    index=pd.date_range(\"2026-01-01\", periods=8, freq=\"D\"),\n)\n\nframe = pd.DataFrame({\n    \"value\": series,\n    \"lag_1\": series.shift(1),\n    \"lag_2\": series.shift(2),\n}).dropna()\n\ntrain = frame.iloc[:-2]\ntest = frame.iloc[-2:]\nfeatures = [\"lag_1\", \"lag_2\"]\n\nmodel = RandomForestRegressor(random_state=42)\nmodel.fit(train[features], train[\"value\"])\npredictions = model.predict(test[features])\nprint(round(mean_absolute_error(test[\"value\"], predictions), 2))",
+      "output": "Trains a lag-based forecaster and prints mean absolute error on the last two observations.",
+      "notes": [
+        "Keep the most recent observations as a holdout set that mimics real forecasting conditions.",
+        "Consider trend, seasonality, and external drivers before adding more complex models."
+      ],
+      "exercise": {
+        "question": "Which pandas method creates previous-day features from a time-ordered series?",
+        "codeSnippet": "frame[\"lag_1\"] = series.___(1)",
+        "correctAnswer": "shift",
+        "hint": "It moves observations down by a number of periods."
+      }
+    }
+  ]
+}
 ]);
 
 export const ARTIFICIAL_INTELLIGENCE_CHAPTERS = createChapters([
