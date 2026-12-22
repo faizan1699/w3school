@@ -237,5 +237,33 @@ export const R_CHAPTERS: Chapter[] = [
       }
     }
   ]
+}),
+  createChapter({
+  "id": "r-shiny",
+  "title": "R Interactive Dashboards with Shiny",
+  "section": "R Tutorial",
+  "summary": "Build reactive R dashboards with Shiny inputs, outputs, and server-side calculations.",
+  "sections": [
+    {
+      "heading": "Reactive inputs and outputs",
+      "description": [
+        "A Shiny app has a ui object that describes the page and a server function that reacts to input changes.",
+        "Inputs have IDs, and outputs read those IDs through the input object to produce updated HTML, text, tables, or plots.",
+        "Reactive expressions cache shared calculations so multiple outputs can reuse the same result without recomputing it unnecessarily."
+      ],
+      "code": "library(shiny)\n\nui <- fluidPage(\n  titlePanel(\"Lesson progress\"),\n  sidebarLayout(\n    sidebarPanel(\n      sliderInput(\"completed\", \"Lessons completed\", 0, 20, 8)\n    ),\n    mainPanel(\n      textOutput(\"summary\")\n    )\n  )\n)\n\nserver <- function(input, output) {\n  output$summary <- renderText({\n    paste(\"You completed\", input$completed, \"of 20 lessons.\")\n  })\n}\n\nshinyApp(ui, server)",
+      "output": "A dashboard with a slider; moving it updates the summary text without reloading the page.",
+      "notes": [
+        "Keep the ui declarative and move data preparation into reactive expressions or the server function.",
+        "Shiny apps can be deployed to shinyapps.io, Posit Connect, or a Shiny Server installation."
+      ],
+      "exercise": {
+        "question": "Which Shiny function renders dynamic text output?",
+        "codeSnippet": "output$summary <- ___ ({ paste(\"Ready\") })",
+        "correctAnswer": "renderText",
+        "hint": "It pairs with textOutput."
+      }
+    }
+  ]
 })
 ];
