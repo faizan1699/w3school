@@ -329,5 +329,33 @@ Get-Greeting -Name "Ada"`,
         }
       }
     ]
-  }
+  },
+  {
+  "id": "powershell-pipeline",
+  "title": "PowerShell Pipeline & Objects",
+  "section": "PowerShell Tutorial",
+  "summary": "Compose PowerShell commands by passing structured objects through the pipeline.",
+  "sections": [
+    {
+      "heading": "Pipelines move objects, not text",
+      "description": [
+        "PowerShell cmdlets emit objects, so later commands can inspect named properties instead of parsing formatted text.",
+        "Where-Object filters objects, Sort-Object orders them, Select-Object chooses properties, and ForEach-Object runs code for each item.",
+        "The automatic variable $_ refers to the current pipeline object inside script blocks."
+      ],
+      "code": "Get-ChildItem -Path . -Filter *.md |\n    Where-Object { $_.Length -gt 0 } |\n    Sort-Object Length -Descending |\n    Select-Object -First 5 Name, Length |\n    ForEach-Object {\n        \"{0}: {1} bytes\" -f $_.Name, $_.Length\n    }",
+      "output": "Lists the five largest non-empty Markdown files in the current folder, formatted as name and byte count.",
+      "notes": [
+        "Prefer property-based filtering over string parsing when working with objects.",
+        "Write pipeline output as objects so callers can format, export, or filter it without changing your command."
+      ],
+      "exercise": {
+        "question": "Which cmdlet filters pipeline objects by a condition?",
+        "codeSnippet": "Get-ChildItem | ___ { $_.Length -gt 0 }",
+        "correctAnswer": "Where-Object",
+        "hint": "Its alias is where."
+      }
+    }
+  ]
+}
 ]);
