@@ -183,5 +183,33 @@ export const TYPESCRIPT_CHAPTERS: Chapter[] = [
       }
     }
   ]
+}),
+  createChapter({
+  "id": "ts-mapped-conditional",
+  "title": "TypeScript Mapped & Conditional Types",
+  "section": "TypeScript Tutorial",
+  "summary": "Transform object types with mapped keys, key remapping, and conditional type logic.",
+  "sections": [
+    {
+      "heading": "Building types from other types",
+      "description": [
+        "A mapped type iterates over the keys of an existing type and produces a new property type for each key.",
+        "Conditional types use extends to choose between two result types based on whether a type matches a pattern.",
+        "Key remapping with as can rename properties or remove them entirely when a condition resolves to never."
+      ],
+      "code": "type Lesson = {\n  title: string;\n  minutes: number;\n  completed: boolean;\n};\n\ntype Flags<T> = {\n  [Key in keyof T]: boolean;\n};\n\ntype Editable<T> = {\n  [Key in keyof T as T[Key] extends boolean ? never : Key]: T[Key];\n};\n\nconst flags: Flags<Lesson> = {\n  title: true,\n  minutes: false,\n  completed: true,\n};\n\nconst editable: Editable<Lesson> = {\n  title: \"Mapped types\",\n  minutes: 12,\n};",
+      "output": "Compiles cleanly: flags requires a boolean for every field, and editable removes the boolean completed field.",
+      "notes": [
+        "Mapped types are the foundation of utilities such as Partial, Readonly, and Record.",
+        "Keep conditional types readable by naming intermediate types instead of nesting every condition inline."
+      ],
+      "exercise": {
+        "question": "Which keyword remaps keys inside a TypeScript mapped type?",
+        "codeSnippet": "[Key in keyof T ___ Key]: T[Key]",
+        "correctAnswer": "as",
+        "hint": "It filters or renames each key."
+      }
+    }
+  ]
 })
 ];
