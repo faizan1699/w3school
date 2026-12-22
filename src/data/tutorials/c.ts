@@ -220,5 +220,33 @@ export const C_CHAPTERS: Chapter[] = [
       }
     }
   ]
+}),
+  createChapter({
+  "id": "c-bit-manipulation",
+  "title": "C Bit Manipulation & Flags",
+  "section": "C Tutorial",
+  "summary": "Pack permissions and feature switches into integer bit masks with C bitwise operators.",
+  "sections": [
+    {
+      "heading": "Setting, clearing, and testing bits",
+      "description": [
+        "A bit mask gives each flag one bit, usually created by shifting 1 left by the flag index.",
+        "Bitwise OR sets flags, AND with a complement clears a flag, and XOR toggles one without disturbing the others.",
+        "Use unsigned integer types for masks so shifts and complements have predictable behavior."
+      ],
+      "code": "#include <stdio.h>\n\nenum Permission {\n    READ = 1 << 0,\n    WRITE = 1 << 1,\n    EXECUTE = 1 << 2\n};\n\nint main(void) {\n    unsigned int permissions = READ | WRITE;\n    permissions |= EXECUTE;\n    permissions &= ~WRITE;\n\n    printf(\"Read: %d\\n\", (permissions & READ) != 0);\n    printf(\"Write: %d\\n\", (permissions & WRITE) != 0);\n    printf(\"Execute: %d\\n\", (permissions & EXECUTE) != 0);\n    return 0;\n}",
+      "output": "Read: 1\nWrite: 0\nExecute: 1",
+      "notes": [
+        "Store masks in unsigned types and document the meaning of every bit.",
+        "Prefer named enum constants or macros over raw hexadecimal values so call sites stay readable."
+      ],
+      "exercise": {
+        "question": "Which bitwise operator sets bits from two masks?",
+        "codeSnippet": "unsigned int mask = READ ___ WRITE;",
+        "correctAnswer": "|",
+        "hint": "It is bitwise OR."
+      }
+    }
+  ]
 })
 ];
