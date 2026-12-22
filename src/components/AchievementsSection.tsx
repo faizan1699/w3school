@@ -1,6 +1,10 @@
+"use client";
+
+import { useState } from "react";
 import {
   BookOpen,
   CheckCircle2,
+  Copy,
   Flame,
   Lock,
   Target,
@@ -21,6 +25,29 @@ export default function AchievementsSection({
   achievements: Achievement[];
 }) {
   const unlockedCount = achievements.filter((item) => item.unlocked).length;
+  const [copied, setCopied] = useState(false);
+
+  async function copySummary() {
+    const unlockedTitles = achievements
+      .filter((item) => item.unlocked)
+      .map((item) => item.title);
+    const summary =
+      "Achievements: " +
+      unlockedCount +
+      " of " +
+      achievements.length +
+      " unlocked." +
+      (unlockedTitles.length > 0
+        ? " Unlocked: " + unlockedTitles.join(", ") + "."
+        : "");
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  }
 
   return (
     <section
@@ -42,9 +69,19 @@ export default function AchievementsSection({
             Unlock badges as your learning habit grows.
           </p>
         </div>
-        <span className="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800">
-          {unlockedCount} of {achievements.length} unlocked
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800">
+            {unlockedCount} of {achievements.length} unlocked
+          </span>
+          <button
+            type="button"
+            onClick={() => void copySummary()}
+            className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-white px-3 py-1.5 text-xs font-bold text-amber-800 transition hover:border-amber-300 hover:bg-amber-50"
+          >
+            <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+            {copied ? "Summary copied" : "Copy summary"}
+          </button>
+        </div>
       </div>
 
       <ul className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
