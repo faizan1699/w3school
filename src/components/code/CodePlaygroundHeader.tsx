@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Code2, Copy, Eye, RotateCcw } from "lucide-react";
+import { Check, Code2, Copy, Download, Eye, RotateCcw } from "lucide-react";
 import type { CodePlaygroundHeaderDto } from "@/dto/code-playground.dto";
 
 export default function CodePlaygroundHeader({
@@ -11,6 +11,7 @@ export default function CodePlaygroundHeader({
   copied,
   onViewModeChange,
   onCopy,
+  onDownload,
   onReset,
 }: CodePlaygroundHeaderDto) {
   return (
@@ -63,6 +64,16 @@ export default function CodePlaygroundHeader({
             <Copy className="h-3.5 w-3.5" />
           )}
           <span>{copied ? "Copied!" : "Copy"}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onDownload}
+          className="flex items-center gap-1 rounded border border-gray-300 bg-white px-2.5 py-1 text-xs text-gray-600 transition hover:text-black"
+          title="Download code"
+        >
+          <Download className="h-3.5 w-3.5" />
+          <span>Download</span>
         </button>
 
         <button

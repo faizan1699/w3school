@@ -17,6 +17,34 @@ import CodeResultPanel from "./code/CodeResultPanel";
 
 type RunMode = "run" | "check";
 
+const CODE_EXTENSIONS: Record<string, string> = {
+  javascript: "js",
+  typescript: "ts",
+  python: "py",
+  html: "html",
+  css: "css",
+  sql: "sql",
+  cpp: "cpp",
+  java: "java",
+  c: "c",
+  csharp: "cs",
+  go: "go",
+  rust: "rs",
+  php: "php",
+  ruby: "rb",
+  kotlin: "kt",
+  swift: "swift",
+  r: "r",
+  bash: "sh",
+  powershell: "ps1",
+  react: "jsx",
+  node: "js",
+  mongodb: "js",
+  "machine-learning": "py",
+  "artificial-intelligence": "py",
+  "llm-engineering": "py",
+};
+
 export default function CodePlayground({
   title = "Example",
   initialCode,
@@ -81,6 +109,24 @@ export default function CodePlayground({
     setResult(null);
   };
 
+  const handleDownload = () => {
+    const extension = CODE_EXTENSIONS[normalizedLanguage] ?? "txt";
+    const baseName =
+      title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "example";
+    const blob = new Blob([code], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = baseName + "." + extension;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="my-6 overflow-hidden rounded-3xl border border-white/60 bg-slate-50/70 shadow-[0_24px_60px_-36px_rgba(15,23,42,0.4)] backdrop-blur">
       <CodePlaygroundHeader
@@ -91,6 +137,7 @@ export default function CodePlayground({
         copied={copied}
         onViewModeChange={setViewMode}
         onCopy={() => void copy(code)}
+        onDownload={handleDownload}
         onReset={handleReset}
       />
 
