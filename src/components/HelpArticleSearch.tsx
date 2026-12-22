@@ -13,6 +13,7 @@ export default function HelpArticleSearch({
   const [topic, setTopic] = useState("all");
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [copiedArticleId, setCopiedArticleId] = useState<string | null>(null);
+  const [copiedArticleContentId, setCopiedArticleContentId] = useState<string | null>(null);
   const [copiedAllLinks, setCopiedAllLinks] = useState(false);
   const normalizedQuery = query.trim().toLowerCase();
   const topics = useMemo(
@@ -48,6 +49,22 @@ export default function HelpArticleSearch({
       window.setTimeout(() => setCopiedArticleId(null), 2000);
     } catch {
       setCopiedArticleId(null);
+    }
+  }
+
+  async function copyArticleContent(article: HelpArticle) {
+    const text =
+      article.question +
+      "\n\n" +
+      article.answer +
+      "\n\nCategory: " +
+      article.category;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedArticleContentId(article.id);
+      window.setTimeout(() => setCopiedArticleContentId(null), 2000);
+    } catch {
+      setCopiedArticleContentId(null);
     }
   }
 
@@ -212,14 +229,26 @@ export default function HelpArticleSearch({
               <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-emerald-700">
                 {article.category}
               </p>
-              <button
-                type="button"
-                onClick={() => void copyArticleLink(article.id)}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:bg-white hover:text-emerald-700"
-              >
-                <Copy aria-hidden="true" className="h-3.5 w-3.5" />
-                {copiedArticleId === article.id ? "Link copied" : "Copy link"}
-              </button>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => void copyArticleLink(article.id)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:bg-white hover:text-emerald-700"
+                >
+                  <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+                  {copiedArticleId === article.id ? "Link copied" : "Copy link"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void copyArticleContent(article)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:bg-white hover:text-emerald-700"
+                >
+                  <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+                  {copiedArticleContentId === article.id
+                    ? "Article copied"
+                    : "Copy article"}
+                </button>
+              </div>
             </details>
           ))
         ) : (
