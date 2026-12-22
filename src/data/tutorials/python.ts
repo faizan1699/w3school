@@ -473,5 +473,33 @@ export const PYTHON_CHAPTERS: Chapter[] = [
       }
     }
   ]
+}),
+  createChapter({
+  "id": "python-decorators",
+  "title": "Python Decorators & Context Managers",
+  "section": "Python Tutorial",
+  "summary": "Reuse function behavior with decorators and manage resources safely with context managers.",
+  "sections": [
+    {
+      "heading": "Wrapping behavior around functions",
+      "description": [
+        "A decorator is a function that receives another function and returns a replacement, usually a wrapper that adds logging, caching, or validation.",
+        "Use functools.wraps on the wrapper so the original function name, docstring, and metadata are preserved.",
+        "Context managers define setup and cleanup around a with block, and contextlib.contextmanager can create one from a generator with a single yield."
+      ],
+      "code": "from functools import wraps\nfrom contextlib import contextmanager\n\ndef log_calls(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        print(\"Calling\", func.__name__)\n        return func(*args, **kwargs)\n    return wrapper\n\n@contextmanager\ndef timer(label):\n    print(\"Start\", label)\n    try:\n        yield\n    finally:\n        print(\"End\", label)\n\n@log_calls\ndef add(a, b):\n    return a + b\n\nwith timer(\"sum\"):\n    print(add(2, 3))",
+      "output": "Calling add\nStart sum\n5\nEnd sum",
+      "notes": [
+        "The with statement guarantees cleanup even when the block raises an exception.",
+        "Keep decorators small and composable; stack them from the closest behavior to the outermost behavior."
+      ],
+      "exercise": {
+        "question": "Which contextlib helper turns a generator function into a context manager?",
+        "codeSnippet": "from contextlib import ___\n\n@___\ndef timer():\n    yield",
+        "correctAnswer": "contextmanager",
+        "hint": "It decorates generator-based context managers."
+      }
+    }
+  ]
 })
 ];
