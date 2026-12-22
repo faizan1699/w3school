@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Bookmark, CheckCircle2, Link2 } from "lucide-react";
+import { Bookmark, CheckCircle2, Link2, Share2 } from "lucide-react";
 import { useLearningState } from "@/components/LearningStateProvider";
 
 export default function ChapterProgressButton({
@@ -19,11 +19,37 @@ export default function ChapterProgressButton({
     toggleChapterComplete,
   } = useLearningState();
   const [copiedLink, setCopiedLink] = useState(false);
+  const [sharedLesson, setSharedLesson] = useState(false);
   const isComplete = completedChapters.has(chapterSlug);
   const isBookmarked = bookmarkedChapters.has(chapterSlug);
 
   async function copyLessonLink() {
     const url = window.location.origin + "/tutorials/" + chapterPath;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      setCopiedLink(false);
+    }
+  }
+
+  async function shareLesson() {
+    const url = window.location.origin + "/tutorials/" + chapterPath;
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: document.title || "Lesson",
+          text: "Study this lesson:",
+          url,
+        });
+        setSharedLesson(true);
+        window.setTimeout(() => setSharedLesson(false), 2000);
+      } catch {
+        setSharedLesson(false);
+      }
+      return;
+    }
     try {
       await navigator.clipboard.writeText(url);
       setCopiedLink(true);
@@ -70,6 +96,14 @@ export default function ChapterProgressButton({
       >
         <Link2 className="h-4 w-4" />
         {copiedLink ? "Link copied" : "Copy link"}
+      </button>
+      <button
+        type="button"
+        onClick={() => void shareLesson()}
+        className="inline-flex items-center gap-2 rounded-2xl border border-white/70 bg-white/80 px-4 py-2 text-sm font-semibold text-slate-700 shadow-[0_10px_24px_-16px_rgba(15,23,42,0.3)] backdrop-blur transition hover:border-emerald-400 hover:text-emerald-700"
+      >
+        <Share2 className="h-4 w-4" />
+        {sharedLesson ? "Shared" : "Share"}
       </button>
     </div>
   );
