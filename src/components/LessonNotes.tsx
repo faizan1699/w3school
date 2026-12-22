@@ -97,6 +97,24 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
     }
   }
 
+  async function copyNotesMarkdown() {
+    if (!note.trim()) {
+      return;
+    }
+    const lessonName = storageKey
+      .split(".")
+      .pop()
+      ?.replace(/[^a-z0-9-]+/gi, "-");
+    const title = (lessonName || "lesson").replace(/-/g, " ");
+    const markdown = "# Lesson notes: " + title + "\n\n" + note + "\n";
+    try {
+      await navigator.clipboard.writeText(markdown);
+      setSaveStatus("Markdown notes copied to your clipboard.");
+    } catch {
+      setSaveStatus("Markdown notes could not be copied from this browser.");
+    }
+  }
+
   function clearNotes() {
     if (
       !note.trim() ||
@@ -167,6 +185,15 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
         >
           <FileText aria-hidden="true" className="h-3.5 w-3.5" />
           Download Markdown
+        </button>
+        <button
+          type="button"
+          onClick={() => void copyNotesMarkdown()}
+          disabled={!hasLoaded || !note.trim()}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+          Copy Markdown
         </button>
         <button
           type="button"
