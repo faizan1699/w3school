@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { CheckCircle, XCircle, HelpCircle, ArrowRight, RotateCcw } from "lucide-react";
+import { CheckCircle, XCircle, HelpCircle, ArrowRight, Copy, RotateCcw } from "lucide-react";
+import { useCopy } from "@/hooks/useCopy";
 
 interface QuizExerciseProps {
   question: string;
@@ -19,6 +20,11 @@ export default function QuizExercise({
   const [userAnswer, setUserAnswer] = useState("");
   const [status, setStatus] = useState<"idle" | "correct" | "incorrect">("idle");
   const [showHint, setShowHint] = useState(false);
+  const { copied, copy } = useCopy();
+
+  async function copyExercise() {
+    await copy(question + "\n\n" + codeSnippet);
+  }
 
   const resetExercise = () => {
     setUserAnswer("");
@@ -99,6 +105,18 @@ export default function QuizExercise({
                 <span>{showHint ? "Hide Hint" : "Need a Hint?"}</span>
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => void copyExercise()}
+              className="inline-flex items-center gap-1 text-xs text-gray-400 transition hover:text-white"
+            >
+              {copied ? (
+                <CheckCircle className="h-3.5 w-3.5 text-emerald-400" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
+              <span>{copied ? "Copied" : "Copy exercise"}</span>
+            </button>
           </div>
 
           {status === "correct" && (
