@@ -185,5 +185,33 @@ export const CSS_CHAPTERS: Chapter[] = [
       }
     }
   ]
+}),
+  createChapter({
+  "id": "css-custom-properties",
+  "title": "CSS Custom Properties & Theming",
+  "section": "CSS Tutorial",
+  "summary": "Share colors, spacing, and themes with CSS variables that cascade through your components.",
+  "sections": [
+    {
+      "heading": "Variables that participate in the cascade",
+      "description": [
+        "Custom properties begin with two dashes and are read with var(), so one token can drive many declarations.",
+        "Custom properties inherit, which makes it easy to override a theme on a container or a data-theme attribute.",
+        "Provide a fallback such as var(--brand, #04aa6d) when a component may render without the variable defined."
+      ],
+      "code": ":root {\n  --brand: #04aa6d;\n  --surface: #ffffff;\n  --text: #0f172a;\n  --radius: 0.75rem;\n}\n\n.card {\n  background: var(--surface);\n  color: var(--text);\n  border: 1px solid color-mix(in srgb, var(--brand) 25%, white);\n  border-radius: var(--radius);\n  padding: 1rem;\n}\n\n[data-theme=\"dark\"] {\n  --surface: #0f172a;\n  --text: #e2e8f0;\n}",
+      "output": "Cards share one set of tokens; switching data-theme to dark updates surface and text colors without duplicating rules.",
+      "notes": [
+        "Scope variables to a component when only that component should inherit the override.",
+        "Use custom properties for design tokens, not for every one-off value; too many global variables become hard to audit."
+      ],
+      "exercise": {
+        "question": "Which CSS function reads a custom property inside a declaration?",
+        "codeSnippet": ".card { color: ___(--text); }",
+        "correctAnswer": "var",
+        "hint": "It wraps the custom property name."
+      }
+    }
+  ]
 })
 ];
