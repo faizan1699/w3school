@@ -118,6 +118,7 @@ export default function CertificateCenter({
     null,
   );
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copiedAllLinks, setCopiedAllLinks] = useState(false);
   const [certificateQuery, setCertificateQuery] = useState("");
   const [certificateLanguage, setCertificateLanguage] = useState("all");
   const [certificateSort, setCertificateSort] = useState<"newest" | "oldest" | "highest">("newest");
@@ -364,6 +365,33 @@ export default function CertificateCenter({
         ? "Certificate ID copied to your clipboard."
         : "The certificate ID could not be copied. Select it from the verification page.",
     );
+  }
+
+  async function copyVisibleCertificateLinks() {
+    if (sortedCertificates.length === 0) {
+      return;
+    }
+    const text = sortedCertificates
+      .map((certificate) => {
+        const language = AVAILABLE_LANGUAGES.find(
+          (item) => item.slug === certificate.language,
+        );
+        return (
+          (language?.name ?? certificate.language) +
+          " certificate (" +
+          certificate.learnerName +
+          ") - " +
+          certificateUrl(certificate.certificateId)
+        );
+      })
+      .join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedAllLinks(true);
+      window.setTimeout(() => setCopiedAllLinks(false), 2000);
+    } catch {
+      setCopiedAllLinks(false);
+    }
   }
 
   async function shareCertificate(certificateId: string) {
@@ -627,6 +655,15 @@ export default function CertificateCenter({
                 >
                   <Download aria-hidden="true" className="h-3.5 w-3.5" />
                   Export CSV
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void copyVisibleCertificateLinks()}
+                  disabled={filteredCertificates.length === 0}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+                  {copiedAllLinks ? "Links copied" : "Copy links"}
                 </button>
               </div>
             </div>
