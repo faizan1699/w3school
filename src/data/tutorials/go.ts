@@ -235,5 +235,33 @@ export const GO_CHAPTERS: Chapter[] = [
       }
     }
   ]
+}),
+  createChapter({
+  "id": "go-generics",
+  "title": "Go Generics & Type Parameters",
+  "section": "Go Tutorial",
+  "summary": "Write reusable Go functions and data structures with type parameters and constraints.",
+  "sections": [
+    {
+      "heading": "Reusable code with constraints",
+      "description": [
+        "Go declares type parameters in square brackets after a function or type name, such as func Sum[T Number](values []T) T.",
+        "A constraint is an interface that describes the operations a type parameter supports, such as addition or comparison.",
+        "The tilde operator includes every type whose underlying type matches, so ~int covers custom integer types."
+      ],
+      "code": "package main\n\nimport \"fmt\"\n\ntype Number interface {\n    ~int | ~float64\n}\n\nfunc Sum[T Number](values []T) T {\n    var total T\n    for _, value := range values {\n        total += value\n    }\n    return total\n}\n\nfunc main() {\n    fmt.Println(Sum([]int{1, 2, 3}))\n    fmt.Println(Sum([]float64{1.5, 2.5}))\n}",
+      "output": "6\n4",
+      "notes": [
+        "Prefer ordinary interfaces when behavior is enough; generics are most useful when the same algorithm works across many concrete types.",
+        "Keep constraints narrow so the compiler can check operations and callers understand the requirement."
+      ],
+      "exercise": {
+        "question": "Which Go constraint operator includes all types with a given underlying type?",
+        "codeSnippet": "type Number interface { ___int | ~float64 }",
+        "correctAnswer": "~",
+        "hint": "It appears before int and float64."
+      }
+    }
+  ]
 })
 ];
