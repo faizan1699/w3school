@@ -230,5 +230,33 @@ fun main() = runBlocking {
       }
     }
   ]
+}),
+  createChapter({
+  "id": "kotlin-testing",
+  "title": "Kotlin Testing with JUnit 5",
+  "section": "Kotlin Tutorial",
+  "summary": "Write Kotlin unit tests with kotlin.test, JUnit annotations, and readable assertions.",
+  "sections": [
+    {
+      "heading": "Testing behavior with Kotlin assertions",
+      "description": [
+        "Kotlin test classes contain functions annotated with @Test, and each test should verify one behavior.",
+        "The kotlin.test package provides assertions such as assertEquals and assertFailsWith that work across supported test frameworks.",
+        "The require function throws IllegalArgumentException for invalid arguments, making those cases easy to test explicitly."
+      ],
+      "code": "import kotlin.test.Test\nimport kotlin.test.assertEquals\nimport kotlin.test.assertFailsWith\n\nclass PriceCalculator {\n    fun total(price: Int, quantity: Int): Int {\n        require(quantity > 0) { \"Quantity must be positive\" }\n        return price * quantity\n    }\n}\n\nclass PriceCalculatorTest {\n    private val calculator = PriceCalculator()\n\n    @Test\n    fun calculatesTotal() {\n        assertEquals(1500, calculator.total(500, 3))\n    }\n\n    @Test\n    fun rejectsZeroQuantity() {\n        assertFailsWith<IllegalArgumentException> {\n            calculator.total(500, 0)\n        }\n    }\n}",
+      "output": "Both tests pass: totals are calculated and invalid quantities throw IllegalArgumentException.",
+      "notes": [
+        "Keep tests deterministic by avoiding network calls and shared mutable state between test functions.",
+        "Test the public contract of a class so refactoring internals does not break unrelated tests."
+      ],
+      "exercise": {
+        "question": "Which annotation marks a Kotlin test function?",
+        "codeSnippet": "class PriceCalculatorTest {\n  ___\n  fun calculatesTotal() { }\n}",
+        "correctAnswer": "@Test",
+        "hint": "It comes from kotlin.test and JUnit."
+      }
+    }
+  ]
 })
 ];
