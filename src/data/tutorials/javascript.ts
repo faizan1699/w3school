@@ -240,5 +240,33 @@ export const JAVASCRIPT_CHAPTERS: Chapter[] = [
       }
     }
   ]
+}),
+  createChapter({
+  "id": "js-classes",
+  "title": "JavaScript Classes & Prototypes",
+  "section": "JavaScript Tutorial",
+  "summary": "Create reusable objects with JavaScript classes, private fields, getters, and prototype methods.",
+  "sections": [
+    {
+      "heading": "Classes are prototype-based objects",
+      "description": [
+        "A class declares a constructor and methods that live on the prototype, so instances share behavior instead of copying functions.",
+        "Private fields start with # and can only be read or changed inside the class body.",
+        "Getters expose computed or controlled properties while keeping the underlying state private."
+      ],
+      "code": "class Lesson {\n  #completed = false;\n\n  constructor(title, minutes) {\n    this.title = title;\n    this.minutes = minutes;\n  }\n\n  get completed() {\n    return this.#completed;\n  }\n\n  markComplete() {\n    this.#completed = true;\n    return this;\n  }\n\n  describe() {\n    return this.title + \" (\" + this.minutes + \" min)\";\n  }\n}\n\nconst lesson = new Lesson(\"Classes\", 10);\nlesson.markComplete();\nconsole.log(lesson.describe());\nconsole.log(lesson.completed);",
+      "output": "Classes (10 min)\ntrue",
+      "notes": [
+        "Methods return this when chaining is useful, but avoid hiding important side effects behind long chains.",
+        "Use classes for stateful objects and plain functions for transformations that do not need instance state."
+      ],
+      "exercise": {
+        "question": "Which keyword defines a getter on a JavaScript class?",
+        "codeSnippet": "class Lesson {\n  ___ completed() { return this.#completed; }\n}",
+        "correctAnswer": "get",
+        "hint": "It is paired with the set keyword."
+      }
+    }
+  ]
 })
 ];

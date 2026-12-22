@@ -220,5 +220,33 @@ export const CSHARP_CHAPTERS: Chapter[] = [
       }
     }
   ]
+}),
+  createChapter({
+  "id": "csharp-minimal-api",
+  "title": "C# ASP.NET Core Minimal APIs",
+  "section": "C# Tutorial",
+  "summary": "Build a small HTTP API with ASP.NET Core minimal endpoints and typed results.",
+  "sections": [
+    {
+      "heading": "Map routes directly to handlers",
+      "description": [
+        "Minimal APIs map HTTP methods and route patterns directly to delegates, which keeps small services compact.",
+        "MapGet handles reads, MapPost handles creates, and Results helpers return status codes with consistent response bodies.",
+        "Services, validation, and logging can be registered in the builder and injected into endpoint handlers."
+      ],
+      "code": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\nvar lessons = new List<string> { \"C#\", \"ASP.NET Core\" };\n\napp.MapGet(\"/lessons\", () => lessons);\napp.MapPost(\"/lessons\", (string title) =>\n{\n    lessons.Add(title);\n    return Results.Created($\"/lessons/{lessons.Count}\", title);\n});\n\napp.Run();",
+      "output": "GET /lessons returns the list; POST /lessons adds a title and returns 201 Created.",
+      "notes": [
+        "Use route groups and endpoint filters as the API grows instead of putting every handler in one file.",
+        "Return typed results and validate request bodies before changing persistent state."
+      ],
+      "exercise": {
+        "question": "Which method maps an HTTP GET endpoint in an ASP.NET Core minimal API?",
+        "codeSnippet": "app.___(\"/lessons\", () => lessons);",
+        "correctAnswer": "MapGet",
+        "hint": "It combines Map with the HTTP method name."
+      }
+    }
+  ]
 })
 ];

@@ -237,5 +237,33 @@ puts student.greeting
       }
     }
   ]
+}),
+  createChapter({
+  "id": "ruby-metaprogramming",
+  "title": "Ruby Metaprogramming Basics",
+  "section": "Ruby Tutorial",
+  "summary": "Define behavior at runtime with Ruby blocks, define_method, and dynamic class APIs.",
+  "sections": [
+    {
+      "heading": "Code that writes code",
+      "description": [
+        "Ruby classes are open, and metaprogramming lets programs add methods or behavior while the application is running.",
+        "define_method creates an instance method from a block, which is useful for repetitive generated APIs.",
+        "send invokes a method by name and method_missing can handle unknown calls, but both should be used carefully to keep code discoverable."
+      ],
+      "code": "class Lesson\n  attr_reader :title\n\n  def initialize(title)\n    @title = title\n  end\n\n  def self.build(*titles)\n    titles.map { |title| new(title) }\n  end\n\n  define_method(:summary) do\n    \"#{title} is ready\"\n  end\nend\n\nlessons = Lesson.build(\"Blocks\", \"Modules\")\nputs lessons.map(&:summary)",
+      "output": "Blocks is ready\nModules is ready",
+      "notes": [
+        "Prefer explicit methods when behavior is fixed; metaprogramming is most valuable for genuinely repetitive definitions.",
+        "Document generated methods and keep method_missing implementations narrow and well tested."
+      ],
+      "exercise": {
+        "question": "Which Ruby method defines an instance method from a block at runtime?",
+        "codeSnippet": "class Lesson\n  ___(:summary) { title }\nend",
+        "correctAnswer": "define_method",
+        "hint": "It starts with define_ and takes a method name."
+      }
+    }
+  ]
 })
 ];

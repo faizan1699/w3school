@@ -184,5 +184,33 @@ export const HTML_CHAPTERS: Chapter[] = [
       }
     }
   ]
+}),
+  createChapter({
+  "id": "html-web-components",
+  "title": "HTML Web Components",
+  "section": "HTML Tutorial",
+  "summary": "Create reusable custom elements with the Web Components browser APIs.",
+  "sections": [
+    {
+      "heading": "Custom elements with lifecycle hooks",
+      "description": [
+        "A web component is a custom element class that extends HTMLElement and is registered with customElements.define.",
+        "Custom element names must contain a hyphen, which prevents collisions with built-in HTML tags.",
+        "Lifecycle callbacks such as connectedCallback run when the element is inserted, and Shadow DOM can encapsulate styles and markup."
+      ],
+      "code": "<lesson-badge language=\"JavaScript\" lessons=\"9\"></lesson-badge>\n\n<script>\n  class LessonBadge extends HTMLElement {\n    connectedCallback() {\n      const language = this.getAttribute(\"language\") ?? \"Course\";\n      const lessons = this.getAttribute(\"lessons\") ?? \"0\";\n      this.innerHTML = \"<strong>\" + language + \"</strong> - \" + lessons + \" lessons\";\n    }\n  }\n\n  customElements.define(\"lesson-badge\", LessonBadge);\n</script>",
+      "output": "A custom lesson-badge element renders bold language text followed by the lesson count.",
+      "notes": [
+        "Use attributes for simple configuration and properties for richer JavaScript values.",
+        "Shadow DOM is optional; use it when encapsulation is worth the extra styling and composition work."
+      ],
+      "exercise": {
+        "question": "Which browser API registers a custom element class under a tag name?",
+        "codeSnippet": "___ ( \"lesson-badge\", LessonBadge );",
+        "correctAnswer": "customElements.define",
+        "hint": "It is a method on the customElements registry."
+      }
+    }
+  ]
 })
 ];

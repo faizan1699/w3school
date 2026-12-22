@@ -182,5 +182,33 @@ export const CPP_CHAPTERS: Chapter[] = [
       }
     }
   ]
+}),
+  createChapter({
+  "id": "cpp-templates",
+  "title": "C++ Templates & Generic Programming",
+  "section": "C++ Tutorial",
+  "summary": "Write reusable C++ algorithms with function templates, type parameters, and compile-time checks.",
+  "sections": [
+    {
+      "heading": "One algorithm for many types",
+      "description": [
+        "A function template declares a type parameter such as T and lets the compiler generate a concrete function for each used type.",
+        "Templates are checked at compile time, so operations inside the body must be valid for every instantiated type.",
+        "C++20 concepts can constrain a template so errors are clearer and unsupported types are rejected earlier."
+      ],
+      "code": "#include <iostream>\n#include <vector>\n\ntemplate <typename T>\nT largest(const std::vector<T>& values) {\n    T best = values.at(0);\n    for (const T& value : values) {\n        if (value > best) {\n            best = value;\n        }\n    }\n    return best;\n}\n\nint main() {\n    std::vector<int> scores{72, 91, 84};\n    std::vector<double> times{8.5, 7.2, 9.1};\n    std::cout << largest(scores) << \"\\n\";\n    std::cout << largest(times) << \"\\n\";\n    return 0;\n}",
+      "output": "91\n9.1",
+      "notes": [
+        "Keep template definitions in headers when other translation units need to instantiate them.",
+        "Prefer standard algorithms and ranges when they express the operation; custom templates are best for reusable primitives."
+      ],
+      "exercise": {
+        "question": "Which keyword introduces a template type parameter in C++?",
+        "codeSnippet": "template <___ T>\nT identity(T value) { return value; }",
+        "correctAnswer": "typename",
+        "hint": "It names a generic type parameter."
+      }
+    }
+  ]
 })
 ];

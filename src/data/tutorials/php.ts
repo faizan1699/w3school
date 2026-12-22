@@ -220,5 +220,33 @@ export const PHP_CHAPTERS: Chapter[] = [
       }
     }
   ]
+}),
+  createChapter({
+  "id": "php-phpunit",
+  "title": "PHP Testing with PHPUnit",
+  "section": "PHP Tutorial",
+  "summary": "Write repeatable PHP tests with PHPUnit assertions, exceptions, and data providers.",
+  "sections": [
+    {
+      "heading": "Tests as executable expectations",
+      "description": [
+        "A PHPUnit test class extends TestCase and each test method documents one behavior with assertions.",
+        "assertSame checks both value and type, while expectException verifies that invalid input fails loudly.",
+        "Data providers let one test method run against several input and expected-output pairs."
+      ],
+      "code": "<?php\n\nuse PHPUnit\\Framework\\TestCase;\n\nfinal class PriceCalculator\n{\n    public function total(int $price, int $quantity): int\n    {\n        if ($quantity < 1) {\n            throw new InvalidArgumentException(\"Quantity must be positive\");\n        }\n        return $price * $quantity;\n    }\n}\n\nfinal class PriceCalculatorTest extends TestCase\n{\n    public function testCalculatesTotal(): void\n    {\n        $calculator = new PriceCalculator();\n        $this->assertSame(1500, $calculator->total(500, 3));\n    }\n}",
+      "output": "PHPUnit reports one passing test; invalid quantities throw InvalidArgumentException.",
+      "notes": [
+        "Run the suite with vendor/bin/phpunit and keep tests fast enough to execute on every change.",
+        "Test observable behavior rather than private implementation details so refactoring stays safe."
+      ],
+      "exercise": {
+        "question": "Which method asserts identical value and type in PHPUnit?",
+        "codeSnippet": "$this->___ (3, $calculator->total(1, 3));",
+        "correctAnswer": "assertSame",
+        "hint": "It is stricter than assertEquals."
+      }
+    }
+  ]
 })
 ];

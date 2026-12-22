@@ -49,6 +49,7 @@ interface LearningState {
   recordRecentChapter: (chapterPath: string) => void;
   clearRecentChapters: () => void;
   cycleFontSize: () => void;
+  resetFontSize: () => void;
   setWeeklyGoal: (goal: number) => void;
   toggleChapterComplete: (chapterSlug: string, chapterPath: string) => void;
   toggleChapterBookmark: (chapterSlug: string) => void;
@@ -422,6 +423,10 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const resetFontSize = useCallback(() => {
+    setFontSizeState("medium");
+  }, []);
+
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
       if (
@@ -465,6 +470,7 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
       recordRecentChapter,
       clearRecentChapters,
       cycleFontSize,
+      resetFontSize,
       setWeeklyGoal,
       toggleChapterBookmark,
       toggleChapterComplete,
@@ -483,6 +489,7 @@ export function LearningStateProvider({ children }: { children: ReactNode }) {
       recordRecentChapter,
       clearRecentChapters,
       cycleFontSize,
+      resetFontSize,
       setWeeklyGoal,
       toggleChapterBookmark,
       toggleChapterComplete,

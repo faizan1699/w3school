@@ -183,5 +183,33 @@ export const JAVA_CHAPTERS: Chapter[] = [
       }
     }
   ]
+}),
+  createChapter({
+  "id": "java-generics",
+  "title": "Java Generics & Type Safety",
+  "section": "Java Tutorial",
+  "summary": "Use Java generics to write reusable collections and classes with compile-time type checks.",
+  "sections": [
+    {
+      "heading": "Type parameters without casting",
+      "description": [
+        "A generic class or method declares a type parameter such as T and uses it in fields, parameters, and return types.",
+        "The compiler checks every generic use, so a List<String> cannot accidentally receive an Integer.",
+        "Java implements generics with type erasure, which means generic type information is mostly unavailable at runtime."
+      ],
+      "code": "import java.util.ArrayList;\nimport java.util.List;\n\nclass Box<T> {\n    private final T value;\n\n    Box(T value) {\n        this.value = value;\n    }\n\n    T get() {\n        return value;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Box<String> title = new Box<>(\"Generics\");\n        List<Box<Integer>> scores = new ArrayList<>();\n        scores.add(new Box<>(95));\n        System.out.println(title.get());\n        System.out.println(scores.get(0).get());\n    }\n}",
+      "output": "Generics\n95",
+      "notes": [
+        "Use wildcards such as ? extends Number when a method only needs to read from a generic collection.",
+        "Avoid raw types because they disable the compiler checks that make generics useful."
+      ],
+      "exercise": {
+        "question": "Which token declares a type parameter on a Java class named Box?",
+        "codeSnippet": "class Box___ { private T value; }",
+        "correctAnswer": "<T>",
+        "hint": "Angle brackets hold the type variable."
+      }
+    }
+  ]
 })
 ];

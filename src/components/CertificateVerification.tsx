@@ -63,6 +63,7 @@ export default function CertificateVerification({
   const [state, setState] = useState<VerificationState>({ status: "loading" });
   const [copied, setCopied] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
+  const [copiedSummary, setCopiedSummary] = useState(false);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [verificationUrl, setVerificationUrl] = useState("");
 
@@ -137,6 +138,28 @@ export default function CertificateVerification({
       didCopy
         ? "Certificate ID copied to your clipboard."
         : "The certificate ID could not be copied.",
+    );
+  }
+
+  async function copyVerificationSummary(
+    certificate: PublicCertificate,
+    languageName: string,
+  ) {
+    const summary = [
+      "Verified certificate",
+      "Learner: " + certificate.learnerName,
+      "Language: " + languageName,
+      "Score: " + certificate.score + "%",
+      "Issued: " + new Date(certificate.issuedAt).toLocaleDateString(),
+      "Certificate ID: " + certificate.certificateId,
+      "Verification URL: " + window.location.href,
+    ].join("\n");
+    const didCopy = await copyText(summary);
+    setCopiedSummary(didCopy);
+    setActionMessage(
+      didCopy
+        ? "Certificate summary copied to your clipboard."
+        : "The certificate summary could not be copied.",
     );
   }
 
@@ -268,6 +291,23 @@ export default function CertificateVerification({
               <Copy className="h-4 w-4" />
             )}
             {copiedId ? "ID copied" : "Copy ID"}
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              void copyVerificationSummary(
+                certificate,
+                language?.name ?? certificate.language,
+              )
+            }
+            className="inline-flex items-center gap-2 rounded-2xl border border-white/70 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            {copiedSummary ? (
+              <Check className="h-4 w-4 text-emerald-600" />
+            ) : (
+              <Copy className="h-4 w-4" />
+            )}
+            {copiedSummary ? "Summary copied" : "Copy summary"}
           </button>
           <button
             type="button"

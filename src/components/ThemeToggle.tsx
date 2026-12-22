@@ -1,6 +1,6 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
+import { Moon, RotateCcw, Sun } from "lucide-react";
 import { useLearningState } from "@/components/LearningStateProvider";
 
 const SIZE_LABELS: Record<string, string> = {
@@ -10,7 +10,8 @@ const SIZE_LABELS: Record<string, string> = {
 };
 
 export default function ThemeToggle({ className = "" }: { className?: string }) {
-  const { theme, toggleTheme, fontSize, cycleFontSize } = useLearningState();
+  const { theme, toggleTheme, fontSize, cycleFontSize, resetFontSize } =
+    useLearningState();
   const isDark = theme === "dark";
 
   return (
@@ -23,6 +24,16 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
         className="inline-flex h-9 items-center justify-center rounded-2xl border border-white/70 bg-white/80 px-2 shadow-[0_10px_24px_-18px_rgba(15,23,42,0.35)] backdrop-blur text-xs font-black tracking-tight text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
       >
         A{fontSize === "large" ? "ï¼‹" : fontSize === "small" ? "âˆ’" : "Â±"}
+      </button>
+      <button
+        type="button"
+        onClick={resetFontSize}
+        disabled={fontSize === "medium"}
+        title="Reset text size to medium"
+        aria-label="Reset text size to medium"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-2xl border border-white/70 bg-white/80 text-slate-600 shadow-[0_10px_24px_-18px_rgba(15,23,42,0.35)] backdrop-blur transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 disabled:cursor-default disabled:opacity-40"
+      >
+        <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
       </button>
       <button
         type="button"

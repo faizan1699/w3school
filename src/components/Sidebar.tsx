@@ -4,7 +4,7 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Chapter } from "@/types/tutorial";
-import { Bookmark, CheckCircle2, ChevronRight, Search, X } from "lucide-react";
+import { Bookmark, CheckCircle2, ChevronRight, RotateCcw, Search, X } from "lucide-react";
 import { useLearningState } from "@/components/LearningStateProvider";
 
 interface SidebarProps {
@@ -19,6 +19,8 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
   const [showCompletedOnly, setShowCompletedOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const normalizedQuery = searchQuery.trim().toLowerCase();
+  const hasFilters =
+    showSavedOnly || showCompletedOnly || normalizedQuery.length > 0;
   const completedInTutorial = chapters.filter((chapter) =>
     completedChapters.has(chapter.slug),
   ).length;
@@ -157,6 +159,20 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
             </button>
           ) : null}
         </div>
+        {hasFilters ? (
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery("");
+              setShowSavedOnly(false);
+              setShowCompletedOnly(false);
+            }}
+            className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/70 bg-white/70 px-3 py-2 text-xs font-bold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700"
+          >
+            <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
+            Reset filters
+          </button>
+        ) : null}
       </div>
 
       <div className="space-y-6">

@@ -1,6 +1,7 @@
 "use client";
 
-import { Bookmark, CheckCircle2 } from "lucide-react";
+import { useState } from "react";
+import { Bookmark, CheckCircle2, Link2 } from "lucide-react";
 import { useLearningState } from "@/components/LearningStateProvider";
 
 export default function ChapterProgressButton({
@@ -17,8 +18,20 @@ export default function ChapterProgressButton({
     toggleChapterBookmark,
     toggleChapterComplete,
   } = useLearningState();
+  const [copiedLink, setCopiedLink] = useState(false);
   const isComplete = completedChapters.has(chapterSlug);
   const isBookmarked = bookmarkedChapters.has(chapterSlug);
+
+  async function copyLessonLink() {
+    const url = window.location.origin + "/tutorials/" + chapterPath;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      setCopiedLink(false);
+    }
+  }
 
   return (
     <div className="flex flex-wrap gap-2">
@@ -49,6 +62,14 @@ export default function ChapterProgressButton({
       >
         <Bookmark className={`h-4 w-4 ${isBookmarked ? "fill-current" : ""}`} />
         {isBookmarked ? "Saved lesson" : "Save lesson"}
+      </button>
+      <button
+        type="button"
+        onClick={() => void copyLessonLink()}
+        className="inline-flex items-center gap-2 rounded-2xl border border-white/70 bg-white/80 px-4 py-2 text-sm font-semibold text-slate-700 shadow-[0_10px_24px_-16px_rgba(15,23,42,0.3)] backdrop-blur transition hover:border-emerald-400 hover:text-emerald-700"
+      >
+        <Link2 className="h-4 w-4" />
+        {copiedLink ? "Link copied" : "Copy link"}
       </button>
     </div>
   );

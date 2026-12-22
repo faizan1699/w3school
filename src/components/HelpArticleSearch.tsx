@@ -13,6 +13,7 @@ export default function HelpArticleSearch({
   const [topic, setTopic] = useState("all");
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [copiedArticleId, setCopiedArticleId] = useState<string | null>(null);
+  const [copiedAllLinks, setCopiedAllLinks] = useState(false);
   const normalizedQuery = query.trim().toLowerCase();
   const topics = useMemo(
     () => [...new Set(articles.map((article) => article.category))].sort(),
@@ -47,6 +48,29 @@ export default function HelpArticleSearch({
       window.setTimeout(() => setCopiedArticleId(null), 2000);
     } catch {
       setCopiedArticleId(null);
+    }
+  }
+
+  async function copyFilteredArticleLinks() {
+    if (filteredArticles.length === 0) {
+      return;
+    }
+    const text = filteredArticles
+      .map(
+        (article) =>
+          article.question +
+          " - " +
+          window.location.origin +
+          "/help#" +
+          article.id,
+      )
+      .join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedAllLinks(true);
+      window.setTimeout(() => setCopiedAllLinks(false), 2000);
+    } catch {
+      setCopiedAllLinks(false);
     }
   }
 
@@ -138,6 +162,15 @@ export default function HelpArticleSearch({
         >
           <Printer aria-hidden="true" className="mr-1.5 h-4 w-4" />
           Print results
+        </button>
+        <button
+          type="button"
+          disabled={filteredArticles.length === 0}
+          onClick={() => void copyFilteredArticleLinks()}
+          className="inline-flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Copy aria-hidden="true" className="mr-1.5 h-4 w-4" />
+          {copiedAllLinks ? "Links copied" : "Copy result links"}
         </button>
       </div>
       <div className="mt-4 space-y-3">

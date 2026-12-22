@@ -184,5 +184,33 @@ export const SQL_CHAPTERS: Chapter[] = [
       }
     }
   ]
+}),
+  createChapter({
+  "id": "sql-ctes",
+  "title": "SQL Common Table Expressions",
+  "section": "SQL Tutorial",
+  "summary": "Break complex queries into readable named steps with common table expressions.",
+  "sections": [
+    {
+      "heading": "Naming intermediate result sets",
+      "description": [
+        "A WITH clause defines one or more temporary named result sets that the main query can reference.",
+        "CTEs make long reports easier to read and let later steps reuse calculations without repeating subqueries.",
+        "Recursive CTEs reference themselves to walk hierarchies such as categories or org charts."
+      ],
+      "code": "WITH lesson_totals AS (\n  SELECT language_id, COUNT(*) AS lessons\n  FROM lessons\n  GROUP BY language_id\n),\nranked AS (\n  SELECT\n    language_id,\n    lessons,\n    RANK() OVER (ORDER BY lessons DESC) AS lesson_rank\n  FROM lesson_totals\n)\nSELECT language_id, lessons, lesson_rank\nFROM ranked\nWHERE lesson_rank <= 3\nORDER BY lesson_rank;",
+      "output": "language_id | lessons | lesson_rank\n------------+---------+------------\n1           |      15 |          1\n2           |       9 |          2\n3           |       7 |          3",
+      "notes": [
+        "CTEs are usually scoped to the statement that defines them and can reference earlier CTEs in the same WITH clause.",
+        "Check the query plan before assuming a CTE is faster; readability is the main reason to reach for one."
+      ],
+      "exercise": {
+        "question": "Which keyword starts a common table expression in SQL?",
+        "codeSnippet": "___ recent AS (SELECT * FROM attempts) SELECT * FROM recent;",
+        "correctAnswer": "WITH",
+        "hint": "It begins the CTE before the main query."
+      }
+    }
+  ]
 })
 ];
