@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Clock3, Trash2 } from "lucide-react";
+import { ArrowRight, Clock3, Copy, Trash2 } from "lucide-react";
 import { useLearningState } from "@/components/LearningStateProvider";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
@@ -10,6 +10,7 @@ import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 export default function RecentlyViewedLessons() {
   const { clearRecentChapters, hasLoaded, recentChapters } = useLearningState();
   const [showAll, setShowAll] = useState(false);
+  const [copiedLinks, setCopiedLinks] = useState(false);
 
   if (!hasLoaded || recentChapters.length === 0) {
     return null;
@@ -34,6 +35,27 @@ export default function RecentlyViewedLessons() {
   }
 
   const visibleLessons = showAll ? lessons : lessons.slice(0, 6);
+
+  async function handleCopyLinks() {
+    const text = lessons
+      .map(
+        ({ chapter, href, language }) =>
+          chapter.title +
+          " (" +
+          language.name +
+          ") - " +
+          window.location.origin +
+          href,
+      )
+      .join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedLinks(true);
+      window.setTimeout(() => setCopiedLinks(false), 2000);
+    } catch {
+      setCopiedLinks(false);
+    }
+  }
 
   function handleClearHistory() {
     if (!window.confirm("Clear your recently viewed lesson history?")) {
@@ -63,6 +85,14 @@ export default function RecentlyViewedLessons() {
               Recently viewed lessons
             </h2>
           </div>
+          <button
+            type="button"
+            onClick={() => void handleCopyLinks()}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+          >
+            <Copy aria-hidden="true" className="h-4 w-4" />
+            {copiedLinks ? "Links copied" : "Copy links"}
+          </button>
           <button
             type="button"
             onClick={handleClearHistory}
