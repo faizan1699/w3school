@@ -17,6 +17,7 @@ export interface CodePlaygroundHeaderDto {
   copied: boolean;
   onViewModeChange: (mode: CodePlaygroundViewMode) => void;
   onCopy: () => void;
+  onDownload: () => void;
   onReset: () => void;
 }
 
