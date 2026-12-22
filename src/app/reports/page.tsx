@@ -9,6 +9,7 @@ import {
   ClipboardList,
   Copy,
   FileSpreadsheet,
+  RotateCcw,
   Trophy,
 } from "lucide-react";
 import { useLearningState } from "@/components/LearningStateProvider";
@@ -79,6 +80,11 @@ export default function ReportsPage() {
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "highest" | "lowest">("newest");
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const hasFilters =
+    languageFilter !== "all" ||
+    statusFilter !== "all" ||
+    dateRange !== "all" ||
+    sortBy !== "newest";
 
   const totalLessons = AVAILABLE_LANGUAGES.reduce(
     (total, language) =>
@@ -525,6 +531,21 @@ export default function ReportsPage() {
                     <option value="lowest">Lowest score</option>
                   </select>
                 </label>
+                {hasFilters ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLanguageFilter("all");
+                      setStatusFilter("all");
+                      setDateRange("all");
+                      setSortBy("newest");
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700"
+                  >
+                    <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
+                    Reset filters
+                  </button>
+                ) : null}
                 <span className="ml-auto text-xs font-semibold text-slate-500" aria-live="polite">
                   Showing {Math.min(filteredAttempts.length, 10)} of {filteredAttempts.length} matching
                 </span>
