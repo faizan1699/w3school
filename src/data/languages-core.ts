@@ -207,7 +207,7 @@ export const CORE_LANGUAGES: LanguageInfo[] = [
     status: "completed",
     badge: "Guide Live",
     defaultChapter: "kotlin-intro",
-    chaptersCount: 6,
+    chaptersCount: 7,
   },
   {
     id: "swift",
@@ -220,6 +220,6 @@ export const CORE_LANGUAGES: LanguageInfo[] = [
     status: "completed",
     badge: "Guide Live",
     defaultChapter: "swift-intro",
-    chaptersCount: 6,
+    chaptersCount: 7,
   },
 ];

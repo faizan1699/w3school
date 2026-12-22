@@ -132,5 +132,33 @@ export const MONGODB_CHAPTERS = createChapters([
         }
       }
     ]
-  }
+  },
+  {
+  "id": "mongodb-security",
+  "title": "MongoDB Security & Authentication",
+  "section": "MongoDB Tutorial",
+  "summary": "Protect MongoDB deployments with authentication, least-privilege roles, and secure network settings.",
+  "sections": [
+    {
+      "heading": "Users, roles, and least privilege",
+      "description": [
+        "Enable authorization in mongod.conf and create separate database users instead of sharing an administrative account.",
+        "Role-based access control grants only the actions each application needs, such as read access to specific collections.",
+        "Use passwordPrompt() when creating users interactively so passwords do not remain in shell history."
+      ],
+      "code": "use admin\n\ndb.createUser({\n  user: \"reporting\",\n  pwd: passwordPrompt(),\n  roles: [\n    { role: \"read\", db: \"school\" },\n    { role: \"read\", db: \"analytics\" }\n  ]\n})\n\nuse school\n\ndb.createRole({\n  role: \"lessonReader\",\n  privileges: [\n    {\n      resource: { db: \"school\", collection: \"lessons\" },\n      actions: [\"find\"]\n    }\n  ],\n  roles: []\n})",
+      "output": "Creates a reporting user with read access and a custom least-privilege role limited to find on the lessons collection.",
+      "notes": [
+        "Combine authentication and authorization with TLS, restricted network bindings, and regular backups.",
+        "Audit roles periodically and remove unused users or overly broad wildcard permissions."
+      ],
+      "exercise": {
+        "question": "Which MongoDB command creates a user with roles?",
+        "codeSnippet": "db.___({ user: \"reporting\", pwd: passwordPrompt(), roles: [] })",
+        "correctAnswer": "createUser",
+        "hint": "It is a method on db in the admin database."
+      }
+    }
+  ]
+}
 ]);

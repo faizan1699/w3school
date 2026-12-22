@@ -238,5 +238,33 @@ print(learner.describe())`,
       }
     }
   ]
+}),
+  createChapter({
+  "id": "swift-concurrency",
+  "title": "Swift Concurrency with async/await",
+  "section": "Swift Tutorial",
+  "summary": "Run asynchronous Swift work with async functions, tasks, and structured concurrency.",
+  "sections": [
+    {
+      "heading": "Suspending work without blocking threads",
+      "description": [
+        "An async function can pause at an await expression while the system runs other work, then resume when the result is ready.",
+        "A Task starts asynchronous work from synchronous code, while async let creates child tasks that run concurrently.",
+        "Use the MainActor when updating user interface state from asynchronous code so updates happen on the main thread."
+      ],
+      "code": "import Foundation\n\nfunc loadLesson(name: String) async -> String {\n    try? await Task.sleep(nanoseconds: 10_000_000)\n    return \"Loaded \\(name)\"\n}\n\nTask {\n    async let first = loadLesson(name: \"Async\")\n    async let second = loadLesson(name: \"Await\")\n    let results = await [first, second]\n    print(results)\n}",
+      "output": "[\"Loaded Async\", \"Loaded Await\"]",
+      "notes": [
+        "Structured concurrency keeps child tasks tied to their parent scope so cancellation propagates predictably.",
+        "Avoid blocking primitives such as semaphores inside async functions; use await and task groups instead."
+      ],
+      "exercise": {
+        "question": "Which keyword marks a function as asynchronous in Swift?",
+        "codeSnippet": "func loadLesson() ___ -> String { ... }",
+        "correctAnswer": "async",
+        "hint": "It appears before the return arrow."
+      }
+    }
+  ]
 })
 ];

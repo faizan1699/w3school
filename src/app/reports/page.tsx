@@ -79,6 +79,7 @@ export default function ReportsPage() {
   const [dateRange, setDateRange] = useState<"all" | "7" | "30" | "90">("all");
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "highest" | "lowest">("newest");
   const [copiedSummary, setCopiedSummary] = useState(false);
+  const [copiedFilteredSummary, setCopiedFilteredSummary] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const hasFilters =
     languageFilter !== "all" ||
@@ -214,6 +215,45 @@ export default function ReportsPage() {
       window.setTimeout(() => setCopiedSummary(false), 2000);
     } catch {
       setCopiedSummary(false);
+    }
+  }
+
+  async function handleCopyFilteredSummary() {
+    if (filteredAttempts.length === 0) {
+      return;
+    }
+    const filteredPassed = filteredAttempts.filter(
+      (attempt) => attempt.passed,
+    ).length;
+    const filteredBest = filteredAttempts.reduce(
+      (best, attempt) => Math.max(best, attempt.score),
+      0,
+    );
+    const filteredAverage = Math.round(
+      filteredAttempts.reduce((total, attempt) => total + attempt.score, 0) /
+        filteredAttempts.length,
+    );
+    const filteredPassRate = Math.round(
+      (filteredPassed / filteredAttempts.length) * 100,
+    );
+    const summary =
+      "Filtered W3Schools report: " +
+      filteredAttempts.length +
+      " quiz attempts, " +
+      filteredPassed +
+      " passed, pass rate " +
+      filteredPassRate +
+      "%, best score " +
+      filteredBest +
+      "%, average score " +
+      filteredAverage +
+      "%.";
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopiedFilteredSummary(true);
+      window.setTimeout(() => setCopiedFilteredSummary(false), 2000);
+    } catch {
+      setCopiedFilteredSummary(false);
     }
   }
 
@@ -471,6 +511,15 @@ export default function ReportsPage() {
               >
                 <Copy aria-hidden="true" className="h-3.5 w-3.5" />
                 {copiedSummary ? "Copied" : "Copy summary"}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleCopyFilteredSummary()}
+                disabled={filteredAttempts.length === 0}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+                {copiedFilteredSummary ? "Filtered copied" : "Copy filtered summary"}
               </button>
             </div>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Copy, Database, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
+import { Copy, Database, Download, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 import { clearOfflineCaches, getOfflineCacheInfo } from "@/lib/offline-cache";
 
 function formatBytes(bytes: number): string {
@@ -115,6 +115,43 @@ export default function OfflineManager() {
     }
   };
 
+  const exportReport = async () => {
+    let persisted: boolean | null = null;
+    try {
+      persisted = (await navigator.storage?.persisted?.()) ?? null;
+    } catch {
+      persisted = null;
+    }
+    const report = {
+      generatedAt: new Date().toISOString(),
+      lastRefreshed,
+      cacheCount: cacheInfo.count,
+      cacheNames: cacheInfo.names,
+      storage: storageEstimate
+        ? {
+            usageBytes: storageEstimate.usage,
+            quotaBytes: storageEstimate.quota,
+          }
+        : null,
+      persistentStorage: persisted,
+    };
+    const blob = new Blob([JSON.stringify(report, null, 2)], {
+      type: "application/json;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download =
+      "w3school-offline-report-" +
+      new Date().toISOString().slice(0, 10) +
+      ".json";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+    setPersistMessage("Offline report downloaded.");
+  };
+
   const clear = async () => {
     setBusy(true);
     try {
@@ -212,6 +249,14 @@ export default function OfflineManager() {
         >
           <Copy aria-hidden="true" className="h-3.5 w-3.5" />
           Copy summary
+        </button>
+        <button
+          type="button"
+          onClick={() => void exportReport()}
+          className="inline-flex items-center gap-2 rounded-2xl border border-white/70 bg-white/80 px-3 py-2 text-xs font-bold text-slate-700 shadow-sm backdrop-blur transition hover:border-emerald-300 hover:text-emerald-700"
+        >
+          <Download aria-hidden="true" className="h-3.5 w-3.5" />
+          Download report
         </button>
         <button
           type="button"
