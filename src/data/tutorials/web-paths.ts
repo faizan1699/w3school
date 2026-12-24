@@ -339,5 +339,53 @@ export const NODE_CHAPTERS = createChapters([
         }
       }
     ]
+  },
+  {
+    "id": "react-testing",
+    "title": "React Testing with Testing Library",
+    "section": "React Tutorial",
+    "summary": "Test React components through the user's perspective with Vitest, React Testing Library, and accessible queries.",
+    "sections": [
+      {
+        "heading": "Querying elements like a user",
+        "description": [
+          "React Testing Library renders a component into a simulated DOM and encourages queries by role, label, or visible text instead of implementation details.",
+          "Use screen.getByRole(\"button\", { name: /save/i }) to find controls as assistive technology would.",
+          "The user-event package simulates real browser interactions such as typing and clicking, including focus and event order."
+        ],
+        "code": "// LessonForm.test.tsx\nimport { render, screen } from \"@testing-library/react\";\nimport userEvent from \"@testing-library/user-event\";\nimport { expect, test, vi } from \"vitest\";\nimport LessonForm from \"./LessonForm\";\n\ntest(\"shows a validation message for an empty title\", async () => {\n  const user = userEvent.setup();\n  render(<LessonForm onSubmit={vi.fn()} />);\n\n  await user.click(screen.getByRole(\"button\", { name: /save/i }));\n\n  expect(screen.getByRole(\"alert\")).toHaveTextContent(\n    \"Enter a lesson title.\",\n  );\n});",
+        "output": "Vitest runs the test and confirms an alert appears when the empty form is submitted.",
+        "notes": [
+          "Prefer accessible queries such as getByRole and getByLabelText; they verify that the UI is usable with assistive technology too.",
+          "Use findBy* queries when an element appears asynchronously and getBy* for elements that should already exist."
+        ],
+        "exercise": {
+          "question": "Which Testing Library query waits for an element that appears asynchronously?",
+          "codeSnippet": "const message = await screen.___(\"alert\");",
+          "correctAnswer": "findByRole",
+          "hint": "Its prefix indicates a promise-based query."
+        }
+      },
+      {
+        "heading": "Testing async UI and user behavior",
+        "description": [
+          "Mock network boundaries such as fetch instead of mocking child components, then assert the loading, success, and error states users see.",
+          "Use waitFor or findBy queries for asynchronous updates, and verify that disabled or hidden controls behave correctly during pending requests.",
+          "Testing Library cleans up rendered components automatically when your test setup registers afterEach(cleanup)."
+        ],
+        "code": "test(\"shows loaded lessons from the API\", async () => {\n  vi.stubGlobal(\n    \"fetch\",\n    vi.fn().mockResolvedValue({\n      ok: true,\n      json: async () => [{ id: \"react-testing\", title: \"React Testing\" }],\n    }),\n  );\n\n  render(<LessonList />);\n\n  expect(screen.getByText(/loading/i)).toBeInTheDocument();\n  expect(await screen.findByText(\"React Testing\")).toBeInTheDocument();\n  expect(fetch).toHaveBeenCalledWith(\"/api/lessons\");\n});",
+        "output": "The test checks the loading state, waits for the mocked response to render, and verifies the request URL.",
+        "notes": [
+          "Reset mocks between tests with vi.restoreAllMocks or vi.resetAllMocks so call history does not leak.",
+          "Test what the user can observe rather than internal state; refactoring component internals should not break good tests."
+        ],
+        "exercise": {
+          "question": "Which Vitest helper replaces a global such as fetch for a test?",
+          "codeSnippet": "vi.___(\"fetch\", vi.fn());",
+          "correctAnswer": "stubGlobal",
+          "hint": "It installs a temporary global value for the test."
+        }
+      }
+    ]
   }
 ]);
