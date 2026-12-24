@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Download } from "lucide-react";
 import { useCopy } from "@/hooks/useCopy";
 import type { CodeDiagnosticDto } from "@/dto/code.dto";
 import type { CodeResultPanelDto } from "@/dto/code-playground.dto";
@@ -27,6 +27,23 @@ export default function CodeResultPanel({
     (diagnostic) => diagnostic.severity === "error",
   );
 
+  function downloadOutput() {
+    if (!result.output) {
+      return;
+    }
+    const blob = new Blob([result.output], {
+      type: "text/plain;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "playground-output.txt";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div
       className="border-t border-[#282a35] bg-[#15202b] p-4 font-mono text-xs"
@@ -39,26 +56,38 @@ export default function CodeResultPanel({
             Console / Result Output
           </span>
         </div>
-        {result.output ? (
-          <button
-            type="button"
-            onClick={() => void copy(result.output)}
-            className="inline-flex items-center gap-1 rounded-full border border-gray-600 bg-gray-800/60 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gray-200 transition hover:border-emerald-500 hover:text-emerald-300"
-          >
-            {copied ? (
-              <Check className="h-3 w-3 text-emerald-400" />
-            ) : (
-              <Copy className="h-3 w-3" />
-            )}
-            {copied ? "Copied" : "Copy output"}
-          </button>
-        ) : null}
-        {hasErrors ? (
-          <span className="inline-flex items-center gap-1 rounded-full border border-rose-400/30 bg-rose-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-rose-200">
-            <XCircle className="h-3 w-3" />
-            Fix errors below
-          </span>
-        ) : null}
+        <div className="flex flex-wrap items-center gap-2">
+          {result.output ? (
+            <>
+              <button
+                type="button"
+                onClick={() => void copy(result.output)}
+                className="inline-flex items-center gap-1 rounded-full border border-gray-600 bg-gray-800/60 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gray-200 transition hover:border-emerald-500 hover:text-emerald-300"
+              >
+                {copied ? (
+                  <Check className="h-3 w-3 text-emerald-400" />
+                ) : (
+                  <Copy className="h-3 w-3" />
+                )}
+                {copied ? "Copied" : "Copy output"}
+              </button>
+              <button
+                type="button"
+                onClick={downloadOutput}
+                className="inline-flex items-center gap-1 rounded-full border border-gray-600 bg-gray-800/60 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gray-200 transition hover:border-emerald-500 hover:text-emerald-300"
+              >
+                <Download className="h-3 w-3" />
+                Download output
+              </button>
+            </>
+          ) : null}
+          {hasErrors ? (
+            <span className="inline-flex items-center gap-1 rounded-full border border-rose-400/30 bg-rose-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-rose-200">
+              <XCircle className="h-3 w-3" />
+              Fix errors below
+            </span>
+          ) : null}
+        </div>
       </div>
 
       {result.diagnostics.length > 0 ? (
