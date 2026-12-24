@@ -202,6 +202,38 @@ export default function ProgressPage() {
     }
   };
 
+  const handleCopyCompleted = async () => {
+    const chapterLookup = new Map<
+      string,
+      { language: string; title: string }
+    >();
+    for (const language of AVAILABLE_LANGUAGES) {
+      for (const chapter of TUTORIALS_BY_LANGUAGE[language.slug] ?? []) {
+        chapterLookup.set(chapter.slug, {
+          language: language.name,
+          title: chapter.title,
+        });
+      }
+    }
+    const lines = [...completedChapters]
+      .map((slug) => {
+        const chapter = chapterLookup.get(slug);
+        return chapter ? chapter.language + " - " + chapter.title : null;
+      })
+      .filter((line): line is string => Boolean(line))
+      .sort((left, right) => left.localeCompare(right));
+    if (lines.length === 0) {
+      setDataMessage("Complete a lesson to copy your completed lesson list.");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      setDataMessage("Completed lessons copied to your clipboard.");
+    } catch {
+      setDataMessage("Completed lessons could not be copied from this browser.");
+    }
+  };
+
   const handleImport = async (file: File) => {
     try {
       const count = importLearningData(await file.text());
@@ -281,7 +313,7 @@ export default function ProgressPage() {
             </span>
           </div>
         )}
-        <div className="mt-5">
+        <div className="mt-5 flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => void handleCopySummary()}
@@ -289,6 +321,15 @@ export default function ProgressPage() {
           >
             <Copy aria-hidden="true" className="h-3.5 w-3.5" />
             Copy summary
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleCopyCompleted()}
+            disabled={!hasLoaded || completedCount === 0}
+            className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+            Copy completed lessons
           </button>
         </div>
       </header>
