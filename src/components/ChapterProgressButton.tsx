@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Bookmark, CheckCircle2, Link2, Share2 } from "lucide-react";
+import { Bookmark, CheckCircle2, Link2, Printer, Share2 } from "lucide-react";
 import { useLearningState } from "@/components/LearningStateProvider";
 
 export default function ChapterProgressButton({
@@ -104,6 +104,14 @@ export default function ChapterProgressButton({
       >
         <Share2 className="h-4 w-4" />
         {sharedLesson ? "Shared" : "Share"}
+      </button>
+      <button
+        type="button"
+        onClick={() => window.print()}
+        className="inline-flex items-center gap-2 rounded-2xl border border-white/70 bg-white/80 px-4 py-2 text-sm font-semibold text-slate-700 shadow-[0_10px_24px_-16px_rgba(15,23,42,0.3)] backdrop-blur transition hover:border-emerald-400 hover:text-emerald-700"
+      >
+        <Printer className="h-4 w-4" />
+        Print lesson
       </button>
     </div>
   );
