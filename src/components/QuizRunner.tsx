@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowRight, Award, CheckCircle2, CircleHelp, Copy, Download, Share2 } from "lucide-react";
+import { ArrowRight, Award, CheckCircle2, CircleHelp, Copy, Download, Printer, Share2 } from "lucide-react";
 import { getLearnerId } from "@/lib/learner-id";
 import QuizQuestionNavigator from "@/components/QuizQuestionNavigator";
 import {
@@ -498,6 +498,14 @@ export default function QuizRunner({
                   >
                     <Download className="h-4 w-4" />
                     Download result
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-slate-400"
+                  >
+                    <Printer className="h-4 w-4" />
+                    Print result
                   </button>
                   <button
                     type="button"
