@@ -263,5 +263,53 @@ export const GO_CHAPTERS: Chapter[] = [
       }
     }
   ]
-})
+}),
+  createChapter(  {
+    "id": "go-http-services",
+    "title": "Go HTTP Services with net/http",
+    "section": "Go Tutorial",
+    "summary": "Build JSON HTTP endpoints with routing, handlers, middleware, and graceful shutdown using Go's standard library.",
+    "sections": [
+      {
+        "heading": "Handlers, routes, and JSON",
+        "description": [
+          "http.HandleFunc registers a handler for a pattern; the Go 1.22 ServeMux supports method and path patterns such as \"GET /api/lessons/{id}\".",
+          "Set Content-Type before writing the body, encode responses with json.NewEncoder, and return appropriate status codes.",
+          "Read path parameters with r.PathValue and validate user input before using it."
+        ],
+        "code": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"log\"\n\t\"net/http\"\n)\n\ntype Lesson struct {\n\tID    string `json:\"id\"`\n\tTitle string `json:\"title\"`\n}\n\nfunc lessonHandler(w http.ResponseWriter, r *http.Request) {\n\tid := r.PathValue(\"id\")\n\tw.Header().Set(\"Content-Type\", \"application/json\")\n\tjson.NewEncoder(w).Encode(Lesson{ID: id, Title: \"Go HTTP Services\"})\n}\n\nfunc main() {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /api/lessons/{id}\", lessonHandler)\n\tif err := http.ListenAndServe(\":8080\", mux); err != nil {\n\t\tlog.Fatal(err)\n\t}\n}",
+        "output": "GET /api/lessons/go-http returns {\"id\":\"go-http\",\"title\":\"Go HTTP Services\"}.",
+        "notes": [
+          "Always set headers before calling WriteHeader or Write; once body bytes are sent, headers cannot change.",
+          "Return only fields that clients should see and use response DTOs instead of exposing internal structs."
+        ],
+        "exercise": {
+          "question": "Which method reads a named path parameter from a Go 1.22 request?",
+          "codeSnippet": "id := r.___(\"id\")",
+          "correctAnswer": "PathValue",
+          "hint": "The name combines Path and Value."
+        }
+      },
+      {
+        "heading": "Middleware and graceful shutdown",
+        "description": [
+          "A middleware wraps an http.Handler, runs logic before and after ServeHTTP, and can add headers, logging, or authentication.",
+          "Use http.Server fields such as ReadHeaderTimeout and WriteTimeout to protect services from slow clients.",
+          "Listen with server.ListenAndServe in a goroutine, wait for SIGINT or SIGTERM, then call server.Shutdown with a timeout context to drain requests."
+        ],
+        "code": "package main\n\nimport (\n\t\"context\"\n\t\"log\"\n\t\"net/http\"\n\t\"os\"\n\t\"os/signal\"\n\t\"syscall\"\n\t\"time\"\n)\n\nfunc withRequestLog(next http.Handler) http.Handler {\n\treturn http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {\n\t\tstart := time.Now()\n\t\tnext.ServeHTTP(w, r)\n\t\tlog.Printf(\"%s %s %s\", r.Method, r.URL.Path, time.Since(start))\n\t})\n}\n\nfunc main() {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /healthz\", func(w http.ResponseWriter, r *http.Request) {\n\t\tw.Write([]byte(\"ok\"))\n\t})\n\tserver := &http.Server{\n\t\tAddr:              \":8080\",\n\t\tHandler:           withRequestLog(mux),\n\t\tReadHeaderTimeout: 5 * time.Second,\n\t}\n\tgo func() {\n\t\tif err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {\n\t\t\tlog.Printf(\"server error: %v\", err)\n\t\t}\n\t}()\n\tstop := make(chan os.Signal, 1)\n\tsignal.Notify(stop, syscall.SIGINT, syscall.SIGTERM)\n\t<-stop\n\tctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)\n\tdefer cancel()\n\tif err := server.Shutdown(ctx); err != nil {\n\t\tlog.Fatal(err)\n\t}\n}",
+        "output": "Requests log method, path, and duration; on SIGINT the server stops accepting connections and gives active requests up to 10 seconds to finish.",
+        "notes": [
+          "Middleware should call next.ServeHTTP exactly once unless it intentionally short-circuits the request.",
+          "Graceful shutdown matters during deployments so in-flight requests are not abruptly terminated."
+        ],
+        "exercise": {
+          "question": "Which http.Server method drains active requests after shutdown begins?",
+          "codeSnippet": "if err := server.___(ctx); err != nil { ... }",
+          "correctAnswer": "Shutdown",
+          "hint": "It is the opposite of starting the server."
+        }
+      }
+    ]
+  })
 ];
