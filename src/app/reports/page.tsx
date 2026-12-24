@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Copy,
+  Download,
   FileSpreadsheet,
   RotateCcw,
   Trophy,
@@ -287,6 +288,41 @@ export default function ReportsPage() {
     URL.revokeObjectURL(url);
   }
 
+  function handleExportJson() {
+    if (sortedAttempts.length === 0) {
+      return;
+    }
+    const attempts = sortedAttempts.map((attempt) => {
+      const language = AVAILABLE_LANGUAGES.find(
+        (item) => item.slug === attempt.language,
+      );
+      return {
+        language: language?.name ?? attempt.language,
+        score: attempt.score,
+        passed: attempt.passed,
+        correctCount: attempt.correctCount,
+        totalQuestions: attempt.totalQuestions,
+        attemptedAt: attempt.attemptedAt,
+      };
+    });
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      attempts,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download =
+      "w3school-quiz-reports-filtered-" +
+      new Date().toISOString().slice(0, 10) +
+      ".json";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <main className="min-h-screen bg-gradient-to-br from-emerald-50/50 via-white to-sky-50/50">
       <section className="bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 px-4 py-10 text-white sm:py-14">
@@ -503,6 +539,15 @@ export default function ReportsPage() {
               >
                 <FileSpreadsheet aria-hidden="true" className="h-3.5 w-3.5" />
                 Export filtered CSV
+              </button>
+              <button
+                type="button"
+                onClick={handleExportJson}
+                disabled={sortedAttempts.length === 0}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <Download aria-hidden="true" className="h-3.5 w-3.5" />
+                Export filtered JSON
               </button>
               <button
                 type="button"

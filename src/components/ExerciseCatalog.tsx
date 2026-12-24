@@ -21,6 +21,7 @@ export default function ExerciseCatalog({ languages }: { languages: ExercisePath
   const [level, setLevel] = useState("all");
   const [sortBy, setSortBy] = useState<"name" | "level">("name");
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+  const [copiedAllLinks, setCopiedAllLinks] = useState(false);
   const normalizedQuery = query.trim().toLowerCase();
   const levels = Array.from(
     new Set(languages.map((language) => language.level).filter(Boolean)),
@@ -74,6 +75,29 @@ export default function ExerciseCatalog({ languages }: { languages: ExercisePath
     }
   }
 
+  async function copyFilteredQuizLinks() {
+    if (sorted.length === 0) {
+      return;
+    }
+    const text = sorted
+      .map(
+        (language) =>
+          language.name +
+          " - " +
+          window.location.origin +
+          "/quizzes/" +
+          language.slug,
+      )
+      .join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedAllLinks(true);
+      window.setTimeout(() => setCopiedAllLinks(false), 2000);
+    } catch {
+      setCopiedAllLinks(false);
+    }
+  }
+
   return (
     <div>
       <div className="flex flex-col gap-3 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center">
@@ -120,6 +144,15 @@ export default function ExerciseCatalog({ languages }: { languages: ExercisePath
         >
           <Shuffle aria-hidden="true" className="h-3.5 w-3.5" />
           Random quiz
+        </button>
+        <button
+          type="button"
+          onClick={() => void copyFilteredQuizLinks()}
+          disabled={sorted.length === 0}
+          className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-slate-200 px-3 py-2.5 text-xs font-bold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+          {copiedAllLinks ? "Links copied" : "Copy result links"}
         </button>
         {hasFilters ? (
           <button

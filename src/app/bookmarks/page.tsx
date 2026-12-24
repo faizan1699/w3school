@@ -16,6 +16,7 @@ export default function BookmarksPage() {
   const [sortBy, setSortBy] = useState<"language" | "title">("language");
   const [languageFilter, setLanguageFilter] = useState("all");
   const [copiedLinks, setCopiedLinks] = useState(false);
+  const [copiedTitles, setCopiedTitles] = useState(false);
   const [copiedSummary, setCopiedSummary] = useState(false);
   const normalizedQuery = query.trim().toLowerCase();
   const hasFilters =
@@ -73,6 +74,22 @@ export default function BookmarksPage() {
       window.setTimeout(() => setCopiedLinks(false), 2000);
     } catch {
       setCopiedLinks(false);
+    }
+  }
+
+  async function handleCopyTitles() {
+    if (orderedLessons.length === 0) {
+      return;
+    }
+    const text = orderedLessons
+      .map(({ chapter, language }) => chapter.title + " (" + language.name + ")")
+      .join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedTitles(true);
+      window.setTimeout(() => setCopiedTitles(false), 2000);
+    } catch {
+      setCopiedTitles(false);
     }
   }
 
@@ -274,6 +291,15 @@ export default function BookmarksPage() {
             >
               <Copy aria-hidden="true" className="h-3.5 w-3.5" />
               {copiedLinks ? "Links copied" : "Copy links"}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleCopyTitles()}
+              disabled={visibleLessons.length === 0}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+              {copiedTitles ? "Titles copied" : "Copy titles"}
             </button>
           </div>
         </div>
