@@ -268,5 +268,53 @@ export const JAVASCRIPT_CHAPTERS: Chapter[] = [
       }
     }
   ]
-})
+}),
+  createChapter(  {
+    "id": "js-error-handling",
+    "title": "JavaScript Error Handling",
+    "section": "JavaScript Tutorial",
+    "summary": "Handle failures predictably with throw, try/catch/finally, custom errors, and async error handling.",
+    "sections": [
+      {
+        "heading": "Catching and throwing errors",
+        "description": [
+          "Use throw new Error(\"message\") to signal a failure; built-in types include TypeError, RangeError, and SyntaxError.",
+          "try/catch/finally lets you recover from errors and run cleanup code. The caught value is unknown, so narrow it before reading properties.",
+          "Re-throw unexpected errors instead of hiding them, and avoid empty catch blocks."
+        ],
+        "code": "function parseLimit(value) {\n  const limit = Number(value);\n  if (!Number.isFinite(limit) || limit < 1) {\n    throw new RangeError(\"limit must be a positive number\");\n  }\n  return limit;\n}\n\ntry {\n  console.log(parseLimit(\"10\"));\n  console.log(parseLimit(\"0\"));\n} catch (error) {\n  if (error instanceof RangeError) {\n    console.log(\"Invalid limit:\", error.message);\n  } else {\n    throw error;\n  }\n} finally {\n  console.log(\"Done checking limits\");\n}",
+        "output": "10\nInvalid limit: limit must be a positive number\nDone checking limits",
+        "notes": [
+          "error instanceof Error is safer than assuming the caught value has a message property.",
+          "Do not use exceptions for ordinary control flow; validate expected inputs directly when a simple branch will do."
+        ],
+        "exercise": {
+          "question": "Which operator checks whether a caught value was created by a specific error class?",
+          "codeSnippet": "if (error ___ RangeError) { ... }",
+          "correctAnswer": "instanceof",
+          "hint": "It checks the prototype chain of an object."
+        }
+      },
+      {
+        "heading": "Custom errors and async failures",
+        "description": [
+          "Extend Error to create domain-specific errors such as ValidationError, and set this.name to keep stack traces readable.",
+          "Async functions reject their returned promise when they throw, so callers use try/catch around await or a .catch() handler.",
+          "Promise.all rejects as soon as one input rejects, while Promise.allSettled waits for every result and reports each status."
+        ],
+        "code": "class ValidationError extends Error {\n  constructor(field) {\n    super(\"Invalid field: \" + field);\n    this.name = \"ValidationError\";\n    this.field = field;\n  }\n}\n\nasync function save(user) {\n  if (!user.email) {\n    throw new ValidationError(\"email\");\n  }\n  return { saved: true };\n}\n\nconst results = await Promise.allSettled([\n  save({ email: \"ada@example.com\" }),\n  save({ email: \"\" }),\n]);\n\nconsole.log(results.map((item) => item.status));\ntry {\n  await save({ email: \"\" });\n} catch (error) {\n  console.log(error.name + \" -> \" + error.field);\n}",
+        "output": "[ 'fulfilled', 'rejected' ]\nValidationError -> email",
+        "notes": [
+          "Custom error classes make it easier to distinguish expected domain failures from programming bugs in catch blocks.",
+          "When running work in parallel, allSettled is useful when one failed request should not discard successful results."
+        ],
+        "exercise": {
+          "question": "Which Promise helper waits for all promises and returns fulfilled or rejected status objects?",
+          "codeSnippet": "const results = await Promise.___([first(), second()]);",
+          "correctAnswer": "allSettled",
+          "hint": "Its name emphasizes that every promise settles."
+        }
+      }
+    ]
+  })
 ];
