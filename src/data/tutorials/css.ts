@@ -213,5 +213,53 @@ export const CSS_CHAPTERS: Chapter[] = [
       }
     }
   ]
-})
+}),
+  createChapter(  {
+    "id": "css-responsive-design",
+    "title": "CSS Responsive Design & Media Queries",
+    "section": "CSS Tutorial",
+    "summary": "Build layouts that adapt across screen sizes with fluid sizing, media queries, and responsive images.",
+    "sections": [
+      {
+        "heading": "Media queries and breakpoints",
+        "description": [
+          "A media query applies rules only when conditions match, such as min-width: 48rem or prefers-color-scheme: dark.",
+          "Start with mobile-first base styles and add min-width queries as space becomes available; breakpoints should follow content needs rather than specific devices.",
+          "Use clamp() and relative units for type and spacing so values scale smoothly between bounds."
+        ],
+        "code": ".cards {\n  display: grid;\n  gap: 1rem;\n  grid-template-columns: 1fr;\n}\n\nh1 {\n  font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem);\n}\n\n@media (min-width: 48rem) {\n  .cards {\n    grid-template-columns: repeat(2, 1fr);\n  }\n}\n\n@media (min-width: 64rem) {\n  .cards {\n    grid-template-columns: repeat(3, 1fr);\n  }\n}",
+        "output": "Cards stack on small screens, become two columns at 48rem, and three columns at 64rem while the heading scales fluidly.",
+        "notes": [
+          "Write media queries near the component or section they modify so responsive overrides are easy to find.",
+          "Prefer modern range syntax such as (width <= 30rem) when all target browsers support it."
+        ],
+        "exercise": {
+          "question": "Which media query feature matches when the viewport is at least 48rem wide?",
+          "codeSnippet": "@media (___: 48rem) { ... }",
+          "correctAnswer": "min-width",
+          "hint": "It sets a lower bound on the viewport width."
+        }
+      },
+      {
+        "heading": "Responsive media and user preferences",
+        "description": [
+          "Set max-width: 100% and height: auto on images so they shrink inside fluid containers without distortion.",
+          "Use srcset and sizes on images or <picture> for art direction so the browser downloads an appropriate asset.",
+          "Respect user preferences with prefers-reduced-motion and prefers-color-scheme, and keep tap targets comfortably large."
+        ],
+        "code": "img {\n  max-width: 100%;\n  height: auto;\n  border-radius: 0.75rem;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  *,\n  *::before,\n  *::after {\n    animation-duration: 0.01ms !important;\n    transition-duration: 0.01ms !important;\n    scroll-behavior: auto !important;\n  }\n}\n\n.button {\n  min-height: 44px;\n  padding: 0.75rem 1.25rem;\n}",
+        "output": "Large images shrink within their container, motion is minimized when requested, and touch targets stay at least 44 pixels tall.",
+        "notes": [
+          "Intrinsic dimensions or aspect-ratio help reserve space for images and prevent layout shift while they load.",
+          "Avoid disabling zoom; accessible responsive design should still allow users to magnify text."
+        ],
+        "exercise": {
+          "question": "Which media feature asks whether the user prefers less animation?",
+          "codeSnippet": "@media (___: reduce) { ... }",
+          "correctAnswer": "prefers-reduced-motion",
+          "hint": "Its name combines prefers with reduced motion."
+        }
+      }
+    ]
+  })
 ];
