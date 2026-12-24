@@ -295,5 +295,53 @@ export const ARTIFICIAL_INTELLIGENCE_CHAPTERS = createChapters([
         }
       }
     ]
+  },
+  {
+    "id": "ai-computer-vision",
+    "title": "AI Computer Vision Basics",
+    "section": "AI Tutorial",
+    "summary": "Understand how computer vision systems classify images, detect objects, and evaluate visual models responsibly.",
+    "sections": [
+      {
+        "heading": "From pixels to features",
+        "description": [
+          "A digital image is a grid of pixels, usually represented as a height x width x channels tensor with values scaled for a model.",
+          "Convolutional layers slide small filters across an image to detect local patterns such as edges, corners, and textures while sharing weights.",
+          "Pooling or strided convolutions reduce spatial resolution so deeper layers capture larger, more abstract structures."
+        ],
+        "code": "import numpy as np\n\n# A tiny 4x4 grayscale image (values 0-255)\nimage = np.array([\n    [0, 0, 255, 255],\n    [0, 0, 255, 255],\n    [255, 255, 0, 0],\n    [255, 255, 0, 0],\n], dtype=np.float32)\n\n# Normalize pixels to 0..1 and add batch + channel dimensions\nbatch = (image / 255.0)[None, :, :, None]\n\n# 2x2 edge detector kernel\nkernel = np.array([\n    [1, -1],\n    [1, -1],\n], dtype=np.float32)\n\nfeature_map = np.zeros((3, 3), dtype=np.float32)\nfor row in range(3):\n    for col in range(3):\n        patch = batch[0, row:row + 2, col:col + 2, 0]\n        feature_map[row, col] = float((patch * kernel).sum())\n\nprint(batch.shape)\nprint(np.round(feature_map, 2).tolist())",
+        "output": "(1, 4, 4, 1)\n[[0.0, -2.0, 0.0], [0.0, 0.0, 0.0], [0.0, 2.0, 0.0]]",
+        "notes": [
+          "Convolution shares one filter across every position, which is far more parameter-efficient than connecting every pixel to every neuron.",
+          "Visualize normalized activations and sample predictions to catch preprocessing mistakes such as wrong channel order or scaling."
+        ],
+        "exercise": {
+          "question": "What operation combines a small filter with each local patch of an image?",
+          "codeSnippet": "activation = (patch * kernel).___()",
+          "correctAnswer": "sum",
+          "hint": "It adds the element-wise products together."
+        }
+      },
+      {
+        "heading": "Detection, evaluation, and responsible use",
+        "description": [
+          "Image classification predicts one label for a whole image, while object detection predicts labels plus bounding boxes and can classify many objects per image.",
+          "Evaluate with precision, recall, and intersection over union (IoU), and inspect per-class performance instead of relying on overall accuracy alone.",
+          "Datasets can encode bias and privacy risks, so document data sources, obtain consent where needed, test across groups, and keep a human review path for high-impact decisions."
+        ],
+        "code": "def iou(box_a, box_b):\n    # Boxes are (x1, y1, x2, y2)\n    x1 = max(box_a[0], box_b[0])\n    y1 = max(box_a[1], box_b[1])\n    x2 = min(box_a[2], box_b[2])\n    y2 = min(box_a[3], box_b[3])\n    intersection = max(0, x2 - x1) * max(0, y2 - y1)\n    area_a = (box_a[2] - box_a[0]) * (box_a[3] - box_a[1])\n    area_b = (box_b[2] - box_b[0]) * (box_b[3] - box_b[1])\n    union = area_a + area_b - intersection\n    return intersection / union if union else 0.0\n\npredicted = (10, 10, 50, 50)\nactual = (20, 20, 60, 60)\nprint(round(iou(predicted, actual), 3))",
+        "output": "0.391",
+        "notes": [
+          "A detection is usually counted as correct only when its predicted class matches and IoU with the ground-truth box exceeds a chosen threshold.",
+          "Report confidence thresholds and class-level metrics so readers understand the tradeoff between missed detections and false alarms."
+        ],
+        "exercise": {
+          "question": "What metric measures the overlap between a predicted box and a ground-truth box?",
+          "codeSnippet": "score = intersection / ___  # overlap ratio",
+          "correctAnswer": "union",
+          "hint": "It is the denominator in the Intersection over ___ metric."
+        }
+      }
+    ]
   }
 ]);
