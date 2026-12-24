@@ -501,5 +501,53 @@ export const PYTHON_CHAPTERS: Chapter[] = [
       }
     }
   ]
-})
+}),
+  createChapter(  {
+    "id": "python-generators",
+    "title": "Python Generators & Iterators",
+    "section": "Python Tutorial",
+    "summary": "Stream large data sets lazily with iterators, generators, and generator expressions.",
+    "sections": [
+      {
+        "heading": "Iterators yield values one at a time",
+        "description": [
+          "An iterable implements __iter__, and an iterator implements __next__, returning one item per call and raising StopIteration when exhausted.",
+          "A for loop calls iter() automatically; calling next() manually shows how the iterator's state advances.",
+          "Generators are functions containing yield that pause and resume, making them ideal for large or even infinite streams."
+        ],
+        "code": "class Countdown:\n    def __init__(self, start):\n        self.current = start\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        if self.current <= 0:\n            raise StopIteration\n        value = self.current\n        self.current -= 1\n        return value\n\nfor number in Countdown(3):\n    print(number)",
+        "output": "3\n2\n1",
+        "notes": [
+          "Keep iterator state on the iterator object, not in module globals, so multiple iterations do not interfere.",
+          "iter(obj) returns the iterator; an object that returns itself from __iter__ is its own iterator."
+        ],
+        "exercise": {
+          "question": "Which exception signals that an iterator has no more values?",
+          "codeSnippet": "def __next__(self):\n    if done:\n        raise ___",
+          "correctAnswer": "StopIteration",
+          "hint": "It is the built-in exception used by for loops to stop iterating."
+        }
+      },
+      {
+        "heading": "Building lazy pipelines with generators",
+        "description": [
+          "A generator function uses yield to produce values lazily; execution pauses at each yield and resumes on the next request.",
+          "Generator expressions look like list comprehensions with parentheses and avoid building an intermediate list.",
+          "Chain generators to filter, transform, and consume data in one pass."
+        ],
+        "code": "def read_numbers(values):\n    for value in values:\n        yield int(value)\n\ndef only_even(numbers):\n    for number in numbers:\n        if number % 2 == 0:\n            yield number\n\nraw = [\"1\", \"2\", \"3\", \"4\", \"6\"]\ntotal = sum(only_even(read_numbers(raw)))\nprint(total)\nprint([n * n for n in (x for x in range(4))])",
+        "output": "12\n[0, 1, 4, 9]",
+        "notes": [
+          "Generators are single-use; recreate the generator if you need to iterate again.",
+          "Use yield from inside a generator to delegate to another iterable."
+        ],
+        "exercise": {
+          "question": "Which keyword turns a function into a generator?",
+          "codeSnippet": "def evens(items):\n    for item in items:\n        if item % 2 == 0:\n            ___ item",
+          "correctAnswer": "yield",
+          "hint": "It pauses the function and emits a value."
+        }
+      }
+    ]
+  })
 ];
