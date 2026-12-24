@@ -132,5 +132,53 @@ export const LLM_ENGINEERING_CHAPTERS = createChapters([
         }
       }
     ]
+  },
+  {
+    "id": "llm-deployment",
+    "title": "LLM Deployment & Serving",
+    "section": "LLM Engineering Tutorial",
+    "summary": "Deploy LLM applications safely with streaming, caching, rate limits, observability, and cost controls.",
+    "sections": [
+      {
+        "heading": "Streaming responses and latency budgets",
+        "description": [
+          "Streaming sends tokens as the model produces them over server-sent events or a chunked HTTP response, improving perceived latency for long answers.",
+          "Separate time-to-first-token from total generation time, and set request timeouts and max token limits so one call cannot monopolize resources.",
+          "In Next.js route handlers, return a ReadableStream response and forward abort signals so client disconnects stop upstream work."
+        ],
+        "code": "export async function POST(request: Request) {\n  const { prompt } = await request.json();\n  const upstream = await fetch(\"https://api.example.com/v1/chat\", {\n    method: \"POST\",\n    headers: {\n      \"Content-Type\": \"application/json\",\n      Authorization: \"Bearer \" + process.env.LLM_API_KEY,\n    },\n    body: JSON.stringify({ prompt, stream: true, max_tokens: 512 }),\n    signal: request.signal,\n  });\n\n  if (!upstream.ok || !upstream.body) {\n    return new Response(\"Upstream model failed\", { status: 502 });\n  }\n\n  return new Response(upstream.body, {\n    headers: {\n      \"Content-Type\": \"text/event-stream\",\n      \"Cache-Control\": \"no-cache\",\n    },\n  });\n}",
+        "output": "The route streams token chunks to the browser as they arrive and cancels the upstream request if the client disconnects.",
+        "notes": [
+          "Never expose provider API keys in client code; keep them in server-side environment variables or a secret manager.",
+          "Streaming improves perceived speed but not total cost, so pair it with token limits and output monitoring."
+        ],
+        "exercise": {
+          "question": "Which request property can be forwarded to cancel upstream work when the client disconnects?",
+          "codeSnippet": "fetch(url, { method: \"POST\", ___ : request.signal });",
+          "correctAnswer": "signal",
+          "hint": "It is an AbortSignal used to cancel fetch."
+        }
+      },
+      {
+        "heading": "Caching, limits, and observability",
+        "description": [
+          "Cache deterministic responses keyed by model, prompt version, and input hash to cut cost and latency for repeated questions.",
+          "Enforce per-user rate limits and concurrency caps before calling the provider so retries and abusive traffic cannot exhaust budget.",
+          "Log request IDs, token usage, latency, and outcome status without storing sensitive prompt content; alert on error rates and cost spikes."
+        ],
+        "code": "const cache = new Map();\n\nasync function answer(promptVersion, input) {\n  const key = promptVersion + \":\" + hash(input);\n  if (cache.has(key)) {\n    return { ...cache.get(key), cached: true };\n  }\n  const started = Date.now();\n  const response = await callModel(input);\n  const result = {\n    text: response.text,\n    inputTokens: response.usage.input_tokens,\n    outputTokens: response.usage.output_tokens,\n    latencyMs: Date.now() - started,\n  };\n  cache.set(key, result);\n  logMetrics({ promptVersion, ...result });\n  return { ...result, cached: false };\n}",
+        "output": "Repeated identical requests return immediately from the cache while new requests record token usage and latency metrics.",
+        "notes": [
+          "Include a prompt or model version in cache keys so deploying a new prompt does not serve stale answers.",
+          "Set a maximum cache size or TTL to avoid unbounded memory growth and stale content."
+        ],
+        "exercise": {
+          "question": "What should be included in a cache key alongside the normalized input?",
+          "codeSnippet": "const key = ___ + \":\" + hash(input);",
+          "correctAnswer": "promptVersion",
+          "hint": "It changes whenever the prompt template or model configuration changes."
+        }
+      }
+    ]
   }
 ]);
