@@ -265,5 +265,53 @@ export const R_CHAPTERS: Chapter[] = [
       }
     }
   ]
-})
+}),
+  createChapter(  {
+    "id": "r-statistics",
+    "title": "R Statistical Inference & Hypothesis Testing",
+    "section": "R Tutorial",
+    "summary": "Summarize samples, run common hypothesis tests in R, and interpret p-values and confidence intervals responsibly.",
+    "sections": [
+      {
+        "heading": "Descriptive statistics and sampling uncertainty",
+        "description": [
+          "Inference uses a sample to estimate a population parameter, and standard errors quantify how much an estimate would vary across repeated samples.",
+          "Use mean(), sd(), quantile(), and table() to summarize numeric and categorical variables before running any test.",
+          "A confidence interval gives a plausible range for the population parameter; narrower intervals usually require larger samples or less variability."
+        ],
+        "code": "scores <- c(72, 68, 81, 75, 89, 77, 74, 84, 70, 79)\nn <- length(scores)\nestimate <- mean(scores)\nstandard_error <- sd(scores) / sqrt(n)\nmargin <- qt(0.975, df = n - 1) * standard_error\ninterval <- c(estimate - margin, estimate + margin)\n\ncat(\"Mean:\", round(estimate, 2), \"\\n\")\ncat(\"95% CI:\", round(interval, 2), \"\\n\")",
+        "output": "Mean: 76.9 \n95% CI: 72.25 81.55",
+        "notes": [
+          "Check distributions and outliers before choosing summary statistics; the mean alone can hide skewed or multimodal data.",
+          "Report sample size and variability alongside estimates so readers can judge uncertainty."
+        ],
+        "exercise": {
+          "question": "Which R function multiplies a standard error by a critical t value to form a margin of error?",
+          "codeSnippet": "margin <- ___(0.975, df = n - 1) * standard_error",
+          "correctAnswer": "qt",
+          "hint": "It returns quantiles of the t distribution."
+        }
+      },
+      {
+        "heading": "Running and interpreting hypothesis tests",
+        "description": [
+          "Formulate null and alternative hypotheses before looking at data; the null usually states no difference or no relationship.",
+          "Use t.test for comparing means, prop.test for proportions, and cor.test for correlation; each returns a test statistic, p-value, and interval or estimate.",
+          "A small p-value is evidence against the null under the model's assumptions, not the probability that the null is true or the size of the effect."
+        ],
+        "code": "control <- c(70, 72, 74, 71, 73, 75, 69, 72)\ntreatment <- c(81, 84, 79, 83, 85, 82, 80, 82)\n\nresult <- t.test(treatment, control, var.equal = FALSE)\neffect <- mean(treatment) - mean(control)\ncat(\"Observed difference:\", round(effect, 2), \"\\n\")\nif (result$p.value < 0.05) {\n  cat(\"Reject the null hypothesis at alpha = 0.05\\n\")\n} else {\n  cat(\"Fail to reject the null hypothesis at alpha = 0.05\\n\")\n}",
+        "output": "Observed difference: 10 \nReject the null hypothesis at alpha = 0.05",
+        "notes": [
+          "Statistical significance does not imply practical importance; report effect size and confidence interval with the p-value.",
+          "Check test assumptions such as independence, approximate normality for small samples, and appropriate sampling design."
+        ],
+        "exercise": {
+          "question": "Which R function compares the means of two numeric samples?",
+          "codeSnippet": "result <- ___(treatment, control, var.equal = FALSE)",
+          "correctAnswer": "t.test",
+          "hint": "Its name combines the t statistic with test."
+        }
+      }
+    ]
+  })
 ];

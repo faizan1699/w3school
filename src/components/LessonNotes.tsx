@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CalendarPlus, Copy, Download, FileText, Trash2 } from "lucide-react";
+import { CalendarPlus, Clock, Copy, Download, FileText, Trash2 } from "lucide-react";
 
 const NOTE_LIMIT = 5000;
 
@@ -38,6 +38,22 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
     const separator = note && !note.endsWith("\n") ? "\n" : "";
     setNote(note + separator + dateLabel + ": ");
     setSaveStatus("Date inserted. Add your note after it.");
+  }
+
+  function insertTimestamp() {
+    if (!hasLoaded || !canSave) {
+      return;
+    }
+    const timestamp = new Date().toLocaleString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    const separator = note && !note.endsWith("\n") ? "\n" : "";
+    setNote(note + separator + timestamp + ": ");
+    setSaveStatus("Date and time inserted. Add your note after it.");
   }
 
   function downloadNotesMarkdown() {
@@ -167,6 +183,15 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
         >
           <CalendarPlus aria-hidden="true" className="h-3.5 w-3.5" />
           Insert date
+        </button>
+        <button
+          type="button"
+          onClick={insertTimestamp}
+          disabled={!hasLoaded || !canSave}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Clock aria-hidden="true" className="h-3.5 w-3.5" />
+          Insert date & time
         </button>
         <button
           type="button"

@@ -160,7 +160,55 @@ export const MACHINE_LEARNING_CHAPTERS = createChapters([
       }
     }
   ]
-}
+},
+  {
+    "id": "ml-recommenders",
+    "title": "Machine Learning Recommender Systems",
+    "section": "Machine Learning Tutorial",
+    "summary": "Build recommender systems with collaborative filtering, content features, ranking, and careful evaluation.",
+    "sections": [
+      {
+        "heading": "Collaborative filtering and similarity",
+        "description": [
+          "Collaborative filtering predicts preferences from interaction patterns, such as which users viewed, liked, or completed the same items.",
+          "Item-based similarity compares rating vectors with cosine similarity or Pearson correlation; recommend items similar to those a user already liked.",
+          "Sparse implicit feedback such as clicks needs confidence weighting or matrix factorization because missing entries are not necessarily negative ratings."
+        ],
+        "code": "import numpy as np\n\n# Rows: users; columns: lessons; 0 means no interaction\nratings = np.array([\n    [5, 4, 0, 1, 0],\n    [4, 0, 4, 0, 1],\n    [0, 4, 5, 0, 0],\n    [1, 0, 0, 5, 4],\n], dtype=float)\n\ndef cosine_similarity(a, b):\n    denominator = np.linalg.norm(a) * np.linalg.norm(b)\n    return float(a @ b / denominator) if denominator else 0.0\n\ntarget_item = 0\nscores = []\nfor item in range(1, ratings.shape[1]):\n    similarity = cosine_similarity(ratings[:, target_item], ratings[:, item])\n    scores.append((item, round(similarity, 3)))\n\nprint(sorted(scores, key=lambda pair: pair[1], reverse=True))",
+        "output": "[(1, 0.546), (2, 0.386), (3, 0.303), (4, 0.299)]",
+        "notes": [
+          "Popularity bias makes active users and popular items dominate; evaluate coverage and novelty to ensure the recommender serves diverse content.",
+          "Handle cold start with content features or onboarding preferences when a new user or item has little interaction history."
+        ],
+        "exercise": {
+          "question": "Which similarity measure compares two rating vectors using the cosine of their angle?",
+          "codeSnippet": "score = ___(user_vector, item_vector)  # dot product divided by norms",
+          "correctAnswer": "cosine_similarity",
+          "hint": "The metric name comes from the cosine formula."
+        }
+      },
+      {
+        "heading": "Ranking, evaluation, and feedback loops",
+        "description": [
+          "Separate candidate generation from ranking: first retrieve many plausible items cheaply, then score and rank the top candidates for each user.",
+          "Evaluate with ranking metrics such as precision@k, recall@k, and NDCG, and compare against a popularity baseline using offline and online experiments.",
+          "Feedback loops reinforce what the system already shows, so include exploration, diversity, and human oversight to avoid narrowing recommendations."
+        ],
+        "code": "def precision_at_k(recommended, relevant, k):\n    top_k = recommended[:k]\n    if not top_k:\n        return 0.0\n    hits = sum(1 for item in top_k if item in relevant)\n    return hits / len(top_k)\n\ndef recall_at_k(recommended, relevant, k):\n    top_k = recommended[:k]\n    if not relevant:\n        return 0.0\n    hits = sum(1 for item in top_k if item in relevant)\n    return hits / len(relevant)\n\nrecommended = [\"sql\", \"python\", \"html\", \"rust\"]\nrelevant = {\"sql\", \"python\", \"css\"}\n\nprint(\"precision@3:\", round(precision_at_k(recommended, relevant, 3), 2))\nprint(\"recall@3:\", round(recall_at_k(recommended, relevant, 3), 2))",
+        "output": "precision@3: 0.67\nrecall@3: 0.67",
+        "notes": [
+          "Precision@k measures how many shown recommendations were relevant, while recall@k measures what share of all relevant items appeared in the top k.",
+          "Offline metrics are proxies; validate changes with A/B tests and guardrail metrics such as satisfaction, click-through, and retention."
+        ],
+        "exercise": {
+          "question": "Which metric measures how many of the top-k recommended items are relevant?",
+          "codeSnippet": "score = ___@k(recommended, relevant, k)  # relevant items / shown items",
+          "correctAnswer": "precision",
+          "hint": "It focuses on the quality of the items shown, not coverage of all relevant items."
+        }
+      }
+    ]
+  }
 ]);
 
 export const ARTIFICIAL_INTELLIGENCE_CHAPTERS = createChapters([

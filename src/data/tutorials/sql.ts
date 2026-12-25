@@ -212,5 +212,53 @@ export const SQL_CHAPTERS: Chapter[] = [
       }
     }
   ]
-})
+}),
+  createChapter(  {
+    "id": "sql-indexes",
+    "title": "SQL Indexes & Query Performance",
+    "section": "SQL Tutorial",
+    "summary": "Speed up queries with B-tree and composite indexes, then read query plans to verify their use.",
+    "sections": [
+      {
+        "heading": "Creating indexes for lookup patterns",
+        "description": [
+          "An index stores a sorted structure such as a B-tree that lets the database find rows without scanning the whole table.",
+          "Create indexes on columns used by selective WHERE clauses, joins, and ORDER BY; avoid indexing every column because writes must update each index.",
+          "Use CREATE INDEX with a descriptive name, and drop redundant indexes that duplicate a leading column of another index."
+        ],
+        "code": "CREATE TABLE lessons (\n  id INTEGER PRIMARY KEY,\n  language_slug TEXT NOT NULL,\n  title TEXT NOT NULL,\n  difficulty TEXT NOT NULL,\n  published_at TIMESTAMP NOT NULL\n);\n\nCREATE INDEX idx_lessons_language_published\n  ON lessons (language_slug, published_at DESC);\n\nCREATE INDEX idx_lessons_title_lower\n  ON lessons (lower(title));\n\nSELECT title, published_at\nFROM lessons\nWHERE language_slug = 'sql'\nORDER BY published_at DESC\nLIMIT 10;",
+        "output": "The composite index can serve both the language_slug equality filter and the published_at ordering without sorting every matching row.",
+        "notes": [
+          "Column order in a composite index matters: equality columns usually come first, followed by range or sort columns.",
+          "Indexes can slow down INSERT, UPDATE, and DELETE, so measure write cost as well as read speed."
+        ],
+        "exercise": {
+          "question": "Which SQL command creates an index on one or more columns?",
+          "codeSnippet": "___ idx_lessons_language ON lessons (language_slug);",
+          "correctAnswer": "CREATE INDEX",
+          "hint": "It combines CREATE with the object type being added."
+        }
+      },
+      {
+        "heading": "Reading query plans and avoiding common traps",
+        "description": [
+          "Use EXPLAIN or EXPLAIN ANALYZE before a query to inspect join order, row estimates, and whether the planner uses an index.",
+          "Wrap indexed columns in functions only when a matching expression index exists; otherwise the planner must scan every row.",
+          "Avoid SELECT * over wide tables, fix missing indexes on join keys, and keep statistics fresh so estimates stay accurate."
+        ],
+        "code": "EXPLAIN ANALYZE\nSELECT l.title, q.score\nFROM lessons l\nJOIN quiz_attempts q ON q.language_slug = l.language_slug\nWHERE l.language_slug = 'sql'\n  AND q.passed = true\nORDER BY q.attempted_at DESC\nLIMIT 20;",
+        "output": "The plan shows whether the database uses idx_lessons_language_published, the join index on quiz_attempts.language_slug, and how many rows it estimates versus actually reads.",
+        "notes": [
+          "Compare estimated rows with actual rows; large mismatches often point to stale statistics or predicates the planner cannot estimate well.",
+          "Optimize the slowest measured query, then re-run the plan after adding an index to confirm the improvement is real."
+        ],
+        "exercise": {
+          "question": "Which SQL statement shows how the database plans to execute a query without running it?",
+          "codeSnippet": "___ SELECT * FROM lessons WHERE language_slug = 'sql';",
+          "correctAnswer": "EXPLAIN",
+          "hint": "It asks the planner to explain its execution plan."
+        }
+      }
+    ]
+  })
 ];

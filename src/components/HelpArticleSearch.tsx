@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Copy, Printer } from "lucide-react";
+import { Copy, Download, Printer } from "lucide-react";
 import type { HelpArticle } from "@/data/help";
 
 export default function HelpArticleSearch({
@@ -66,6 +66,32 @@ export default function HelpArticleSearch({
     } catch {
       setCopiedArticleContentId(null);
     }
+  }
+
+  function downloadArticle(article: HelpArticle) {
+    const content =
+      "# " +
+      article.question +
+      "\n\n" +
+      article.answer +
+      "\n\nCategory: " +
+      article.category +
+      "\n\nSource: " +
+      window.location.origin +
+      "/help#" +
+      article.id +
+      "\n";
+    const blob = new Blob([content], {
+      type: "text/markdown;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "help-" + article.id + ".md";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
   }
 
   async function copyFilteredArticleLinks() {
@@ -247,6 +273,14 @@ export default function HelpArticleSearch({
                   {copiedArticleContentId === article.id
                     ? "Article copied"
                     : "Copy article"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => downloadArticle(article)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:bg-white hover:text-emerald-700"
+                >
+                  <Download aria-hidden="true" className="h-3.5 w-3.5" />
+                  Download article
                 </button>
               </div>
             </details>

@@ -10,6 +10,7 @@ import {
   Copy,
   Download,
   FileSpreadsheet,
+  Printer,
   RotateCcw,
   Trophy,
 } from "lucide-react";
@@ -548,6 +549,16 @@ export default function ReportsPage() {
               >
                 <Download aria-hidden="true" className="h-3.5 w-3.5" />
                 Export filtered JSON
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                disabled={filteredAttempts.length === 0}
+                title="Print or save the filtered quiz reports"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Printer aria-hidden="true" className="h-3.5 w-3.5" />
+                Print filtered
               </button>
               <button
                 type="button"

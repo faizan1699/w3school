@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, BookOpen, CheckCircle2, Copy, Search, Shuffle, X } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Copy, Printer, Search, Shuffle, X } from "lucide-react";
 
 interface ExercisePath {
   id: string;
@@ -153,6 +153,16 @@ export default function ExerciseCatalog({ languages }: { languages: ExercisePath
         >
           <Copy aria-hidden="true" className="h-3.5 w-3.5" />
           {copiedAllLinks ? "Links copied" : "Copy result links"}
+        </button>
+        <button
+          type="button"
+          onClick={() => window.print()}
+          disabled={sorted.length === 0}
+          title="Print or save the filtered quiz catalog"
+          className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-slate-200 px-3 py-2.5 text-xs font-bold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Printer aria-hidden="true" className="h-3.5 w-3.5" />
+          Print results
         </button>
         {hasFilters ? (
           <button

@@ -84,6 +84,7 @@ export default function QuizRunner({
   const [draftReady, setDraftReady] = useState(false);
   const [draftStatus, setDraftStatus] = useState<string | null>(null);
   const [copiedResult, setCopiedResult] = useState(false);
+  const [copiedMissed, setCopiedMissed] = useState(false);
   const [sharedResult, setSharedResult] = useState(false);
 
   const answeredCount = Object.keys(answers).length;
@@ -226,6 +227,53 @@ export default function QuizRunner({
       window.setTimeout(() => setCopiedResult(false), 2000);
     } catch {
       setCopiedResult(false);
+    }
+  }
+
+  async function copyMissedQuestions() {
+    if (!result) {
+      return;
+    }
+    const lines: string[] = [];
+    for (const question of quiz.questions) {
+      const answer = result.review.find((item) => item.id === question.id);
+      if (!answer || answers[question.id] === answer.correctIndex) {
+        continue;
+      }
+      const selected = answers[question.id];
+      const selectedLabel =
+        typeof selected === "number"
+          ? question.options[selected] ?? "Not answered"
+          : "Not answered";
+      lines.push(
+        lines.length +
+          1 +
+          ". " +
+          question.question +
+          "\nYour answer: " +
+          selectedLabel +
+          "\nCorrect answer: " +
+          question.options[answer.correctIndex],
+      );
+    }
+    if (lines.length === 0) {
+      return;
+    }
+    const text =
+      "W3Schools " +
+      languageName +
+      " quiz: " +
+      lines.length +
+      " missed question" +
+      (lines.length === 1 ? "" : "s") +
+      "\n\n" +
+      lines.join("\n\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedMissed(true);
+      window.setTimeout(() => setCopiedMissed(false), 2000);
+    } catch {
+      setCopiedMissed(false);
     }
   }
 
@@ -483,6 +531,16 @@ export default function QuizRunner({
                     <Copy className="h-4 w-4" />
                     {copiedResult ? "Result copied" : "Copy result"}
                   </button>
+                  {result.correctCount < result.totalQuestions ? (
+                    <button
+                      type="button"
+                      onClick={() => void copyMissedQuestions()}
+                      className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-slate-400"
+                    >
+                      <Copy className="h-4 w-4" />
+                      {copiedMissed ? "Missed copied" : "Copy missed questions"}
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     onClick={() => void shareResult()}

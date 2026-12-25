@@ -387,5 +387,53 @@ export const NODE_CHAPTERS = createChapters([
         }
       }
     ]
+  },
+  {
+    "id": "node-websockets",
+    "title": "Node.js WebSockets & Real-Time Apps",
+    "section": "Node.js Tutorial",
+    "summary": "Add bidirectional real-time messaging with WebSockets, rooms, heartbeat checks, and authentication.",
+    "sections": [
+      {
+        "heading": "Upgrading HTTP to WebSocket connections",
+        "description": [
+          "A WebSocket starts with an HTTP upgrade handshake, then keeps one persistent bidirectional connection for low-latency messages.",
+          "The ws package lets an HTTP server share a port and emit connection events; each connected client is a WebSocket instance.",
+          "Broadcast only to ready clients, handle invalid JSON safely, and close malformed connections instead of crashing the process."
+        ],
+        "code": "// npm install ws\nimport { WebSocketServer } from \"ws\";\n\nconst port = 8080;\nconst wss = new WebSocketServer({ port });\n\nwss.on(\"connection\", (socket) => {\n  socket.send(JSON.stringify({ type: \"welcome\" }));\n\n  socket.on(\"message\", (raw) => {\n    try {\n      const message = JSON.parse(raw.toString());\n      if (message.type === \"chat\") {\n        for (const client of wss.clients) {\n          if (client.readyState === client.OPEN) {\n            client.send(JSON.stringify({ type: \"chat\", text: message.text }));\n          }\n        }\n      }\n    } catch {\n      socket.close(1003, \"Invalid JSON\");\n    }\n  });\n});\n\nconsole.log(\"WebSocket server listening on ws://localhost:\" + port);",
+        "output": "A browser connecting to ws://localhost:8080 receives a welcome message; valid chat messages are rebroadcast to every open client.",
+        "notes": [
+          "Keep message payloads small; high-frequency updates should be batched or throttled to avoid saturating clients.",
+          "Validate message shape and limits on the server because clients can send arbitrary bytes at any time."
+        ],
+        "exercise": {
+          "question": "Which WebSocket instance constant represents an open connection ready to send data?",
+          "codeSnippet": "if (socket.readyState === socket.___) { socket.send(payload); }",
+          "correctAnswer": "OPEN",
+          "hint": "It is the opposite of CLOSED."
+        }
+      },
+      {
+        "heading": "Rooms, heartbeat, and authentication",
+        "description": [
+          "Attach client metadata during the upgrade request, such as a verified session user, before accepting the WebSocket.",
+          "Group sockets by room ID and broadcast within the room; remove empty rooms and stale sockets to prevent memory leaks.",
+          "Use ping/pong heartbeat checks to detect dead connections, and set limits on message size, rate, and idle lifetime."
+        ],
+        "code": "import { WebSocketServer } from \"ws\";\n\nconst wss = new WebSocketServer({ noServer: true, maxPayload: 16 * 1024 });\nconst rooms = new Map();\n\nexport function setupRealtime(server, verifyToken) {\n  server.on(\"upgrade\", (request, socket, head) => {\n    const url = new URL(request.url, \"http://localhost\");\n    const user = verifyToken(url.searchParams.get(\"token\"));\n    if (!user) {\n      socket.write(\"HTTP/1.1 401 Unauthorized\\r\\n\\r\\n\");\n      socket.destroy();\n      return;\n    }\n    wss.handleUpgrade(request, socket, head, (client) => {\n      wss.emit(\"connection\", client, request, user);\n    });\n  });\n\n  wss.on(\"connection\", (client, _request, user) => {\n    const room = \"lesson-123\";\n    if (!rooms.has(room)) rooms.set(room, new Set());\n    rooms.get(room).add(client);\n    client.isAlive = true;\n    client.on(\"pong\", () => { client.isAlive = true; });\n    client.on(\"close\", () => rooms.get(room)?.delete(client));\n    client.on(\"message\", () => {\n      for (const peer of rooms.get(room) ?? []) {\n        if (peer.readyState === peer.OPEN) {\n          peer.send(JSON.stringify({ from: user.id }));\n        }\n      }\n    });\n  });\n\n  const heartbeat = setInterval(() => {\n    for (const client of wss.clients) {\n      if (!client.isAlive) {\n        client.terminate();\n        continue;\n      }\n      client.isAlive = false;\n      client.ping();\n    }\n  }, 30000);\n  wss.on(\"close\", () => clearInterval(heartbeat));\n}",
+        "output": "Unauthenticated upgrades receive 401 before connecting; authenticated clients join a room, receive peer messages, and dead sockets are terminated by the heartbeat.",
+        "notes": [
+          "Authenticate and authorize during the handshake or per message; a WebSocket stays open, so do not rely on a one-time page check alone.",
+          "In multi-instance deployments, use a shared pub/sub broker such as Redis so messages reach clients connected to other servers."
+        ],
+        "exercise": {
+          "question": "Which HTTP response status rejects an unauthorized WebSocket upgrade?",
+          "codeSnippet": "socket.write(\"HTTP/1.1 ___ Unauthorized\\\\r\\\\n\\\\r\\\\n\");",
+          "correctAnswer": "401",
+          "hint": "It is the standard status code for missing or invalid authentication."
+        }
+      }
+    ]
   }
 ]);

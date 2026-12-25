@@ -160,5 +160,53 @@ export const MONGODB_CHAPTERS = createChapters([
       }
     }
   ]
-}
+},
+  {
+    "id": "mongodb-atlas",
+    "title": "MongoDB Atlas & Cloud Operations",
+    "section": "MongoDB Tutorial",
+    "summary": "Run managed MongoDB clusters safely with Atlas networking, backups, monitoring, and scaling.",
+    "sections": [
+      {
+        "heading": "Clusters, connection strings, and network access",
+        "description": [
+          "Atlas manages replica sets, patching, and backups; choose a cloud region close to your application and a tier sized for your workload.",
+          "Store the connection string and database user password in server-side environment variables, never in client bundles or git.",
+          "Restrict network access with IP access lists or private endpoints, and follow least privilege by giving each app its own database user."
+        ],
+        "code": "# .env (never commit this file)\nMONGODB_URI=\"mongodb+srv://w3schools_app:REPLACE_ME@cluster0.example.mongodb.net/lessons?retryWrites=true&w=majority\"\n\n# server.js\nimport { MongoClient } from \"mongodb\";\n\nconst client = new MongoClient(process.env.MONGODB_URI);\n\nexport async function connectDb() {\n  await client.connect();\n  return client.db(\"lessons\");\n}\n\n// DNS seed list from mongodb+srv discovers replica set members",
+        "output": "The server connects over TLS to the Atlas replica set using credentials from its environment, while the browser never receives the connection string.",
+        "notes": [
+          "Enable the database user's minimum required role instead of Atlas Admin; separate read-only analytics users from application writers.",
+          "Use a dedicated production cluster or database and never point local tests at production data."
+        ],
+        "exercise": {
+          "question": "Which URI suffix tells the MongoDB driver to discover hosts through a DNS seed list?",
+          "codeSnippet": "const uri = \"mongodb___://cluster0.example.mongodb.net/lessons\";",
+          "correctAnswer": "+srv",
+          "hint": "It adds three characters before the usual :// in mongodb+srv://."
+        }
+      },
+      {
+        "heading": "Backups, monitoring, and scaling decisions",
+        "description": [
+          "Enable cloud backups and test restores before an incident; snapshots are not useful if nobody has verified the restore process.",
+          "Monitor slow queries with the database profiler or Performance Advisor, then add indexes based on real workload patterns.",
+          "Scale vertically for short spikes or horizontally with sharding for large data and write throughput; revisit capacity with traffic data."
+        ],
+        "code": "// Find recent slow operations (requires appropriate privileges)\nconst ops = await db.admin().command({\n  currentOp: 1,\n  active: true,\n  secs_running: { $gte: 2 },\n});\n\nconsole.log(ops.inprog.map((op) => ({\n  op: op.op,\n  ns: op.ns,\n  secs: op.secs_running,\n  plan: op.planSummary,\n})));",
+        "output": "The command lists operations running for at least two seconds with their namespace and plan summary, making it easier to spot missing indexes or expensive scans.",
+        "notes": [
+          "Atlas alerts and logs should be integrated with your on-call workflow; a dashboard nobody monitors will not reduce downtime.",
+          "Test backup restoration and failover procedures regularly, and document who can perform them during an incident."
+        ],
+        "exercise": {
+          "question": "Which Atlas tool reviews slow queries and recommends index improvements?",
+          "codeSnippet": "Review slow query patterns in Atlas Performance ___.",
+          "correctAnswer": "Advisor",
+          "hint": "It provides recommendations based on workload observations."
+        }
+      }
+    ]
+  }
 ]);
