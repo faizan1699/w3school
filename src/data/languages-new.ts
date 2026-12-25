@@ -81,7 +81,7 @@ export const NEW_LANGUAGES: LanguageInfo[] = [
     status: "completed",
     badge: "New Path",
     defaultChapter: "mongodb-intro",
-    chaptersCount: 5,
+    chaptersCount: 6,
     category: "data",
     level: "Intermediate",
     advancedTopics: ["Indexes", "Aggregation pipelines", "Schema design"],
