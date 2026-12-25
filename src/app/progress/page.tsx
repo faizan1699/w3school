@@ -114,6 +114,7 @@ export default function ProgressPage() {
   );
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dataMessage, setDataMessage] = useState<string | null>(null);
+  const [copiedWeekly, setCopiedWeekly] = useState(false);
 
   const handleExport = () => {
     const backup = exportLearningData();
@@ -231,6 +232,30 @@ export default function ProgressPage() {
       setDataMessage("Completed lessons copied to your clipboard.");
     } catch {
       setDataMessage("Completed lessons could not be copied from this browser.");
+    }
+  };
+
+  const handleCopyWeekly = async () => {
+    if (!hasLoaded) {
+      return;
+    }
+    const summary =
+      "W3Schools weekly goal: " +
+      weeklyCompletedCount +
+      " of " +
+      weeklyGoal +
+      " lessons completed (" +
+      Math.round(weeklyProgress) +
+      "%)" +
+      (weeklyCompletedCount >= weeklyGoal
+        ? ", goal reached."
+        : ", " + (weeklyGoal - weeklyCompletedCount) + " to go.");
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopiedWeekly(true);
+      window.setTimeout(() => setCopiedWeekly(false), 2000);
+    } catch {
+      setCopiedWeekly(false);
     }
   };
 
@@ -414,6 +439,15 @@ export default function ProgressPage() {
               {goal}/week
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => void handleCopyWeekly()}
+            disabled={!hasLoaded}
+            className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+            {copiedWeekly ? "Weekly summary copied" : "Copy weekly summary"}
+          </button>
         </div>
         {hasLoaded && weeklyCompletedCount >= weeklyGoal && (
           <p className="mt-3 text-sm font-semibold text-emerald-700">
