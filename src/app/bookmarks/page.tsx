@@ -17,6 +17,7 @@ export default function BookmarksPage() {
   const [languageFilter, setLanguageFilter] = useState("all");
   const [copiedLinks, setCopiedLinks] = useState(false);
   const [copiedTitles, setCopiedTitles] = useState(false);
+  const [copiedMarkdown, setCopiedMarkdown] = useState(false);
   const [copiedSummary, setCopiedSummary] = useState(false);
   const normalizedQuery = query.trim().toLowerCase();
   const hasFilters =
@@ -90,6 +91,33 @@ export default function BookmarksPage() {
       window.setTimeout(() => setCopiedTitles(false), 2000);
     } catch {
       setCopiedTitles(false);
+    }
+  }
+
+  async function handleCopyMarkdown() {
+    if (orderedLessons.length === 0) {
+      return;
+    }
+    const text = orderedLessons
+      .map(
+        ({ chapter, language }) =>
+          "- [" +
+          chapter.title +
+          "](" +
+          window.location.origin +
+          "/tutorials/" +
+          language.slug +
+          "/" +
+          chapter.slug +
+          ")",
+      )
+      .join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedMarkdown(true);
+      window.setTimeout(() => setCopiedMarkdown(false), 2000);
+    } catch {
+      setCopiedMarkdown(false);
     }
   }
 
@@ -300,6 +328,15 @@ export default function BookmarksPage() {
             >
               <Copy aria-hidden="true" className="h-3.5 w-3.5" />
               {copiedTitles ? "Titles copied" : "Copy titles"}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleCopyMarkdown()}
+              disabled={visibleLessons.length === 0}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+              {copiedMarkdown ? "Markdown copied" : "Copy Markdown"}
             </button>
           </div>
         </div>
