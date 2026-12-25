@@ -549,5 +549,53 @@ export const PYTHON_CHAPTERS: Chapter[] = [
         }
       }
     ]
+  }),
+  createChapter(  {
+    "id": "python-testing",
+    "title": "Python Testing with pytest",
+    "section": "Python Tutorial",
+    "summary": "Write focused unit tests with pytest fixtures, parametrization, and clear failure checks.",
+    "sections": [
+      {
+        "heading": "Test functions, assertions, and exceptions",
+        "description": [
+          "pytest discovers tests/test_*.py functions named test_*, runs plain assert statements, and reports detailed values when an assertion fails.",
+          "Group related checks in one behavior-focused test; use pytest.raises to verify expected errors instead of catching them manually.",
+          "Parametrize inputs with pytest.mark.parametrize so one test covers edge cases and reports each case separately."
+        ],
+        "code": "# test_pricing.py\nimport pytest\n\ndef apply_discount(price: float, percent: float) -> float:\n    if not 0 <= percent <= 100:\n        raise ValueError(\"percent must be between 0 and 100\")\n    return round(price * (1 - percent / 100), 2)\n\ndef test_apply_discount():\n    assert apply_discount(80, 25) == 60.0\n\n@pytest.mark.parametrize(\"price,percent,expected\", [\n    (100, 0, 100.0),\n    (50, 50, 25.0),\n    (19.99, 10, 17.99),\n])\ndef test_discount_cases(price, percent, expected):\n    assert apply_discount(price, percent) == expected\n\ndef test_rejects_invalid_percent():\n    with pytest.raises(ValueError, match=\"between 0 and 100\"):\n        apply_discount(80, 120)",
+        "output": "pytest reports 5 passed: one basic check, three parametrized cases, and one exception test.",
+        "notes": [
+          "Keep each test independent; a passing test should not depend on another test running first.",
+          "Test public behavior and edge cases rather than private implementation details so refactors do not break tests unnecessarily."
+        ],
+        "exercise": {
+          "question": "Which pytest marker runs one test function against several input sets?",
+          "codeSnippet": "@pytest.mark.___(\"value\", [1, 2, 3])\ndef test_values(value): ...",
+          "correctAnswer": "parametrize",
+          "hint": "The name means supplying multiple parameter sets."
+        }
+      },
+      {
+        "heading": "Fixtures and temporary resources",
+        "description": [
+          "A pytest fixture is a function decorated with pytest.fixture that prepares data or resources and is requested by name in test arguments.",
+          "Use tmp_path for writable temporary files and yield fixtures before cleanup so teardown runs even after a failed test.",
+          "Keep fixtures scoped as narrowly as possible; scope=\"module\" or session shares setup but can leak state between tests."
+        ],
+        "code": "# test_lessons.py\nimport json\nimport pytest\n\n@pytest.fixture\ndef lesson_store(tmp_path):\n    path = tmp_path / \"lessons.json\"\n    path.write_text(json.dumps([{\"title\": \"Python Basics\"}]))\n    yield path\n    path.unlink(missing_ok=True)\n\ndef test_reads_saved_lessons(lesson_store):\n    lessons = json.loads(lesson_store.read_text())\n    assert [lesson[\"title\"] for lesson in lessons] == [\"Python Basics\"]\n\ndef test_titles_are_unique():\n    titles = [\"Python Basics\", \"Functions\"]\n    assert len(titles) == len(set(titles))",
+        "output": "Both tests pass, and the fixture creates an isolated temporary JSON file for each test before deleting it.",
+        "notes": [
+          "Fixtures requested in test parameters are injected automatically; fixtures can also depend on other fixtures.",
+          "Prefer tmp_path over writing into the repository so test runs do not leave files behind or collide in CI."
+        ],
+        "exercise": {
+          "question": "Which built-in pytest fixture provides a temporary directory unique to each test?",
+          "codeSnippet": "def test_output(___):\n    file = ___ / \"result.txt\"",
+          "correctAnswer": "tmp_path",
+          "hint": "Its name combines tmp with path."
+        }
+      }
+    ]
   })
 ];
