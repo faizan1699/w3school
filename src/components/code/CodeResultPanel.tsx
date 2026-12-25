@@ -23,6 +23,7 @@ export default function CodeResultPanel({
   expectedOutput,
 }: CodeResultPanelDto) {
   const { copied, copy } = useCopy();
+  const { copied: copiedExpected, copy: copyExpected } = useCopy();
   const hasErrors = result.diagnostics.some(
     (diagnostic) => diagnostic.severity === "error",
   );
@@ -140,9 +141,23 @@ export default function CodeResultPanel({
 
       {expectedOutput && result.status !== "error" ? (
         <div className="mt-4 rounded-xl border border-slate-600/60 bg-slate-900/60 p-3">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            Expected output
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Expected output
+            </p>
+            <button
+              type="button"
+              onClick={() => void copyExpected(expectedOutput)}
+              className="inline-flex items-center gap-1 rounded-full border border-gray-600 bg-gray-800/60 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gray-200 transition hover:border-emerald-500 hover:text-emerald-300"
+            >
+              {copiedExpected ? (
+                <Check className="h-3 w-3 text-emerald-400" />
+              ) : (
+                <Copy className="h-3 w-3" />
+              )}
+              {copiedExpected ? "Copied" : "Copy expected"}
+            </button>
+          </div>
           <pre className="mt-1 whitespace-pre-wrap leading-relaxed text-slate-200">
             {expectedOutput}
           </pre>
