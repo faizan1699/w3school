@@ -210,5 +210,53 @@ export const CPP_CHAPTERS: Chapter[] = [
       }
     }
   ]
-})
+}),
+  createChapter(  {
+    "id": "cpp-concurrency",
+    "title": "C++ Concurrency & Threads",
+    "section": "C++ Tutorial",
+    "summary": "Run work in parallel with std::thread, protect shared state with mutexes, and coordinate tasks with futures.",
+    "sections": [
+      {
+        "heading": "Starting threads and protecting shared data",
+        "description": [
+          "std::thread owns an executable thread; call join() to wait for it to finish before its destructor runs, or detach() only when the thread outlives the object safely.",
+          "Multiple threads writing the same variable is a data race; guard shared state with std::mutex and std::lock_guard or std::unique_lock.",
+          "Pass values by copy into thread lambdas unless the target explicitly manages lifetime, because references can dangle when main exits."
+        ],
+        "code": "#include <iostream>\n#include <mutex>\n#include <thread>\n#include <vector>\n\nint main() {\n    constexpr int workers = 4;\n    constexpr int jobs = 1000;\n    long long total = 0;\n    std::mutex totalMutex;\n    std::vector<std::thread> threads;\n\n    for (int w = 0; w < workers; ++w) {\n        threads.emplace_back([&, w] {\n            long long local = 0;\n            for (int i = w; i < jobs; i += workers) {\n                local += i;\n            }\n            std::lock_guard<std::mutex> lock(totalMutex);\n            total += local;\n        });\n    }\n\n    for (auto& thread : threads) {\n        thread.join();\n    }\n\n    std::cout << total << '\\n';\n}",
+        "output": "499500",
+        "notes": [
+          "Accumulate into a thread-local variable and lock only for the final merge to reduce contention.",
+          "Prefer lock_guard when a scope needs a simple lock; unique_lock is for deferred locking, manual unlock, or condition variables."
+        ],
+        "exercise": {
+          "question": "Which C++ function waits for a std::thread to finish before continuing?",
+          "codeSnippet": "worker.___();",
+          "correctAnswer": "join",
+          "hint": "It is the opposite of detach."
+        }
+      },
+      {
+        "heading": "Futures, promises, and async tasks",
+        "description": [
+          "std::async runs a callable asynchronously and returns a std::future whose get() waits for the result or rethrows its exception.",
+          "Use std::promise when a thread must deliver a value later, and std::packaged_task to wrap a callable with an associated future.",
+          "Always call get() or wait() on futures before their destructors run; a std::async future blocks in its destructor until the task finishes."
+        ],
+        "code": "#include <future>\n#include <iostream>\n#include <vector>\n\nint square(int value) {\n    return value * value;\n}\n\nint main() {\n    std::vector<std::future<int>> tasks;\n    for (int value = 1; value <= 4; ++value) {\n        tasks.push_back(std::async(std::launch::async, square, value));\n    }\n\n    int total = 0;\n    for (auto& task : tasks) {\n        total += task.get();\n    }\n    std::cout << total << '\\n';\n}",
+        "output": "30",
+        "notes": [
+          "Specify std::launch::async or std::launch::deferred when you need deterministic behavior; the default policy lets the implementation choose.",
+          "Exceptions thrown inside an async task are stored in the future and rethrown by get()."
+        ],
+        "exercise": {
+          "question": "Which future method blocks until the task completes and returns its result or rethrows its exception?",
+          "codeSnippet": "int value = task.___();",
+          "correctAnswer": "get",
+          "hint": "It retrieves the stored result."
+        }
+      }
+    ]
+  })
 ];
