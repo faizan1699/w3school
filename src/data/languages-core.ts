@@ -25,7 +25,7 @@ export const CORE_LANGUAGES: LanguageInfo[] = [
     status: "completed",
     badge: "Guide Live",
     defaultChapter: "r-intro",
-    chaptersCount: 7,
+    chaptersCount: 8,
   },
   {
     id: "javascript",
