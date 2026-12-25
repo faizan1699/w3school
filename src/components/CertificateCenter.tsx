@@ -10,6 +10,7 @@ import {
   Download,
   ExternalLink,
   Printer,
+  RotateCcw,
   Search,
   Share2,
   ShieldCheck,
@@ -261,6 +262,17 @@ export default function CertificateCenter({
     const difference = Date.parse(right.issuedAt) - Date.parse(left.issuedAt);
     return certificateSort === "oldest" ? -difference : difference;
   });
+
+  const hasCertificateFilters =
+    normalizedCertificateQuery.length > 0 ||
+    certificateLanguage !== "all" ||
+    certificateSort !== "newest";
+
+  function resetCertificateFilters() {
+    setCertificateQuery("");
+    setCertificateLanguage("all");
+    setCertificateSort("newest");
+  }
 
   function handleExportCertificates() {
     if (sortedCertificates.length === 0) {
@@ -679,6 +691,16 @@ export default function CertificateCenter({
                 <p className="text-xs font-semibold text-slate-500" aria-live="polite">
                   Showing {filteredCertificates.length} of {certificates.length} certificates
                 </p>
+                {hasCertificateFilters ? (
+                  <button
+                    type="button"
+                    onClick={resetCertificateFilters}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700"
+                  >
+                    <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
+                    Reset filters
+                  </button>
+                ) : null}
                 <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
                   Sort
                   <select
