@@ -263,5 +263,53 @@ export const RUST_CHAPTERS: Chapter[] = [
       }
     }
   ]
-})
+}),
+  createChapter(  {
+    "id": "rust-cli",
+    "title": "Rust Command-Line Apps with Clap",
+    "section": "Rust Tutorial",
+    "summary": "Build ergonomic CLI tools with clap argument parsing, subcommands, and reliable error handling.",
+    "sections": [
+      {
+        "heading": "Defining arguments with derive macros",
+        "description": [
+          "clap parses command-line arguments, generates help and version output, and validates required or typed options.",
+          "Derive(Parser) turns a struct into an argument definition; field names become long flags unless annotated with #[arg(short, long)].",
+          "Use PathBuf for file arguments, typed values such as usize for options, and Result from main to print errors cleanly."
+        ],
+        "code": "// Cargo.toml: clap = { version = \"4\", features = [\"derive\"] }\nuse clap::{Parser, Subcommand};\nuse std::path::PathBuf;\n\n#[derive(Parser)]\n#[command(name = \"lessonctl\", version, about = \"Manage local lessons\")]\nstruct Cli {\n    #[arg(short, long, default_value_t = 10)]\n    limit: usize,\n    #[command(subcommand)]\n    command: Commands,\n}\n\n#[derive(Subcommand)]\nenum Commands {\n    List {\n        #[arg(long)]\n        language: Option<String>,\n    },\n    Export {\n        input: PathBuf,\n        #[arg(short, long)]\n        output: PathBuf,\n    },\n}\n\nfn main() {\n    let cli = Cli::parse();\n    match cli.command {\n        Commands::List { language } => {\n            println!(\"List up to {} lessons for {:?}\", cli.limit, language);\n        }\n        Commands::Export { input, output } => {\n            println!(\"Export {} to {}\", input.display(), output.display());\n        }\n    }\n}",
+        "output": "Running lessonctl --limit 5 list --language rust prints: List up to 5 lessons for Some(\"rust\")",
+        "notes": [
+          "Clap automatically handles --help, --version, unknown flags, and parse errors before main logic runs.",
+          "Use Subcommand for distinct operations such as list or export instead of overloading one command with many flags."
+        ],
+        "exercise": {
+          "question": "Which clap derive macro parses argv into a struct?",
+          "codeSnippet": "#[derive(___, Debug)]\nstruct Cli { ... }",
+          "correctAnswer": "Parser",
+          "hint": "The trait name describes reading command-line arguments."
+        }
+      },
+      {
+        "heading": "Validating input and reporting errors",
+        "description": [
+          "Keep parsing separate from business logic; test functions that take typed values instead of invoking the binary for every check.",
+          "Return Result<(), Box<dyn std::error::Error>> from main for concise errors, or use anyhow for application context and thiserror for library errors.",
+          "Validate semantic rules after parsing, such as checking output directories exist and preventing overwrites unless --force is set."
+        ],
+        "code": "use std::fs;\nuse std::io;\nuse std::path::Path;\n\nfn write_report(path: &Path, body: &str, force: bool) -> io::Result<()> {\n    if path.exists() && !force {\n        return Err(io::Error::new(\n            io::ErrorKind::AlreadyExists,\n            format!(\"{} already exists; pass --force to overwrite\", path.display()),\n        ));\n    }\n    fs::write(path, body)\n}\n\nfn main() {\n    let result = write_report(Path::new(\"report.md\"), \"# Report\\n\", false);\n    if let Err(error) = result {\n        eprintln!(\"error: {error}\");\n        std::process::exit(1);\n    }\n    println!(\"Report written\");\n}",
+        "output": "If report.md already exists, stderr shows error: report.md already exists; pass --force to overwrite and the process exits with status 1; otherwise it prints Report written.",
+        "notes": [
+          "Use main returning Result for small tools and explicit exit codes when scripts need to distinguish failure categories.",
+          "Write error messages to stderr and human-readable output to stdout so pipelines and scripts behave predictably."
+        ],
+        "exercise": {
+          "question": "Which operator after a Result returns early with the error when the operation fails?",
+          "codeSnippet": "let file = fs::read_to_string(path)___;",
+          "correctAnswer": "?",
+          "hint": "It is a single punctuation mark."
+        }
+      }
+    ]
+  })
 ];
