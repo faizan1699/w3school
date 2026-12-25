@@ -121,6 +121,7 @@ export default function CertificateCenter({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copiedAllLinks, setCopiedAllLinks] = useState(false);
   const [copiedAllIds, setCopiedAllIds] = useState(false);
+  const [copiedSummary, setCopiedSummary] = useState(false);
   const [certificateQuery, setCertificateQuery] = useState("");
   const [certificateLanguage, setCertificateLanguage] = useState("all");
   const [certificateSort, setCertificateSort] = useState<"newest" | "oldest" | "highest">("newest");
@@ -412,6 +413,35 @@ export default function CertificateCenter({
     }
   }
 
+  async function copyVisibleCertificateSummary() {
+    if (filteredCertificates.length === 0) {
+      return;
+    }
+    const languageCount = new Set(
+      filteredCertificates.map((certificate) => certificate.language),
+    ).size;
+    const highestScore = Math.max(
+      ...filteredCertificates.map((certificate) => certificate.score),
+    );
+    const summary =
+      "W3Schools certificates: " +
+      filteredCertificates.length +
+      " shown across " +
+      languageCount +
+      " language" +
+      (languageCount === 1 ? "" : "s") +
+      ", highest score " +
+      highestScore +
+      "%.";
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopiedSummary(true);
+      window.setTimeout(() => setCopiedSummary(false), 2000);
+    } catch {
+      setCopiedSummary(false);
+    }
+  }
+
   async function shareCertificate(certificateId: string) {
     const url = certificateUrl(certificateId);
     if (typeof navigator.share === "function") {
@@ -691,6 +721,15 @@ export default function CertificateCenter({
                 >
                   <Copy aria-hidden="true" className="h-3.5 w-3.5" />
                   {copiedAllIds ? "IDs copied" : "Copy IDs"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void copyVisibleCertificateSummary()}
+                  disabled={filteredCertificates.length === 0}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+                  {copiedSummary ? "Summary copied" : "Copy summary"}
                 </button>
                 <button
                   type="button"
