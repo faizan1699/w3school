@@ -357,5 +357,53 @@ Get-Greeting -Name "Ada"`,
       }
     }
   ]
-}
+},
+  {
+    "id": "powershell-errors-testing",
+    "title": "PowerShell Error Handling & Testing",
+    "section": "PowerShell Tutorial",
+    "summary": "Build reliable PowerShell scripts with try/catch/finally, strict settings, and Pester tests.",
+    "sections": [
+      {
+        "heading": "Terminating errors and try/catch/finally",
+        "description": [
+          "PowerShell distinguishes non-terminating errors, which write an error and continue, from terminating exceptions that stop the current pipeline.",
+          "Set $ErrorActionPreference = 'Stop' or use -ErrorAction Stop to convert cmdlet errors into catchable terminating errors.",
+          "Use try/catch/finally to handle failures and clean up resources; inspect $_.Exception.Message and rethrow unexpected errors."
+        ],
+        "code": "Set-StrictMode -Version Latest\n$ErrorActionPreference = 'Stop'\n\nfunction Read-JsonFile {\n    param(\n        [Parameter(Mandatory)]\n        [string]$Path\n    )\n\n    try {\n        if (-not (Test-Path -LiteralPath $Path)) {\n            throw \"File not found: $Path\"\n        }\n        return Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json\n    } catch {\n        Write-Warning \"Could not read JSON: $($_.Exception.Message)\"\n        throw\n    } finally {\n        Write-Verbose \"Finished reading $Path\"\n    }\n}\n\ntry {\n    $data = Read-JsonFile -Path './missing.json'\n} catch {\n    Write-Host \"Handled failure: $($_.Exception.Message)\"\n}",
+        "output": "WARNING: Could not read JSON: File not found: ./missing.json\nHandled failure: File not found: ./missing.json",
+        "notes": [
+          "Use throw with a clear message for invalid input; catch only errors you can handle and let unexpected ones propagate.",
+          "finally runs whether or not an error occurred, making it a good place to release locks, files, or temporary resources."
+        ],
+        "exercise": {
+          "question": "Which block always runs after try and catch, even when an error occurs?",
+          "codeSnippet": "try { ... } catch { ... } ___ { ... }",
+          "correctAnswer": "finally",
+          "hint": "It runs regardless of success or failure."
+        }
+      },
+      {
+        "heading": "Writing Pester tests for scripts",
+        "description": [
+          "Pester is PowerShell's testing framework; describe blocks group tests, it blocks define expectations, and Should assertions check behavior.",
+          "Dot-source or import script functions so tests can call them, and use TestDrive for isolated temporary files instead of writing into the repo.",
+          "Run Invoke-Pester in CI and fail the build when tests fail; test observable outputs and error paths, not private implementation details."
+        ],
+        "code": "# Inventory.Tests.ps1\nBeforeAll {\n    . \"$PSScriptRoot/Inventory.ps1\"\n}\n\nDescribe 'Get-InventorySummary' {\n    It 'counts in-stock and out-of-stock items' {\n        $items = @(\n            [pscustomobject]@{ Name = 'A'; Quantity = 4 }\n            [pscustomobject]@{ Name = 'B'; Quantity = 0 }\n            [pscustomobject]@{ Name = 'C'; Quantity = 2 }\n        )\n\n        $result = Get-InventorySummary -Items $items\n\n        $result.InStock | Should -Be 2\n        $result.OutOfStock | Should -Be 1\n    }\n\n    It 'throws for an empty item list' {\n        { Get-InventorySummary -Items @() } | Should -Throw\n    }\n}",
+        "output": "Invoke-Pester runs two passing tests and reports the script path when an assertion fails.",
+        "notes": [
+          "Use BeforeEach to reset test state and avoid order-dependent tests; each It block should be understandable on its own.",
+          "Pair Pester with PSScriptAnalyzer so style, security, and common bug checks run in the same pipeline."
+        ],
+        "exercise": {
+          "question": "Which Pester assertion checks that a script block throws an error?",
+          "codeSnippet": "{ Get-InventorySummary -Items @() } | Should -___",
+          "correctAnswer": "Throw",
+          "hint": "It is the verb used when code raises an error."
+        }
+      }
+    ]
+  }
 ]);
