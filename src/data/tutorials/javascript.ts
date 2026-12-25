@@ -316,5 +316,53 @@ export const JAVASCRIPT_CHAPTERS: Chapter[] = [
         }
       }
     ]
+  }),
+  createChapter(  {
+    "id": "js-testing",
+    "title": "JavaScript Testing with Vitest",
+    "section": "JavaScript Tutorial",
+    "summary": "Write fast unit tests with Vitest, assertions, mocks, and module isolation.",
+    "sections": [
+      {
+        "heading": "Writing and running focused tests",
+        "description": [
+          "Vitest discovers files such as *.test.js or *.spec.js, runs test() blocks, and provides expect assertions with readable diffs.",
+          "Group related tests with describe(), and use beforeEach to reset shared state so every test starts from the same setup.",
+          "Run vitest in watch mode during development and vitest run in CI to produce one deterministic pass or failure."
+        ],
+        "code": "// cart.test.js\nimport { beforeEach, describe, expect, test } from \"vitest\";\nimport { addItem, cartTotal } from \"./cart.js\";\n\nlet cart;\n\nbeforeEach(() => {\n  cart = [];\n});\n\ndescribe(\"shopping cart\", () => {\n  test(\"starts empty\", () => {\n    expect(cart).toEqual([]);\n    expect(cartTotal(cart)).toBe(0);\n  });\n\n  test(\"adds an item without mutating the original array\", () => {\n    const next = addItem(cart, { name: \"Lesson\", price: 12.5 });\n    expect(cart).toHaveLength(0);\n    expect(next).toHaveLength(1);\n    expect(cartTotal(next)).toBe(12.5);\n  });\n});",
+        "output": "Vitest runs 2 passing tests in the shopping cart suite.",
+        "notes": [
+          "Use toEqual for deep object or array comparisons and toBe for primitives and exact references.",
+          "Each test should state one behavior and fail with a message that makes the broken expectation obvious."
+        ],
+        "exercise": {
+          "question": "Which Vitest function resets shared state before every test in a file?",
+          "codeSnippet": "___(() => { cart = []; });",
+          "correctAnswer": "beforeEach",
+          "hint": "Its name describes when it runs relative to each test."
+        }
+      },
+      {
+        "heading": "Mocking modules and async behavior",
+        "description": [
+          "vi.fn creates a spy function that records calls and can be configured with mockResolvedValue or mockImplementation.",
+          "Use vi.mock for module boundaries such as network clients, and vi.restoreAllMocks or vi.clearAllMocks between tests to avoid leaked calls.",
+          "For promises, await the call under test and assert resolved values or rejections with await expect(...).rejects.toThrow()."
+        ],
+        "code": "import { afterEach, expect, test, vi } from \"vitest\";\nimport { fetchLesson } from \"./lessons.js\";\nimport { getJson } from \"./http.js\";\n\nvi.mock(\"./http.js\");\n\nafterEach(() => {\n  vi.resetAllMocks();\n});\n\ntest(\"returns the lesson payload\", async () => {\n  getJson.mockResolvedValue({ id: \"js-testing\" });\n  await expect(fetchLesson(\"js-testing\")).resolves.toEqual({\n    id: \"js-testing\",\n  });\n  expect(getJson).toHaveBeenCalledWith(\"/api/lessons/js-testing\");\n});\n\ntest(\"propagates network failures\", async () => {\n  getJson.mockRejectedValue(new Error(\"offline\"));\n  await expect(fetchLesson(\"js-testing\")).rejects.toThrow(\"offline\");\n});",
+        "output": "Both tests pass: the mocked HTTP client resolves a lesson payload and rejects with the expected error.",
+        "notes": [
+          "Mock at boundaries such as HTTP, filesystem, or time rather than mocking the module you are testing.",
+          "Use vi.useFakeTimers when testing timeouts or debounce behavior, then restore real timers after the test."
+        ],
+        "exercise": {
+          "question": "Which vi.fn configuration method makes a mock return a resolved promise?",
+          "codeSnippet": "getJson.___({ id: \"js-testing\" });",
+          "correctAnswer": "mockResolvedValue",
+          "hint": "Its name combines mock and ResolvedValue."
+        }
+      }
+    ]
   })
 ];
