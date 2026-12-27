@@ -211,5 +211,121 @@ export const JAVA_CHAPTERS: Chapter[] = [
       }
     }
   ]
-})
+}),
+  createChapter({
+    id: "java-junit",
+    title: "Java Testing with JUnit 5",
+    section: "Java Tutorial",
+    summary: "Write fast, repeatable Java unit tests with JUnit 5 annotations, assertions, exceptions, and parameterized cases.",
+    sections: [
+      {
+        heading: "Writing your first JUnit test",
+        description: [
+          "JUnit 5 discovers test methods in test classes and reports each pass or failure independently.",
+          "Keep each test focused on one behavior and use a descriptive method name that explains the expected result."
+        ],
+        code: `import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class PriceCalculatorTest {
+  @Test
+  void appliesDiscountToSubtotal() {
+    PriceCalculator calculator = new PriceCalculator();
+    double total = calculator.applyDiscount(100.0, 0.2);
+    assertEquals(80.0, total, 0.001);
+  }
+}`,
+        output: "The test passes when applyDiscount returns 80.0 within the allowed tolerance; otherwise JUnit reports the expected and actual values.",
+        notes: [
+          "Place test classes under src/test/java and keep them in the same package as the class under test.",
+          "Use a small tolerance for floating-point assertions because decimal values cannot always be represented exactly."
+        ],
+        exercise: {
+          question: "Which JUnit annotation marks a method as a test case?",
+          codeSnippet: "@___\nvoid appliesDiscountToSubtotal() { ... }",
+          correctAnswer: "Test",
+          hint: "The annotation is @Test."
+        }
+      },
+      {
+        heading: "Assertions and exceptions",
+        description: [
+          "Assertions compare actual values with expected values and fail the test with a readable message when they differ.",
+          "Use assertThrows to verify that invalid input produces the expected exception, and assertAll to report several related checks together."
+        ],
+        code: `import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class ShoppingCartTest {
+  @Test
+  void rejectsNegativeQuantity() {
+    ShoppingCart cart = new ShoppingCart();
+    IllegalArgumentException error = assertThrows(
+      IllegalArgumentException.class,
+      () -> cart.addItem("book", -1)
+    );
+    assertEquals("Quantity must be positive", error.getMessage());
+  }
+
+  @Test
+  void groupsRelatedAssertions() {
+    ShoppingCart cart = new ShoppingCart();
+    cart.addItem("book", 2);
+    assertAll(
+      () -> assertEquals(1, cart.lineCount()),
+      () -> assertEquals(2, cart.totalItems())
+    );
+  }
+}`,
+        output: "Both exception details and grouped cart properties are verified in one test run.",
+        notes: [
+          "Pass the exception class and a lambda that invokes the code under test to assertThrows.",
+          "Keep lambdas in assertAll short so a failure points clearly to the broken behavior."
+        ],
+        exercise: {
+          question: "Which assertion verifies that a block of code throws a specific exception?",
+          codeSnippet: "IllegalArgumentException error = ___(IllegalArgumentException.class, () -> cart.addItem('book', -1));",
+          correctAnswer: "assertThrows",
+          hint: "It captures the thrown exception so you can inspect it."
+        }
+      },
+      {
+        heading: "Parameterized tests and lifecycle",
+        description: [
+          "Parameterized tests run the same test method with multiple inputs, which keeps edge cases concise.",
+          "Lifecycle methods such as @BeforeEach run before every test so each case starts with fresh state."
+        ],
+        code: `import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class QuantityValidationTest {
+  private ShoppingCart cart;
+
+  @BeforeEach
+  void setUp() {
+    cart = new ShoppingCart();
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {1, 2, 5, 10})
+  void acceptsPositiveQuantities(int quantity) {
+    assertTrue(cart.isValidQuantity(quantity));
+  }
+}`,
+        output: "The same rule is checked against four positive quantities, with a fresh ShoppingCart created for each run.",
+        notes: [
+          "Use @ParameterizedTest with a source such as @ValueSource, @CsvSource, or @MethodSource.",
+          "Do not share mutable test state through static fields; lifecycle setup keeps tests isolated and order-independent."
+        ],
+        exercise: {
+          question: "Which annotation runs a setup method before each test?",
+          codeSnippet: "@___\nvoid setUp() { cart = new ShoppingCart(); }",
+          correctAnswer: "BeforeEach",
+          hint: "The annotation is @BeforeEach."
+        }
+      }
+    ]
+  })
 ];
