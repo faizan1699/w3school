@@ -1,8 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BadgeCheck, ExternalLink, GraduationCap, Search, X } from "lucide-react";
+import { ArrowUpDown, BadgeCheck, ExternalLink, GraduationCap, Search, X } from "lucide-react";
 import type { CourseLinkDto } from "@/dto/student.dto";
+
+type CourseSort = "recommended" | "title" | "provider" | "level";
+
+const LEVEL_ORDER = {
+  Beginner: 0,
+  Intermediate: 1,
+  Advanced: 2,
+} as const;
 
 interface CourseLinksGridProps {
   courses: CourseLinkDto[];
@@ -11,6 +19,7 @@ interface CourseLinksGridProps {
 export default function CourseLinksGrid({ courses }: CourseLinksGridProps) {
   const [query, setQuery] = useState("");
   const [freeOnly, setFreeOnly] = useState(false);
+  const [sortBy, setSortBy] = useState<CourseSort>("recommended");
   const normalizedQuery = query.trim().toLowerCase();
   const filteredCourses = useMemo(
     () =>
@@ -32,7 +41,28 @@ export default function CourseLinksGrid({ courses }: CourseLinksGridProps) {
       }),
     [courses, freeOnly, normalizedQuery],
   );
-  const hasFilters = normalizedQuery.length > 0 || freeOnly;
+  const sortedCourses = useMemo(() => {
+    if (sortBy === "recommended") {
+      return filteredCourses;
+    }
+    return [...filteredCourses].sort((left, right) => {
+      if (sortBy === "title") {
+        return left.title.localeCompare(right.title);
+      }
+      if (sortBy === "provider") {
+        return (
+          left.provider.localeCompare(right.provider) ||
+          left.title.localeCompare(right.title)
+        );
+      }
+      return (
+        LEVEL_ORDER[left.level] - LEVEL_ORDER[right.level] ||
+        left.title.localeCompare(right.title)
+      );
+    });
+  }, [filteredCourses, sortBy]);
+  const hasFilters =
+    normalizedQuery.length > 0 || freeOnly || sortBy !== "recommended";
 
   return (
     <div>
@@ -64,12 +94,27 @@ export default function CourseLinksGrid({ courses }: CourseLinksGridProps) {
           <BadgeCheck aria-hidden="true" className="h-3.5 w-3.5" />
           {freeOnly ? "Showing free only" : "Free only"}
         </button>
+        <label className="flex items-center gap-2 text-xs font-bold text-slate-600">
+          <ArrowUpDown aria-hidden="true" className="h-4 w-4" />
+          <span className="sr-only sm:not-sr-only">Sort</span>
+          <select
+            value={sortBy}
+            onChange={(event) => setSortBy(event.target.value as CourseSort)}
+            className="rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+          >
+            <option value="recommended">Recommended</option>
+            <option value="title">Title A-Z</option>
+            <option value="provider">Provider A-Z</option>
+            <option value="level">Level</option>
+          </select>
+        </label>
         {hasFilters ? (
           <button
             type="button"
             onClick={() => {
               setQuery("");
               setFreeOnly(false);
+              setSortBy("recommended");
             }}
             className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-slate-200 px-3 py-2.5 text-xs font-bold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"
           >
@@ -80,10 +125,10 @@ export default function CourseLinksGrid({ courses }: CourseLinksGridProps) {
       </div>
 
       <p className="mt-4 text-xs font-semibold text-slate-500" aria-live="polite">
-        Showing {filteredCourses.length} of {courses.length} courses
+        Showing {sortedCourses.length} of {courses.length} courses
       </p>
 
-      {filteredCourses.length === 0 ? (
+      {sortedCourses.length === 0 ? (
         <div className="mt-5 rounded-3xl border border-dashed border-slate-300 bg-white/70 p-8 text-center">
           <p className="font-bold text-slate-800">No courses match.</p>
           <p className="mt-1 text-sm text-slate-600">
@@ -92,7 +137,7 @@ export default function CourseLinksGrid({ courses }: CourseLinksGridProps) {
         </div>
       ) : (
         <div className="mt-5 grid gap-5 md:grid-cols-2">
-          {filteredCourses.map((course) => (
+          {sortedCourses.map((course) => (
             <a
               key={course.url}
               href={course.url}
