@@ -4,7 +4,7 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Chapter } from "@/types/tutorial";
-import { Bookmark, CheckCircle2, ChevronRight, ListTodo, RotateCcw, Search, X } from "lucide-react";
+import { Bookmark, CheckCircle2, ChevronDown, ChevronRight, ListTodo, RotateCcw, Search, X } from "lucide-react";
 import { useLearningState } from "@/components/LearningStateProvider";
 
 interface SidebarProps {
@@ -18,6 +18,9 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
   const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [showCompletedOnly, setShowCompletedOnly] = useState(false);
   const [showRemainingOnly, setShowRemainingOnly] = useState(false);
+  const [collapsedSections, setCollapsedSections] = useState<Set<string>>(
+    new Set(),
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const hasFilters =
@@ -78,6 +81,18 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
       }, {} as Record<string, Chapter[]>),
     [visibleChapters],
   );
+
+  function toggleSection(sectionTitle: string) {
+    setCollapsedSections((current) => {
+      const next = new Set(current);
+      if (next.has(sectionTitle)) {
+        next.delete(sectionTitle);
+      } else {
+        next.add(sectionTitle);
+      }
+      return next;
+    });
+  }
 
   return (
     <aside className="w-64 bg-white/70 backdrop-blur-xl border-r border-white/60 min-h-[calc(100vh-88px)] flex-shrink-0 p-4 overflow-y-auto">
@@ -229,49 +244,84 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
                   : "You have completed every lesson in this tutorial. Turn off the remaining filter to review them."}
           </p>
         )}
-        {Object.entries(sections).map(([sectionTitle, sectionChapters]) => (
-          <div key={sectionTitle}>
-            <div className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
-              {sectionTitle}
-            </div>
-            <ul className="space-y-0.5">
-              {sectionChapters.map((chap) => {
-                const targetUrl = `/tutorials/${languageSlug}/${chap.slug}`;
-                const isActive = pathname === targetUrl;
+        {Object.entries(sections).map(
+          ([sectionTitle, sectionChapters], sectionIndex) => {
+            const sectionId = `sidebar-section-${languageSlug}-${sectionIndex}`;
+            const isCollapsed =
+              !hasFilters && collapsedSections.has(sectionTitle);
 
-                return (
-                  <li key={chap.id}>
-                    <Link
-                      href={targetUrl}
-                      className={`block px-3 py-1.5 text-sm rounded font-medium transition ${
-                        isActive
-                          ? "bg-[#04AA6D] text-white shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)]"
-                          : "text-gray-700 hover:bg-[#E7E9EB] hover:text-black"
+            return (
+              <div key={sectionTitle}>
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    disabled={hasFilters}
+                    aria-expanded={!isCollapsed}
+                    aria-controls={sectionId}
+                    title={
+                      hasFilters
+                        ? "Clear filters to collapse sections"
+                        : isCollapsed
+                          ? "Expand section"
+                          : "Collapse section"
+                    }
+                    onClick={() => toggleSection(sectionTitle)}
+                    className="inline-flex min-w-0 items-center gap-1 text-left text-xs font-bold uppercase tracking-wider text-gray-500 transition hover:text-emerald-700 disabled:cursor-default disabled:opacity-70 disabled:hover:text-gray-500"
+                  >
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`h-3.5 w-3.5 shrink-0 transition-transform ${
+                        isCollapsed ? "-rotate-90" : ""
                       }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="truncate">{chap.title}</span>
-                        <span className="flex shrink-0 items-center gap-1">
-                          {bookmarkedChapters.has(chap.slug) && (
-                            <Bookmark
-                              aria-label="Saved lesson"
-                              className="h-3.5 w-3.5 fill-current text-amber-500"
-                            />
-                          )}
-                          {completedChapters.has(chap.slug) ? (
-                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                          ) : (
-                            isActive && <ChevronRight className="h-3.5 w-3.5" />
-                          )}
-                        </span>
-                      </div>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+                    />
+                    <span className="truncate">{sectionTitle}</span>
+                  </button>
+                  <span className="shrink-0 text-[10px] font-semibold text-slate-400">
+                    {sectionChapters.length}
+                  </span>
+                </div>
+                <ul id={sectionId} hidden={isCollapsed} className="space-y-0.5">
+                  {sectionChapters.map((chap) => {
+                    const targetUrl = `/tutorials/${languageSlug}/${chap.slug}`;
+                    const isActive = pathname === targetUrl;
+
+                    return (
+                      <li key={chap.id}>
+                        <Link
+                          href={targetUrl}
+                          className={`block px-3 py-1.5 text-sm rounded font-medium transition ${
+                            isActive
+                              ? "bg-[#04AA6D] text-white shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)]"
+                              : "text-gray-700 hover:bg-[#E7E9EB] hover:text-black"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="truncate">{chap.title}</span>
+                            <span className="flex shrink-0 items-center gap-1">
+                              {bookmarkedChapters.has(chap.slug) && (
+                                <Bookmark
+                                  aria-label="Saved lesson"
+                                  className="h-3.5 w-3.5 fill-current text-amber-500"
+                                />
+                              )}
+                              {completedChapters.has(chap.slug) ? (
+                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                              ) : (
+                                isActive && (
+                                  <ChevronRight className="h-3.5 w-3.5" />
+                                )
+                              )}
+                            </span>
+                          </div>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          },
+        )}
       </div>
     </aside>
   );
