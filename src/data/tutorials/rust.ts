@@ -311,5 +311,134 @@ export const RUST_CHAPTERS: Chapter[] = [
         }
       }
     ]
+  }),
+  createChapter({
+    id: "rust-axum-web",
+    title: "Rust Web Services with Axum",
+    section: "Rust Tutorial",
+    summary: "Build asynchronous Rust HTTP services with Axum, routing, extractors, shared state, and JSON responses.",
+    sections: [
+      {
+        heading: "A minimal Axum server",
+        description: [
+          "Axum is a web framework built on Tokio and Tower that composes routes from small async handler functions.",
+          "Create a Router, register routes with method routers such as get and post, bind a TCP listener, and serve the application."
+        ],
+        code: `use axum::{routing::get, Router};
+
+async fn health() -> &'static str {
+  "ok"
+}
+
+#[tokio::main]
+async fn main() {
+  let app = Router::new().route("/health", get(health));
+  let listener = tokio::net::TcpListener::bind("127.0.0.1:3000")
+    .await
+    .unwrap();
+
+  axum::serve(listener, app).await.unwrap();
+}`,
+        output: "The server listens on port 3000 and returns ok for GET /health.",
+        notes: [
+          "Add axum, tokio with the full feature, and serde dependencies to Cargo.toml.",
+          "Handlers are async functions that implement IntoResponse through their return type."
+        ],
+        exercise: {
+          question: "Which Axum routing helper registers a GET handler for a path?",
+          codeSnippet: "let app = Router::new().route(\"/health\", ___(health));",
+          correctAnswer: "get",
+          hint: "It is the lowercase HTTP method name."
+        }
+      },
+      {
+        heading: "Extractors for paths and payloads",
+        description: [
+          "Extractors pull typed data from the request and run before a handler executes.",
+          "Path reads URL parameters, Query reads the query string, and Json deserializes a request body when the Content-Type is application/json."
+        ],
+        code: `use axum::{extract::{Path, Query}, routing::get, Router};
+use serde::Deserialize;
+
+#[derive(Deserialize)]
+struct LessonQuery {
+  published: Option<bool>,
+}
+
+async fn lesson(Path(id): Path<u32>) -> String {
+  format!("Lesson {}", id)
+}
+
+async fn lessons(Query(query): Query<LessonQuery>) -> String {
+  format!("published={:?}", query.published)
+}
+
+let app = Router::new()
+  .route("/lessons/{id}", get(lesson))
+  .route("/lessons", get(lessons));`,
+        output: "GET /lessons/42 returns Lesson 42, and GET /lessons?published=true reads the optional boolean filter.",
+        notes: [
+          "Axum 0.8 uses brace syntax such as /lessons/{id} for path parameters instead of a colon prefix.",
+          "Option fields in a query struct are useful for optional filters; fields of the same name map automatically."
+        ],
+        exercise: {
+          question: "Which Axum extractor reads a dynamic segment from the request path?",
+          codeSnippet: "async fn lesson(___(id): Path<u32>) -> String { format!(\"Lesson {}\", id) }",
+          correctAnswer: "Path",
+          hint: "It is named after the URL path."
+        }
+      },
+      {
+        heading: "Shared state and JSON responses",
+        description: [
+          "Use with_state to attach shared application state such as a connection pool or configuration to a Router.",
+          "The State extractor retrieves that value, and Json wraps any Serialize value to send an application/json response."
+        ],
+        code: `use axum::{extract::State, routing::get, Json, Router};
+use serde::Serialize;
+use std::sync::Arc;
+
+#[derive(Clone)]
+struct AppState {
+  lessons: Arc<Vec<String>>,
+}
+
+#[derive(Serialize)]
+struct Lesson {
+  id: usize,
+  title: String,
+}
+
+async fn list_lessons(State(state): State<AppState>) -> Json<Vec<Lesson>> {
+  let lessons = state
+    .lessons
+    .iter()
+    .enumerate()
+    .map(|(index, title)| Lesson {
+      id: index + 1,
+      title: title.clone(),
+    })
+    .collect();
+
+  Json(lessons)
+}
+
+let state = AppState { lessons: Arc::new(vec![\"Axum\".to_string()]) };
+let app = Router::new()
+  .route(\"/lessons\", get(list_lessons))
+  .with_state(state);`,
+        output: "GET /lessons returns a JSON array containing one lesson object with an id and title.",
+        notes: [
+          "State types must implement Clone because Axum clones them for each request.",
+          "Use Arc only for data that should be shared cheaply; clone the outer state handle rather than deep-copying large values."
+        ],
+        exercise: {
+          question: "Which Axum wrapper converts a serializable value into a JSON HTTP response?",
+          codeSnippet: "async fn list_lessons() -> ___(Vec<Lesson>) { }",
+          correctAnswer: "Json",
+          hint: "The wrapper is named after the JSON response format."
+        }
+      }
+    ]
   })
 ];
