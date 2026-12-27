@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowRight, Award, CheckCircle2, CircleHelp, Copy, Download, Printer, Share2 } from "lucide-react";
+import { ArrowRight, Award, CheckCircle2, CircleHelp, Copy, Download, Flag, Printer, Share2 } from "lucide-react";
 import { getLearnerId } from "@/lib/learner-id";
 import QuizQuestionNavigator from "@/components/QuizQuestionNavigator";
 import {
@@ -86,6 +86,9 @@ export default function QuizRunner({
   const [copiedResult, setCopiedResult] = useState(false);
   const [copiedMissed, setCopiedMissed] = useState(false);
   const [sharedResult, setSharedResult] = useState(false);
+  const [flaggedQuestions, setFlaggedQuestions] = useState<Set<string>>(
+    new Set(),
+  );
 
   const answeredCount = Object.keys(answers).length;
   const answeredPercent =
@@ -186,11 +189,27 @@ export default function QuizRunner({
     }
   }
 
+  function toggleFlag(questionId: string) {
+    if (result || isSubmitting) {
+      return;
+    }
+    setFlaggedQuestions((current) => {
+      const next = new Set(current);
+      if (next.has(questionId)) {
+        next.delete(questionId);
+      } else {
+        next.add(questionId);
+      }
+      return next;
+    });
+  }
+
   function clearAnswers() {
     if (result || Object.keys(answers).length === 0 || isSubmitting) {
       return;
     }
     setAnswers({});
+    setFlaggedQuestions(new Set());
     setError(null);
     setDraftStatus("Answers cleared. Select your answers again when ready.");
     setAttemptStartedAt(Date.now());
@@ -345,6 +364,7 @@ export default function QuizRunner({
     setCopiedResult(false);
     setSharedResult(false);
     setAnswers({});
+    setFlaggedQuestions(new Set());
     setResult(null);
     setError(null);
     setAttemptStartedAt(Date.now());
@@ -368,6 +388,7 @@ export default function QuizRunner({
           const correctIndex = result?.review[index]?.correctIndex;
           const answeredCorrectly =
             correctIndex !== undefined && answers[item.id] === correctIndex;
+          const isFlagged = flaggedQuestions.has(item.id);
 
           return (
             <fieldset
@@ -383,9 +404,42 @@ export default function QuizRunner({
                 {index + 1}
               </span>
               <div className="min-w-0 flex-1">
-                <h2 className="font-bold leading-6 text-slate-900">
-                  {item.question}
-                </h2>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <h2 className="font-bold leading-6 text-slate-900">
+                    {item.question}
+                  </h2>
+                  {!result ? (
+                    <button
+                      type="button"
+                      onClick={() => toggleFlag(item.id)}
+                      aria-pressed={isFlagged}
+                      title={
+                        isFlagged
+                          ? "Remove review flag"
+                          : "Flag this question for review"
+                      }
+                      className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold transition ${
+                        isFlagged
+                          ? "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                          : "border-slate-200 bg-white text-slate-500 hover:border-amber-300 hover:text-amber-700"
+                      }`}
+                    >
+                      <Flag
+                        aria-hidden="true"
+                        className={`h-3 w-3 ${isFlagged ? "fill-current" : ""}`}
+                      />
+                      {isFlagged ? "Flagged" : "Flag for review"}
+                    </button>
+                  ) : isFlagged ? (
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800">
+                      <Flag
+                        aria-hidden="true"
+                        className="h-3 w-3 fill-current"
+                      />
+                      Flagged
+                    </span>
+                  ) : null}
+                </div>
                 <div className="mt-4 grid gap-2 sm:grid-cols-2">
                   {item.options.map((option, optionIndex) => {
                     const selected = answers[item.id] === optionIndex;
@@ -643,7 +697,11 @@ export default function QuizRunner({
             {formatDuration(elapsedSeconds)}
           </p>
         </div>
-        <QuizQuestionNavigator questions={quiz.questions} answers={answers} />
+        <QuizQuestionNavigator
+          questions={quiz.questions}
+          answers={answers}
+          flaggedQuestions={flaggedQuestions}
+        />
         <Link
           href={`/tutorials/${language}/${defaultChapter}`}
           className="mt-4 inline-flex text-sm font-bold text-emerald-700 hover:text-emerald-800"
