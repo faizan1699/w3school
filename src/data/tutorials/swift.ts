@@ -266,5 +266,107 @@ print(learner.describe())`,
       }
     }
   ]
-})
+}),
+  createChapter({
+    id: "swift-testing",
+    title: "Swift Testing",
+    section: "Swift Tutorial",
+    summary: "Write modern Swift tests with the Swift Testing framework using @Test, #expect, parameterized cases, and suites.",
+    sections: [
+      {
+        heading: "Writing tests with #expect",
+        description: [
+          "Swift Testing replaces XCTest assertions with the @Test macro and the #expect macro.",
+          "Test functions are plain Swift functions, and the framework records each expectation in the test report."
+        ],
+        code: `import Testing
+@testable import Lessons
+
+struct LessonTests {
+  @Test func normalizesTitle() {
+    let lesson = Lesson(title: "  Swift Basics  ")
+    #expect(lesson.normalizedTitle == "Swift Basics")
+  }
+}`,
+        output: "The test passes when normalizedTitle trims surrounding whitespace and fails with the expected and actual values otherwise.",
+        notes: [
+          "Add Swift Testing with the swift-testing package or use the version included in recent Swift toolchains.",
+          "Use @testable import to access internal types from the module you are testing."
+        ],
+        exercise: {
+          question: "Which macro records an expectation in a Swift Testing test?",
+          codeSnippet: "___ (lesson.normalizedTitle == \"Swift Basics\")",
+          correctAnswer: "#expect",
+          hint: "The macro name starts with a number sign."
+        }
+      },
+      {
+        heading: "Parameterized and throwing tests",
+        description: [
+          "Pass a collection of arguments to @Test when the same behavior should be checked for multiple inputs.",
+          "For throwing code, use #expect(throws:) with a closure so the expected error type is explicit."
+        ],
+        code: `import Testing
+@testable import Lessons
+
+struct LessonValidationTests {
+  @Test(arguments: ["  Intro  ", "Intro", " Intro "])
+  func trimsWhitespace(input: String) {
+    #expect(input.trimmingCharacters(in: .whitespaces) == "Intro")
+  }
+
+  @Test func rejectsEmptyTitle() {
+    let lesson = Lesson(title: " ")
+    #expect(throws: ValidationError.self) {
+      try lesson.validate()
+    }
+  }
+}`,
+        output: "The parameterized test runs once per input, and the validation test confirms the expected error type is thrown.",
+        notes: [
+          "Use a custom argument struct when a test needs several related values such as input and expected output.",
+          "Mark a helper method @Test only when it should appear as its own test in reports."
+        ],
+        exercise: {
+          question: "Which @Test argument supplies multiple inputs to one test function?",
+          codeSnippet: "@Test(___: [1, 2, 3]) func handlesPositiveNumbers(value: Int) { ... }",
+          correctAnswer: "arguments",
+          hint: "It is the plural of argument."
+        }
+      },
+      {
+        heading: "Suites and test organization",
+        description: [
+          "Group related tests in a struct or class annotated with @Suite to share a display name and setup logic.",
+          "Testing marks failures with precise source locations, making it easy to jump directly to the expectation that failed."
+        ],
+        code: `import Testing
+@testable import Lessons
+
+@Suite("Lesson validation")
+struct LessonValidationSuite {
+  @Test func acceptsValidTitle() {
+    let lesson = Lesson(title: "Swift Testing")
+    #expect(lesson.isValid)
+  }
+
+  @Test func rejectsBlankTitle() {
+    let lesson = Lesson(title: "   ")
+    #expect(!lesson.isValid)
+  }
+}`,
+        output: "The suite groups two validation tests under the display name Lesson validation in test output.",
+        notes: [
+          "Prefer small, focused tests that each describe one behavior instead of long tests with many unrelated expectations.",
+          "Run tests in Xcode or with swift test; Swift Testing integrates with both command-line and IDE test runners."
+        ],
+        exercise: {
+          question: "Which macro gives a group of tests a custom display name?",
+          codeSnippet: "@___(\"Lesson validation\") struct LessonValidationSuite { }",
+          correctAnswer: "Suite",
+          hint: "The macro matches the word for a group of tests."
+        }
+      }
+    ]
+  })
 ];
