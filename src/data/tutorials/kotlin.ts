@@ -258,5 +258,122 @@ fun main() = runBlocking {
       }
     }
   ]
-})
+}),
+  createChapter({
+    id: "kotlin-ktor",
+    title: "Kotlin Web Services with Ktor",
+    section: "Kotlin Tutorial",
+    summary: "Create lightweight HTTP services in Kotlin with Ktor, routing, request parameters, JSON responses, and testing.",
+    sections: [
+      {
+        heading: "Starting a Ktor server",
+        description: [
+          "Ktor is a Kotlin-native framework for building asynchronous servers and clients with coroutines.",
+          "An embedded server starts Netty and installs application modules where you configure plugins and routes."
+        ],
+        code: `import io.ktor.server.application.*
+import io.ktor.server.engine.*
+import io.ktor.server.netty.*
+import io.ktor.server.response.*
+import io.ktor.server.routing.*
+
+fun main() {
+  embeddedServer(Netty, port = 8080) {
+    routing {
+      get("/health") {
+        call.respondText("ok")
+      }
+    }
+  }.start(wait = true)
+}`,
+        output: "GET /health returns 200 OK with the body ok while the server keeps running until stopped.",
+        notes: [
+          "Use Gradle's application plugin and the Ktor Gradle plugin to package and run the server consistently.",
+          "Read the port and environment settings from configuration instead of hard-coding them for production."
+        ],
+        exercise: {
+          question: "Which Ktor function creates an embedded server with Netty?",
+          codeSnippet: "val server = ___(Netty, port = 8080) { module() }",
+          correctAnswer: "embeddedServer",
+          hint: "The function name says that it starts an embedded server."
+        }
+      },
+      {
+        heading: "Routes and request parameters",
+        description: [
+          "Ktor routes match HTTP methods and URL patterns, and path parameters are declared with braces.",
+          "Inside a route handler, call provides access to the request and response, including typed parameters and response helpers."
+        ],
+        code: `import io.ktor.http.*
+import io.ktor.server.application.*
+import io.ktor.server.response.*
+import io.ktor.server.routing.*
+
+fun Route.lessonRoutes() {
+  get("/lessons/{id}") {
+    val id = call.parameters["id"]
+    if (id == null) {
+      call.respondText("Missing id", status = HttpStatusCode.BadRequest)
+      return@get
+    }
+    call.respondText("Lesson " + id)
+  }
+
+  post("/lessons") {
+    call.respondText("Created", status = HttpStatusCode.Created)
+  }
+}`,
+        output: "GET /lessons/42 returns Lesson 42, and POST /lessons responds with 201 Created.",
+        notes: [
+          "Use return@get to exit a route handler early without returning from the surrounding function.",
+          "Organize related routes in extension functions on Route and register them inside routing."
+        ],
+        exercise: {
+          question: "Which request property returns the path parameters as a map?",
+          codeSnippet: "get(\"/lessons/{id}\") { val id = call.___[\"id\"] }",
+          correctAnswer: "parameters",
+          hint: "It contains named values captured from the URL pattern."
+        }
+      },
+      {
+        heading: "JSON responses and content negotiation",
+        description: [
+          "ContentNegotiation converts Kotlin objects to JSON when a route calls respond with a data class.",
+          "Install the plugin with the kotlinx.serialization converter and mark response types with @Serializable."
+        ],
+        code: `import io.ktor.serialization.kotlinx.json.*
+import io.ktor.server.application.*
+import io.ktor.server.plugins.contentnegotiation.*
+import io.ktor.server.response.*
+import io.ktor.server.routing.*
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class Lesson(val id: Int, val title: String)
+
+fun Application.configureRoutes() {
+  install(ContentNegotiation) {
+    json()
+  }
+
+  routing {
+    get("/lessons") {
+      call.respond(listOf(Lesson(1, "Ktor"), Lesson(2, "Routing")))
+    }
+  }
+}`,
+        output: "GET /lessons returns application/json containing an array of lesson objects.",
+        notes: [
+          "Add ktor-server-content-negotiation and ktor-serialization-kotlinx-json dependencies to your project.",
+          "In Ktor 3, test routes with testApplication and inspect response status, headers, and body."
+        ],
+        exercise: {
+          question: "Which plugin converts Kotlin objects into JSON and other negotiated formats?",
+          codeSnippet: "install(___) { json() }",
+          correctAnswer: "ContentNegotiation",
+          hint: "The plugin name starts with Content."
+        }
+      }
+    ]
+  })
 ];
