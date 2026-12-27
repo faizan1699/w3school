@@ -248,5 +248,115 @@ export const CSHARP_CHAPTERS: Chapter[] = [
       }
     }
   ]
-})
+}),
+  createChapter({
+    id: "csharp-ef-core",
+    title: "C# Data Access with EF Core",
+    section: "C# Tutorial",
+    summary: "Model entities and query relational data in C# with Entity Framework Core, DbContext, LINQ, and migrations.",
+    sections: [
+      {
+        heading: "Model and DbContext",
+        description: [
+          "Entity Framework Core maps C# classes to database tables and tracks changes to objects loaded through a DbContext.",
+          "Define entity properties as normal C# properties and expose each table through a DbSet on your context class."
+        ],
+        code: `using Microsoft.EntityFrameworkCore;
+
+public class Lesson
+{
+  public int Id { get; set; }
+  public string Title { get; set; } = string.Empty;
+  public string Slug { get; set; } = string.Empty;
+  public int Order { get; set; }
+}
+
+public class AppDbContext : DbContext
+{
+  public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+
+  public DbSet<Lesson> Lessons => Set<Lesson>();
+}`,
+        output: "EF Core can create a Lessons table from the Lesson entity and open a session through AppDbContext.",
+        notes: [
+          "Keep DbContext registrations in dependency injection with AddDbContext and a scoped lifetime.",
+          "DbContext is not thread-safe, so do not share one instance across parallel requests."
+        ],
+        exercise: {
+          question: "Which EF Core type represents a queryable table on a DbContext?",
+          codeSnippet: "public ___<Lesson> Lessons => Set<Lesson>();",
+          correctAnswer: "DbSet",
+          hint: "Its name combines Db and Set."
+        }
+      },
+      {
+        heading: "Querying and saving data",
+        description: [
+          "LINQ queries against a DbSet are translated into SQL and executed when you enumerate or await the query.",
+          "Add new entities to a DbSet, update tracked properties, and call SaveChangesAsync to persist all pending changes in one transaction."
+        ],
+        code: `await using var db = new AppDbContext(options);
+
+var lessons = await db.Lessons
+  .Where(lesson => lesson.Order >= 2)
+  .OrderBy(lesson => lesson.Order)
+  .ToListAsync();
+
+db.Lessons.Add(new Lesson
+{
+  Title = "EF Core",
+  Slug = "ef-core",
+  Order = 3
+});
+
+await db.SaveChangesAsync();`,
+        output: "The query loads matching lessons in order, and SaveChangesAsync inserts the new lesson row into the database.",
+        notes: [
+          "Use AsNoTracking for read-only queries that do not need change tracking.",
+          "Call ToListAsync only when you need the full list; keep filtering and paging in the database query."
+        ],
+        exercise: {
+          question: "Which method persists pending inserts and updates in EF Core?",
+          codeSnippet: "await db.___Async();",
+          correctAnswer: "SaveChanges",
+          hint: "It saves all changes tracked by the context."
+        }
+      },
+      {
+        heading: "Migrations and relationships",
+        description: [
+          "Migrations record model changes as code so you can review and apply schema updates consistently.",
+          "Configure relationships in OnModelCreating or with conventions, then generate a migration and update the database from the command line."
+        ],
+        code: `public class Course
+{
+  public int Id { get; set; }
+  public string Title { get; set; } = string.Empty;
+  public ICollection<Lesson> Lessons { get; set; } = new List<Lesson>();
+}
+
+protected override void OnModelCreating(ModelBuilder modelBuilder)
+{
+  modelBuilder.Entity<Course>()
+    .HasMany(course => course.Lessons)
+    .WithOne(lesson => lesson.Course)
+    .HasForeignKey(lesson => lesson.CourseId);
+}
+
+// dotnet ef migrations add AddCourses
+// dotnet ef database update`,
+        output: "A migration adds the Courses table and CourseId foreign key, then the update command applies the schema change.",
+        notes: [
+          "Review generated migrations before applying them, especially when renaming or dropping columns.",
+          "Use Include when loading a relationship you plan to read, and enable lazy loading only when it fits your design."
+        ],
+        exercise: {
+          question: "Which fluent API method configures the one-to-many side of a relationship?",
+          codeSnippet: "modelBuilder.Entity<Course>().___(course => course.Lessons)",
+          correctAnswer: "HasMany",
+          hint: "It is the opposite of HasOne."
+        }
+      }
+    ]
+  })
 ];
