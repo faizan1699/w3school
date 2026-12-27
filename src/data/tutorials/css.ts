@@ -261,5 +261,128 @@ export const CSS_CHAPTERS: Chapter[] = [
         }
       }
     ]
+  }),
+  createChapter({
+    id: "css-container-queries",
+    title: "CSS Container Queries",
+    section: "CSS Tutorial",
+    summary: "Build reusable components that respond to their own container size with container-type, container-name, and @container rules.",
+    sections: [
+      {
+        heading: "Why container queries?",
+        description: [
+          "Media queries respond to the viewport, but a card in a narrow sidebar may need a different layout even on a wide desktop screen.",
+          "Container queries let a component respond to the inline size of its nearest query container. Set container-type on the wrapper, then write an @container rule for its children."
+        ],
+        code: `.card-list {
+  container-type: inline-size;
+  container-name: cards;
+  display: grid;
+  gap: 1rem;
+}
+
+.card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: white;
+  border-radius: 1rem;
+}
+
+@container cards (min-width: 32rem) {
+  .card {
+    grid-template-columns: 8rem 1fr;
+    align-items: center;
+  }
+}`,
+        output: "Cards stack vertically while the list is narrow. When the list container is at least 32rem wide, each card switches to a two-column layout.",
+        notes: [
+          "Apply container-type to the wrapper whose size should drive the breakpoint, not automatically to every component.",
+          "Inline-size containment is usually the safest starting point because it enables width queries without changing block sizing."
+        ],
+        exercise: {
+          question: "Which CSS property turns an element into a size query container?",
+          codeSnippet: ".card-list { ___: inline-size; }",
+          correctAnswer: "container-type",
+          hint: "It defines the type of containment used for queries."
+        }
+      },
+      {
+        heading: "Naming and scoping containers",
+        description: [
+          "A named container prevents a nested component from accidentally matching an outer container.",
+          "Use container-name when several containers could be ancestors of the same element, then reference that name after @container."
+        ],
+        code: `.layout {
+  display: grid;
+  grid-template-columns: 16rem 1fr;
+  gap: 1.5rem;
+}
+
+.sidebar {
+  container-type: inline-size;
+  container-name: sidebar;
+}
+
+.sidebar .badge {
+  display: block;
+  padding: 0.5rem;
+}
+
+@container sidebar (min-width: 14rem) {
+  .sidebar .badge {
+    display: flex;
+    justify-content: space-between;
+  }
+}`,
+        output: "Badges in the sidebar stack while the sidebar is narrow, then align label and value horizontally once the sidebar container reaches 14rem.",
+        notes: [
+          "The optional container-name lets you target a specific ancestor instead of the nearest query container.",
+          "Keep container names descriptive and local to the component so future layout changes are easier to reason about."
+        ],
+        exercise: {
+          question: "Which at-rule applies styles when a named container meets a width condition?",
+          codeSnippet: "@___ sidebar (min-width: 14rem) { ... }",
+          correctAnswer: "container",
+          hint: "It is the container query counterpart to @media."
+        }
+      },
+      {
+        heading: "Responsive component patterns",
+        description: [
+          "Container queries work well with fluid typography and intrinsic layout so a component adapts smoothly between breakpoints.",
+          "Use clamp for spacing and minmax in grids, then add a container query only when the layout needs a structural change."
+        ],
+        code: `.profile-grid {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: clamp(0.75rem, 2cqi, 1.5rem);
+}
+
+.profile-summary {
+  padding: clamp(1rem, 3cqi, 2rem);
+}
+
+@container (min-width: 45rem) {
+  .profile-summary {
+    display: grid;
+    grid-template-columns: 6rem 1fr auto;
+    align-items: center;
+  }
+}`,
+        output: "The profile grid automatically fits as many columns as the container allows, while the summary becomes a three-column row only in a wide container.",
+        notes: [
+          "Use cqi units for spacing tied to container width and clamp to keep values within readable limits.",
+          "Always test components in narrow and wide containers; a component that only looks right at full viewport width is not truly reusable."
+        ],
+        exercise: {
+          question: "Which unit represents one percent of a query container's inline size?",
+          codeSnippet: "gap: clamp(0.75rem, 2___, 1.5rem);",
+          correctAnswer: "cqi",
+          hint: "The i stands for inline size."
+        }
+      }
+    ]
   })
 ];
