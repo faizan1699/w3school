@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MessageSquareHeart, ThumbsDown, ThumbsUp } from "lucide-react";
+import { MessageSquareHeart, RotateCcw, ThumbsDown, ThumbsUp } from "lucide-react";
 
 type FeedbackValue = "helpful" | "not-helpful";
 
@@ -62,6 +62,17 @@ export default function LessonFeedback({ chapterPath }: { chapterPath: string })
     }
   }
 
+  function clearFeedback() {
+    try {
+      localStorage.removeItem(storageKey);
+      setFeedback(null);
+      setStatus("Feedback cleared. Choose a rating anytime.");
+    } catch (error) {
+      console.error("Could not clear lesson feedback.", error);
+      setStatus("Feedback could not be cleared in this browser.");
+    }
+  }
+
   return (
     <section
       aria-labelledby="lesson-feedback-heading"
@@ -106,6 +117,17 @@ export default function LessonFeedback({ chapterPath }: { chapterPath: string })
             <ThumbsDown aria-hidden="true" className="h-3.5 w-3.5" />
             Not yet
           </button>
+          {feedback ? (
+            <button
+              type="button"
+              disabled={!ready}
+              onClick={clearFeedback}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-500 transition hover:border-slate-300 hover:text-slate-700 disabled:opacity-50"
+            >
+              <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
+              Clear
+            </button>
+          ) : null}
         </div>
       </div>
       <p aria-live="polite" className="mt-2 text-xs text-slate-500">
