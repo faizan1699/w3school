@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Copy, Download, Printer } from "lucide-react";
+import { Copy, Download, Printer, Share2 } from "lucide-react";
 import type { HelpArticle } from "@/data/help";
 
 export default function HelpArticleSearch({
@@ -13,6 +13,7 @@ export default function HelpArticleSearch({
   const [topic, setTopic] = useState("all");
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [copiedArticleId, setCopiedArticleId] = useState<string | null>(null);
+  const [sharedArticleId, setSharedArticleId] = useState<string | null>(null);
   const [copiedArticleContentId, setCopiedArticleContentId] = useState<string | null>(null);
   const [copiedAllLinks, setCopiedAllLinks] = useState(false);
   const normalizedQuery = query.trim().toLowerCase();
@@ -50,6 +51,33 @@ export default function HelpArticleSearch({
     } catch {
       setCopiedArticleId(null);
     }
+  }
+
+  async function shareArticle(article: HelpArticle) {
+    const url = window.location.origin + "/help#" + article.id;
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: article.question,
+          text: "Help article: " + article.category,
+          url,
+        });
+        setSharedArticleId(article.id);
+        window.setTimeout(
+          () =>
+            setSharedArticleId((current) =>
+              current === article.id ? null : current,
+            ),
+          2000,
+        );
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+      }
+    }
+    await copyArticleLink(article.id);
   }
 
   async function copyArticleContent(article: HelpArticle) {
@@ -263,6 +291,18 @@ export default function HelpArticleSearch({
                 >
                   <Copy aria-hidden="true" className="h-3.5 w-3.5" />
                   {copiedArticleId === article.id ? "Link copied" : "Copy link"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void shareArticle(article)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:bg-white hover:text-emerald-700"
+                >
+                  <Share2 aria-hidden="true" className="h-3.5 w-3.5" />
+                  {sharedArticleId === article.id
+                    ? "Article shared"
+                    : copiedArticleId === article.id
+                      ? "Link copied"
+                      : "Share article"}
                 </button>
                 <button
                   type="button"
