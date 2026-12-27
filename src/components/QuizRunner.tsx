@@ -322,6 +322,25 @@ export default function QuizRunner({
     URL.revokeObjectURL(url);
   }
 
+  function reviewFirstMissed() {
+    if (!result) {
+      return;
+    }
+    const firstMissed = quiz.questions.find((question) => {
+      const review = result.review.find((item) => item.id === question.id);
+      return review && answers[question.id] !== review.correctIndex;
+    });
+    if (!firstMissed) {
+      return;
+    }
+    const target = document.getElementById(`quiz-question-${firstMissed.id}`);
+    if (!target) {
+      return;
+    }
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    target.focus({ preventScroll: true });
+  }
+
   function retryQuiz() {
     setCopiedResult(false);
     setSharedResult(false);
@@ -354,7 +373,8 @@ export default function QuizRunner({
             <fieldset
               key={item.id}
               id={`quiz-question-${item.id}`}
-              className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur sm:p-6"
+              tabIndex={-1}
+              className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:p-6"
               disabled={Boolean(result) || isSubmitting}
             >
             <legend className="sr-only">Question {index + 1}</legend>
@@ -532,14 +552,24 @@ export default function QuizRunner({
                     {copiedResult ? "Result copied" : "Copy result"}
                   </button>
                   {result.correctCount < result.totalQuestions ? (
-                    <button
-                      type="button"
-                      onClick={() => void copyMissedQuestions()}
-                      className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-slate-400"
-                    >
-                      <Copy className="h-4 w-4" />
-                      {copiedMissed ? "Missed copied" : "Copy missed questions"}
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={reviewFirstMissed}
+                        className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-slate-400"
+                      >
+                        <CircleHelp className="h-4 w-4" />
+                        Review first missed
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void copyMissedQuestions()}
+                        className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-slate-400"
+                      >
+                        <Copy className="h-4 w-4" />
+                        {copiedMissed ? "Missed copied" : "Copy missed questions"}
+                      </button>
+                    </>
                   ) : null}
                   <button
                     type="button"
