@@ -265,5 +265,116 @@ puts student.greeting
       }
     }
   ]
-})
+}),
+  createChapter({
+    id: "ruby-rails",
+    title: "Ruby on Rails Basics",
+    section: "Ruby Tutorial",
+    summary: "Build a small Ruby on Rails feature with routes, controllers, ActiveRecord models, migrations, and ERB views.",
+    sections: [
+      {
+        heading: "Routes and controllers",
+        description: [
+          "Rails follows the model-view-controller pattern. Routes map URLs to controller actions, and each action prepares data for a response.",
+          "The resources helper generates RESTful routes for a model, while explicit actions such as index and show handle listing and detail pages."
+        ],
+        code: `# config/routes.rb
+Rails.application.routes.draw do
+  resources :lessons, only: [:index, :show, :new, :create]
+  root "lessons#index"
+end
+
+# app/controllers/lessons_controller.rb
+class LessonsController < ApplicationController
+  def index
+    @lessons = Lesson.order(:position)
+  end
+
+  def show
+    @lesson = Lesson.find(params[:id])
+  end
+end`,
+        output: "GET /lessons maps to LessonsController#index, while GET /lessons/:id maps to the show action with params[:id].",
+        notes: [
+          "Keep controllers thin by moving reusable business logic into models or service objects.",
+          "Use strong parameters in create and update actions before passing input to ActiveRecord."
+        ],
+        exercise: {
+          question: "Which routes helper defines standard index, show, new, and create routes for lessons?",
+          codeSnippet: "___ :lessons, only: [:index, :show, :new, :create]",
+          correctAnswer: "resources",
+          hint: "Plural resources generate RESTful routes for a collection."
+        }
+      },
+      {
+        heading: "Models and migrations",
+        description: [
+          "ActiveRecord models map to database tables and provide validations, associations, and query methods.",
+          "Migrations describe schema changes in Ruby so every environment can apply the same database structure."
+        ],
+        code: `# app/models/lesson.rb
+class Lesson < ApplicationRecord
+  validates :title, presence: true
+  validates :slug, presence: true, uniqueness: true
+end
+
+# db/migrate/20260101000000_create_lessons.rb
+class CreateLessons < ActiveRecord::Migration[7.1]
+  def change
+    create_table :lessons do |t|
+      t.string :title, null: false
+      t.string :slug, null: false
+      t.integer :position, default: 0, null: false
+      t.timestamps
+    end
+
+    add_index :lessons, :slug, unique: true
+  end
+end`,
+        output: "Running bin/rails db:migrate creates the lessons table with a unique slug index and enables model validations.",
+        notes: [
+          "Add database constraints as well as model validations so invalid rows cannot be written by other processes.",
+          "Use reversible migrations or write explicit up and down methods when a change cannot be reversed automatically."
+        ],
+        exercise: {
+          question: "Which model method adds a presence check for the title attribute?",
+          codeSnippet: "___ :title, presence: true",
+          correctAnswer: "validates",
+          hint: "It defines validation rules on a model attribute."
+        }
+      },
+      {
+        heading: "Views and forms",
+        description: [
+          "ERB templates mix HTML with Ruby code to render data prepared by the controller.",
+          "The form_with helper builds a form that works with RESTful create and update routes, including CSRF protection."
+        ],
+        code: `<h1>Lessons</h1>
+<ul>
+  <% @lessons.each do |lesson| %>
+    <li><%= link_to lesson.title, lesson %></li>
+  <% end %>
+</ul>
+
+<%= form_with model: @lesson do |form| %>
+  <div>
+    <%= form.label :title %>
+    <%= form.text_field :title %>
+  </div>
+  <%= form.submit "Save lesson" %>
+<% end %>`,
+        output: "The index page lists each lesson with a link, and the form submits a new lesson to LessonsController#create.",
+        notes: [
+          "Use <% %> for control flow and <%= %> for values that should appear in the HTML output.",
+          "Move repeated markup into partials under app/views so index and edit pages can share the same form."
+        ],
+        exercise: {
+          question: "Which Rails view helper generates a model-backed form with CSRF protection?",
+          codeSnippet: "<%= ___(model: @lesson) do |form| %>",
+          correctAnswer: "form_with",
+          hint: "The helper name ends with _with."
+        }
+      }
+    ]
+  })
 ];
