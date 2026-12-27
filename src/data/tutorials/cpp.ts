@@ -258,5 +258,86 @@ export const CPP_CHAPTERS: Chapter[] = [
         }
       }
     ]
+  }),
+  createChapter({
+    id: "cpp-cmake",
+    title: "C++ Builds with CMake",
+    section: "C++ Tutorial",
+    summary: "Organize C++ projects with modern CMake targets, reusable libraries, and automated tests.",
+    sections: [
+      {
+        heading: "A minimal CMake project",
+        description: [
+          "CMake describes build targets in a platform-neutral CMakeLists.txt and generates project files for compilers and IDEs.",
+          "Start with the minimum CMake version, define a project, and attach source files to an executable target."
+        ],
+        code: `cmake_minimum_required(VERSION 3.20)
+project(greeter VERSION 1.0 LANGUAGES CXX)
+
+add_executable(greeter src/main.cpp)
+target_compile_features(greeter PRIVATE cxx_std_20)`,
+        output: "Running cmake -S . -B build and cmake --build build creates the greeter executable for the active toolchain.",
+        notes: [
+          "Use an out-of-source build directory such as build so generated files stay separate from source files.",
+          "Requiring a compiler feature with target_compile_features is clearer than adding global compiler flags."
+        ],
+        exercise: {
+          question: "Which CMake command declares an executable target from source files?",
+          codeSnippet: "___(greeter src/main.cpp)",
+          correctAnswer: "add_executable",
+          hint: "The name combines add and executable."
+        }
+      },
+      {
+        heading: "Libraries and include directories",
+        description: [
+          "Put reusable code in a library target and describe its public requirements with target-based commands.",
+          "Targets that link the library inherit public include directories and compile features automatically."
+        ],
+        code: `add_library(greeting_lib STATIC src/greeting.cpp)
+target_include_directories(greeting_lib PUBLIC include)
+target_compile_features(greeting_lib PUBLIC cxx_std_20)
+
+add_executable(greeter src/main.cpp)
+target_link_libraries(greeter PRIVATE greeting_lib)`,
+        output: "The greeter executable can include headers from include/ and link against greeting_lib without repeating compiler settings.",
+        notes: [
+          "Prefer PUBLIC and PRIVATE keywords so dependencies are explicit and do not leak unnecessarily.",
+          "Do not hard-code compiler flags such as -I or -l; target_* commands work across generators and platforms."
+        ],
+        exercise: {
+          question: "Which command connects an executable target to a library target?",
+          codeSnippet: "___(greeter PRIVATE greeting_lib)",
+          correctAnswer: "target_link_libraries",
+          hint: "It controls both libraries and link options for a target."
+        }
+      },
+      {
+        heading: "Tests and build configurations",
+        description: [
+          "CMake can register test executables with CTest so the same commands run locally and in continuous integration.",
+          "Use CMAKE_BUILD_TYPE for single-config generators such as Makefiles or Ninja, and pass --config for multi-config generators such as Visual Studio."
+        ],
+        code: `include(CTest)
+
+add_executable(price_tests tests/price_tests.cpp)
+target_link_libraries(price_tests PRIVATE greeting_lib)
+
+if(BUILD_TESTING)
+  add_test(NAME price_tests COMMAND price_tests)
+endif()`,
+        output: "Running ctest --test-dir build --output-on-failure executes the registered test target and reports failures clearly.",
+        notes: [
+          "Build tests as normal targets so compile errors and warnings are caught by the regular build.",
+          "Keep test registration close to the test target to make the build file easier to read."
+        ],
+        exercise: {
+          question: "Which CTest command registers a test executable?",
+          codeSnippet: "___(NAME price_tests COMMAND price_tests)",
+          correctAnswer: "add_test",
+          hint: "It is the test counterpart to add_executable."
+        }
+      }
+    ]
   })
 ];
