@@ -2,19 +2,22 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Bookmark, BookmarkX, Copy, Download, Printer, RotateCcw, Search, Trash2, X } from "lucide-react";
+import { ArrowRight, Bookmark, BookmarkX, CheckCircle2, Copy, Download, Printer, RotateCcw, Search, Trash2, X } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import { useLearningState } from "@/components/LearningStateProvider";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function BookmarksPage() {
-  const { bookmarkedChapters, hasLoaded, toggleChapterBookmark } =
+  const { bookmarkedChapters, completedChapters, hasLoaded, toggleChapterBookmark } =
     useLearningState();
   usePageTitle("Saved Lessons");
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState<"language" | "title">("language");
   const [languageFilter, setLanguageFilter] = useState("all");
+  const [progressFilter, setProgressFilter] = useState<
+    "all" | "completed" | "incomplete"
+  >("all");
   const [copiedLinks, setCopiedLinks] = useState(false);
   const [copiedTitles, setCopiedTitles] = useState(false);
   const [copiedMarkdown, setCopiedMarkdown] = useState(false);
@@ -23,6 +26,7 @@ export default function BookmarksPage() {
   const hasFilters =
     normalizedQuery.length > 0 ||
     languageFilter !== "all" ||
+    progressFilter !== "all" ||
     sortBy !== "language";
   const savedLessons = AVAILABLE_LANGUAGES.flatMap((language) =>
     (TUTORIALS_BY_LANGUAGE[language.slug] ?? [])
@@ -32,16 +36,23 @@ export default function BookmarksPage() {
   const savedLanguageOptions = Array.from(
     new Map(savedLessons.map(({ language }) => [language.slug, language])).values(),
   ).sort((left, right) => left.name.localeCompare(right.name));
+  const completedSavedCount = savedLessons.filter(({ chapter }) =>
+    completedChapters.has(chapter.slug),
+  ).length;
   const visibleLessons = savedLessons.filter(({ chapter, language }) => {
     const matchesLanguage =
       languageFilter === "all" || language.slug === languageFilter;
+    const isCompleted = completedChapters.has(chapter.slug);
+    const matchesProgress =
+      progressFilter === "all" ||
+      (progressFilter === "completed" ? isCompleted : !isCompleted);
     const matchesQuery =
       !normalizedQuery ||
       [language.name, chapter.title, chapter.summary, chapter.section]
         .join(" ")
         .toLowerCase()
         .includes(normalizedQuery);
-    return matchesLanguage && matchesQuery;
+    return matchesLanguage && matchesProgress && matchesQuery;
   });
 
   const orderedLessons = [...visibleLessons].sort((left, right) =>
@@ -148,6 +159,13 @@ export default function BookmarksPage() {
     }
   }
 
+  function resetFilters() {
+    setQuery("");
+    setLanguageFilter("all");
+    setProgressFilter("all");
+    setSortBy("language");
+  }
+
   function handleClearAll() {
     if (savedLessons.length === 0) {
       return;
@@ -160,6 +178,29 @@ export default function BookmarksPage() {
       return;
     }
     for (const { chapter } of savedLessons) {
+      toggleChapterBookmark(chapter.slug);
+    }
+  }
+
+  function handleRemoveCompleted() {
+    const completedSavedLessons = savedLessons.filter(({ chapter }) =>
+      completedChapters.has(chapter.slug),
+    );
+    if (completedSavedLessons.length === 0) {
+      return;
+    }
+    if (
+      !window.confirm(
+        "Remove " +
+          completedSavedLessons.length +
+          " completed saved lesson" +
+          (completedSavedLessons.length === 1 ? "" : "s") +
+          " from your list?",
+      )
+    ) {
+      return;
+    }
+    for (const { chapter } of completedSavedLessons) {
       toggleChapterBookmark(chapter.slug);
     }
   }
@@ -250,6 +291,24 @@ export default function BookmarksPage() {
               </select>
             </label>
             <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+              Progress
+              <select
+                value={progressFilter}
+                onChange={(event) =>
+                  setProgressFilter(
+                    event.target.value as "all" | "completed" | "incomplete",
+                  )
+                }
+                className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none"
+              >
+                <option value="all">All progress</option>
+                <option value="completed">Completed ({completedSavedCount})</option>
+                <option value="incomplete">
+                  Not completed ({savedLessons.length - completedSavedCount})
+                </option>
+              </select>
+            </label>
+            <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
               Sort
               <select
                 value={sortBy}
@@ -263,17 +322,23 @@ export default function BookmarksPage() {
             {hasFilters ? (
               <button
                 type="button"
-                onClick={() => {
-                  setQuery("");
-                  setLanguageFilter("all");
-                  setSortBy("language");
-                }}
+                onClick={resetFilters}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700"
               >
                 <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
                 Reset filters
               </button>
             ) : null}
+            <button
+              type="button"
+              onClick={handleRemoveCompleted}
+              disabled={completedSavedCount === 0}
+              title="Remove saved lessons you have already completed"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
+              Remove completed ({completedSavedCount})
+            </button>
             <button
               type="button"
               onClick={() => window.print()}
@@ -352,10 +417,10 @@ export default function BookmarksPage() {
           <h2 className="mt-3 font-bold text-slate-900">No saved lessons match.</h2>
           <button
             type="button"
-            onClick={() => setQuery("")}
+            onClick={resetFilters}
             className="mt-3 text-sm font-bold text-emerald-700 hover:underline"
           >
-            Clear search
+            Clear filters
           </button>
         </div>
       ) : savedLessons.length > 0 ? (
@@ -369,9 +434,17 @@ export default function BookmarksPage() {
                 {language.icon}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold uppercase tracking-wide text-amber-700">
-                  {language.name}
-                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-amber-700">
+                    {language.name}
+                  </p>
+                  {completedChapters.has(chapter.slug) ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                      <CheckCircle2 aria-hidden="true" className="h-3 w-3" />
+                      Completed
+                    </span>
+                  ) : null}
+                </div>
                 <h2 className="mt-1 font-bold text-slate-900">
                   {chapter.title}
                 </h2>
