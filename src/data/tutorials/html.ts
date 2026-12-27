@@ -212,5 +212,103 @@ export const HTML_CHAPTERS: Chapter[] = [
       }
     }
   ]
-})
+}),
+  createChapter({
+    id: "html-seo-structured-data",
+    title: "HTML SEO & Structured Data",
+    section: "HTML Tutorial",
+    summary: "Help search engines and social previews understand your pages with metadata, Open Graph tags, and JSON-LD structured data.",
+    sections: [
+      {
+        heading: "Essential page metadata",
+        description: [
+          "Every page should have a unique title and a concise meta description that accurately summarize its content.",
+          "A canonical link tells search engines which URL is preferred when the same content is reachable through several addresses."
+        ],
+        code: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JavaScript Arrays Tutorial | W3Schools</title>
+  <meta name="description" content="Learn JavaScript arrays with interactive examples, exercises, and quizzes.">
+  <link rel="canonical" href="https://example.com/tutorials/javascript/js-arrays">
+</head>
+<body>
+  <h1>JavaScript Arrays</h1>
+</body>
+</html>`,
+        output: "Search results can show a descriptive title and snippet, and crawlers know which page URL should be treated as canonical.",
+        notes: [
+          "Keep titles readable and specific; avoid repeating the same title and description across many pages.",
+          "Use the same meta description for humans and search engines rather than keyword lists."
+        ],
+        exercise: {
+          question: "Which meta tag provides the short summary shown in search results?",
+          codeSnippet: "<meta name=\"___\" content=\"Learn JavaScript arrays.\">",
+          correctAnswer: "description",
+          hint: "It describes the page in one or two sentences."
+        }
+      },
+      {
+        heading: "Social sharing with Open Graph",
+        description: [
+          "Open Graph metadata controls how links look when shared on social platforms and chat apps.",
+          "Provide an absolute image URL, a clear title, and a description so previews are useful even when the page is shared without context."
+        ],
+        code: `<meta property="og:type" content="article">
+<meta property="og:title" content="JavaScript Arrays Tutorial">
+<meta property="og:description" content="Interactive lessons, examples, and quizzes for JavaScript arrays.">
+<meta property="og:url" content="https://example.com/tutorials/javascript/js-arrays">
+<meta property="og:image" content="https://example.com/images/js-arrays-preview.png">
+<meta name="twitter:card" content="summary_large_image">`,
+        output: "Shared links display a rich preview with the article title, description, and a large image.",
+        notes: [
+          "Open Graph tags use the property attribute, while many Twitter tags use name.",
+          "Test previews after changing tags because platforms cache old metadata for a while."
+        ],
+        exercise: {
+          question: "Which HTML attribute names an Open Graph metadata tag?",
+          codeSnippet: "<meta ___=\"og:title\" content=\"Lesson title\">",
+          correctAnswer: "property",
+          hint: "Open Graph tags do not use the name attribute."
+        }
+      },
+      {
+        heading: "Structured data with JSON-LD",
+        description: [
+          "JSON-LD describes entities such as courses, articles, and events in a format search engines can parse.",
+          "Add a script element with type application/ld+json inside the head or body. Keep its data consistent with the visible page content."
+        ],
+        code: `<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Course",
+  "name": "JavaScript Arrays",
+  "description": "Learn JavaScript array methods with interactive examples.",
+  "provider": {
+    "@type": "Organization",
+    "name": "W3Schools Clone"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>`,
+        output: "Search engines can recognize the page as a free course and may display richer course information in search results.",
+        notes: [
+          "Structured data must describe content that is actually visible on the page; misleading markup can trigger manual penalties.",
+          "Validate JSON-LD with a structured data testing tool before deploying it to production."
+        ],
+        exercise: {
+          question: "Which JSON-LD property identifies the schema vocabulary?",
+          codeSnippet: "{ '___': 'https://schema.org', '@type': 'Course' }",
+          correctAnswer: "@context",
+          hint: "It starts with an at sign."
+        }
+      }
+    ]
+  })
 ];
