@@ -4,7 +4,7 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Chapter } from "@/types/tutorial";
-import { Bookmark, CheckCircle2, ChevronRight, RotateCcw, Search, X } from "lucide-react";
+import { Bookmark, CheckCircle2, ChevronRight, ListTodo, RotateCcw, Search, X } from "lucide-react";
 import { useLearningState } from "@/components/LearningStateProvider";
 
 interface SidebarProps {
@@ -17,10 +17,14 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
   const { bookmarkedChapters, completedChapters } = useLearningState();
   const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [showCompletedOnly, setShowCompletedOnly] = useState(false);
+  const [showRemainingOnly, setShowRemainingOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const hasFilters =
-    showSavedOnly || showCompletedOnly || normalizedQuery.length > 0;
+    showSavedOnly ||
+    showCompletedOnly ||
+    showRemainingOnly ||
+    normalizedQuery.length > 0;
   const completedInTutorial = chapters.filter((chapter) =>
     completedChapters.has(chapter.slug),
   ).length;
@@ -36,13 +40,20 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
           !showSavedOnly || bookmarkedChapters.has(chapter.slug);
         const matchesCompleted =
           !showCompletedOnly || completedChapters.has(chapter.slug);
+        const matchesRemaining =
+          !showRemainingOnly || !completedChapters.has(chapter.slug);
         const matchesQuery =
           !normalizedQuery ||
           [chapter.title, chapter.section, chapter.summary]
             .join(" ")
             .toLowerCase()
             .includes(normalizedQuery);
-        return matchesSaved && matchesCompleted && matchesQuery;
+        return (
+          matchesSaved &&
+          matchesCompleted &&
+          matchesRemaining &&
+          matchesQuery
+        );
       }),
     [
       bookmarkedChapters,
@@ -50,6 +61,7 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
       completedChapters,
       normalizedQuery,
       showCompletedOnly,
+      showRemainingOnly,
       showSavedOnly,
     ],
   );
@@ -122,7 +134,13 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
         <button
           type="button"
           aria-pressed={showCompletedOnly}
-          onClick={() => setShowCompletedOnly((current) => !current)}
+          onClick={() => {
+            const next = !showCompletedOnly;
+            setShowCompletedOnly(next);
+            if (next) {
+              setShowRemainingOnly(false);
+            }
+          }}
           className={`mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
             showCompletedOnly
               ? "border-emerald-300 bg-emerald-50 text-emerald-800"
@@ -131,6 +149,25 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
         >
           <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
           {showCompletedOnly ? "Showing completed lessons" : "Show completed only"}
+        </button>
+        <button
+          type="button"
+          aria-pressed={showRemainingOnly}
+          onClick={() => {
+            const next = !showRemainingOnly;
+            setShowRemainingOnly(next);
+            if (next) {
+              setShowCompletedOnly(false);
+            }
+          }}
+          className={`mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
+            showRemainingOnly
+              ? "border-sky-300 bg-sky-50 text-sky-800"
+              : "border-white/70 bg-white/70 text-slate-600 hover:border-sky-300 hover:text-sky-700"
+          }`}
+        >
+          <ListTodo aria-hidden="true" className="h-3.5 w-3.5" />
+          {showRemainingOnly ? "Showing remaining lessons" : "Show remaining only"}
         </button>
         <div className="relative mt-2">
           <Search
@@ -166,6 +203,7 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
               setSearchQuery("");
               setShowSavedOnly(false);
               setShowCompletedOnly(false);
+              setShowRemainingOnly(false);
             }}
             className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/70 bg-white/70 px-3 py-2 text-xs font-bold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700"
           >
@@ -177,13 +215,18 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
 
       <div className="space-y-6">
         {visibleChapters.length === 0 &&
-          (showSavedOnly || showCompletedOnly || normalizedQuery) && (
+          (showSavedOnly ||
+            showCompletedOnly ||
+            showRemainingOnly ||
+            normalizedQuery) && (
           <p className="rounded-xl border border-amber-100 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
             {normalizedQuery
               ? "No chapters match your search."
               : showSavedOnly
                 ? "No saved lessons in this tutorial yet. Open a lesson and choose Save lesson to add it here."
-                : "No completed lessons in this tutorial yet. Mark a lesson complete to see it here."}
+                : showCompletedOnly
+                  ? "No completed lessons in this tutorial yet. Mark a lesson complete to see it here."
+                  : "You have completed every lesson in this tutorial. Turn off the remaining filter to review them."}
           </p>
         )}
         {Object.entries(sections).map(([sectionTitle, sectionChapters]) => (
