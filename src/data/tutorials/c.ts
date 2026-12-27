@@ -248,5 +248,191 @@ export const C_CHAPTERS: Chapter[] = [
       }
     }
   ]
-})
+}),
+  createChapter({
+    id: "c-data-structures",
+    title: "C Dynamic Data Structures",
+    section: "C Tutorial",
+    summary: "Implement growable arrays, linked lists, and queues in C while managing allocation and cleanup safely.",
+    sections: [
+      {
+        heading: "Dynamic arrays with realloc",
+        description: [
+          "A fixed-size array cannot grow at runtime, so many C programs wrap a pointer, a length, and a capacity in a struct.",
+          "When the array is full, allocate a larger block with realloc and update the capacity only after the allocation succeeds."
+        ],
+        code: `#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+  int *items;
+  size_t length;
+  size_t capacity;
+} IntArray;
+
+int push_back(IntArray *array, int value) {
+  if (array->length == array->capacity) {
+    size_t next_capacity = array->capacity == 0 ? 4 : array->capacity * 2;
+    int *next = realloc(array->items, next_capacity * sizeof(int));
+    if (next == NULL) {
+      return 0;
+    }
+    array->items = next;
+    array->capacity = next_capacity;
+  }
+  array->items[array->length++] = value;
+  return 1;
+}
+
+int main(void) {
+  IntArray numbers = {0};
+  for (int value = 1; value <= 3; value++) {
+    if (!push_back(&numbers, value)) {
+      free(numbers.items);
+      return 1;
+    }
+  }
+  printf("length=%zu capacity=%zu\\n", numbers.length, numbers.capacity);
+  free(numbers.items);
+  return 0;
+}`,
+        output: "length=3 capacity=4",
+        notes: [
+          "Never assign realloc directly back to the original pointer; if it fails, the old block would be leaked.",
+          "Use sizeof(*ptr) with the destination pointer type so the allocation stays correct if the type changes."
+        ],
+        exercise: {
+          question: "Which standard function resizes an existing heap allocation?",
+          codeSnippet: "int *next = ___(array->items, next_capacity * sizeof(int));",
+          correctAnswer: "realloc",
+          hint: "It reallocates a block while preserving its existing contents."
+        }
+      },
+      {
+        heading: "Singly linked lists",
+        description: [
+          "A linked list stores each value in a separately allocated node that points to the next node.",
+          "Inserting at the head is O(1), while traversal follows the next pointer until it reaches NULL."
+        ],
+        code: `#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct Node {
+  int value;
+  struct Node *next;
+} Node;
+
+Node *push_front(Node *head, int value) {
+  Node *node = malloc(sizeof(Node));
+  if (node == NULL) {
+    return head;
+  }
+  node->value = value;
+  node->next = head;
+  return node;
+}
+
+void print_list(const Node *head) {
+  for (const Node *current = head; current != NULL; current = current->next) {
+    printf("%d ", current->value);
+  }
+  printf("\\n");
+}
+
+int main(void) {
+  Node *head = NULL;
+  head = push_front(head, 10);
+  head = push_front(head, 20);
+  head = push_front(head, 30);
+  print_list(head);
+  while (head != NULL) {
+    Node *next = head->next;
+    free(head);
+    head = next;
+  }
+  return 0;
+}`,
+        output: "30 20 10 ",
+        notes: [
+          "Always save the next pointer before freeing a node; dereferencing a freed node is undefined behavior.",
+          "Return the new head from insertion functions so callers can update their pointer when the list was empty."
+        ],
+        exercise: {
+          question: "Which value marks the end of a singly linked list?",
+          codeSnippet: "for (Node *current = head; current != ___; current = current->next)",
+          correctAnswer: "NULL",
+          hint: "It is the null pointer constant in C."
+        }
+      },
+      {
+        heading: "Linked queues and cleanup",
+        description: [
+          "A queue adds items at the back and removes them from the front. Keeping both head and tail pointers makes both operations O(1).",
+          "When the last node is removed, reset the tail pointer to NULL so the queue does not reference freed memory."
+        ],
+        code: `#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct Node {
+  int value;
+  struct Node *next;
+} Node;
+
+typedef struct {
+  Node *head;
+  Node *tail;
+} Queue;
+
+int enqueue(Queue *queue, int value) {
+  Node *node = malloc(sizeof(Node));
+  if (node == NULL) {
+    return 0;
+  }
+  node->value = value;
+  node->next = NULL;
+  if (queue->tail == NULL) {
+    queue->head = node;
+  } else {
+    queue->tail->next = node;
+  }
+  queue->tail = node;
+  return 1;
+}
+
+int dequeue(Queue *queue, int *out) {
+  if (queue->head == NULL) {
+    return 0;
+  }
+  Node *node = queue->head;
+  *out = node->value;
+  queue->head = node->next;
+  if (queue->head == NULL) {
+    queue->tail = NULL;
+  }
+  free(node);
+  return 1;
+}
+
+void free_queue(Queue *queue) {
+  while (queue->head != NULL) {
+    Node *next = queue->head->next;
+    free(queue->head);
+    queue->head = next;
+  }
+  queue->tail = NULL;
+}`,
+        output: "The queue removes items in first-in, first-out order and releases every node when freed.",
+        notes: [
+          "Check the return value of malloc and every enqueue or dequeue operation in production code.",
+          "A cleanup function should leave the structure in a safe empty state so it can be reused or destroyed twice without crashing."
+        ],
+        exercise: {
+          question: "Which queue pointer must be reset when the final node is removed?",
+          codeSnippet: "if (queue->head == NULL) { queue->___ = NULL; }",
+          correctAnswer: "tail",
+          hint: "This pointer normally points to the last node."
+        }
+      }
+    ]
+  })
 ];
