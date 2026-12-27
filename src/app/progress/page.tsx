@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRef, useState, useMemo } from "react";
 import { ArrowRight, CheckCircle2, Circle, Copy, Download, FileSpreadsheet, Flame, Printer, Trash2, Trophy, Upload } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
+import { LEARNING_CATEGORY_LABELS } from "@/data/student-resources";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
+import type { LearningCategory } from "@/types/tutorial";
 import AchievementsSection from "@/components/AchievementsSection";
 import { useLearningState } from "@/components/LearningStateProvider";
 import NextLessonCard from "@/components/NextLessonCard";
@@ -67,6 +69,41 @@ export default function ProgressPage() {
     totalChapters > 0
       ? Math.round((completedCount / totalChapters) * 100)
       : 0;
+  const categoryBreakdown = useMemo(() => {
+    const categoryOrder: LearningCategory[] = [
+      "foundations",
+      "web",
+      "systems",
+      "mobile",
+      "data",
+      "ai",
+      "tooling",
+    ];
+
+    return categoryOrder
+      .map((category) => {
+        const languages = AVAILABLE_LANGUAGES.filter(
+          (language) => (language.category ?? "foundations") === category,
+        );
+        const chapters = languages.flatMap(
+          (language) => TUTORIALS_BY_LANGUAGE[language.slug] ?? [],
+        );
+        const completed = chapters.filter((chapter) =>
+          completedChapters.has(chapter.slug),
+        ).length;
+        const total = chapters.length;
+
+        return {
+          category,
+          label: LEARNING_CATEGORY_LABELS[category],
+          languages: languages.length,
+          total,
+          completed,
+          percent: total > 0 ? Math.round((completed / total) * 100) : 0,
+        };
+      })
+      .filter((item) => item.total > 0);
+  }, [completedChapters]);
   const achievements = getAchievements({
     completedCount,
     totalChapters,
@@ -490,6 +527,65 @@ export default function ProgressPage() {
               </div>
               <span className="text-[11px] font-semibold text-slate-600">{day.label}</span>
               <span className="text-[10px] tabular-nums text-slate-400">{day.count}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="category-progress-heading"
+        className="mb-8 rounded-3xl border border-emerald-100 bg-white p-5 shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] sm:p-6"
+      >
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+              Coverage
+            </p>
+            <h2
+              id="category-progress-heading"
+              className="mt-1 text-lg font-bold text-slate-900"
+            >
+              Progress by learning category
+            </h2>
+          </div>
+          <p className="text-xs font-semibold text-slate-500">
+            {hasLoaded
+              ? `${completedCount} of ${totalChapters} lessons completed`
+              : "Loading category progress..."}
+          </p>
+        </div>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          {categoryBreakdown.map((item) => (
+            <div
+              key={item.category}
+              className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm font-bold text-slate-800">{item.label}</p>
+                <span className="text-xs font-semibold tabular-nums text-slate-500">
+                  {hasLoaded ? item.completed : "..."} / {item.total}
+                </span>
+              </div>
+              <div
+                className="mt-3 h-2 overflow-hidden rounded-full bg-white ring-1 ring-slate-100"
+                role="progressbar"
+                aria-label={`${item.label} lesson progress`}
+                aria-valuemin={0}
+                aria-valuemax={item.total}
+                aria-valuenow={hasLoaded ? item.completed : 0}
+              >
+                <div
+                  className="h-full rounded-full bg-emerald-500 transition-all"
+                  style={{
+                    width: `${hasLoaded ? item.percent : 0}%`,
+                  }}
+                />
+              </div>
+              <p className="mt-2 text-xs text-slate-500">
+                {hasLoaded
+                  ? `${item.percent}% complete across ${item.languages} language${item.languages === 1 ? "" : "s"}`
+                  : "Loading category progress..."}
+              </p>
             </div>
           ))}
         </div>
