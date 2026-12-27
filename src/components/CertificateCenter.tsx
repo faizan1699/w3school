@@ -26,6 +26,8 @@ interface CertificateCenterProps {
   initialAttemptId?: string;
 }
 
+type CertificateScoreFilter = "all" | "90-plus" | "80-89" | "75-79";
+
 function isQuizAttempt(value: unknown): value is QuizAttemptSummary {
   if (typeof value !== "object" || value === null) {
     return false;
@@ -125,6 +127,8 @@ export default function CertificateCenter({
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [certificateQuery, setCertificateQuery] = useState("");
   const [certificateLanguage, setCertificateLanguage] = useState("all");
+  const [certificateScore, setCertificateScore] =
+    useState<CertificateScoreFilter>("all");
   const [certificateSort, setCertificateSort] = useState<"newest" | "oldest" | "highest">("newest");
   const [actionMessage, setActionMessage] = useState<string | null>(null);
 
@@ -238,8 +242,18 @@ export default function CertificateCenter({
     const matchesLanguage =
       certificateLanguage === "all" ||
       certificate.language === certificateLanguage;
+    const matchesScore =
+      certificateScore === "all" ||
+      (certificateScore === "90-plus" && certificate.score >= 90) ||
+      (certificateScore === "80-89" &&
+        certificate.score >= 80 &&
+        certificate.score < 90) ||
+      (certificateScore === "75-79" &&
+        certificate.score >= 75 &&
+        certificate.score < 80);
     return (
       matchesLanguage &&
+      matchesScore &&
       (!normalizedCertificateQuery ||
         [
           language?.name ?? certificate.language,
@@ -266,11 +280,13 @@ export default function CertificateCenter({
   const hasCertificateFilters =
     normalizedCertificateQuery.length > 0 ||
     certificateLanguage !== "all" ||
+    certificateScore !== "all" ||
     certificateSort !== "newest";
 
   function resetCertificateFilters() {
     setCertificateQuery("");
     setCertificateLanguage("all");
+    setCertificateScore("all");
     setCertificateSort("newest");
   }
 
@@ -672,21 +688,38 @@ export default function CertificateCenter({
                   </button>
                 ) : null}
               </label>
-              <label className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
-                Language
-                <select
-                  value={certificateLanguage}
-                  onChange={(event) => setCertificateLanguage(event.target.value)}
-                  className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none"
-                >
-                  <option value="all">All languages</option>
-                  {certificateLanguageOptions.map((slug) => (
-                    <option key={slug} value={slug}>
-                      {AVAILABLE_LANGUAGES.find((item) => item.slug === slug)?.name ?? slug}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <label className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
+                  Language
+                  <select
+                    value={certificateLanguage}
+                    onChange={(event) => setCertificateLanguage(event.target.value)}
+                    className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none"
+                  >
+                    <option value="all">All languages</option>
+                    {certificateLanguageOptions.map((slug) => (
+                      <option key={slug} value={slug}>
+                        {AVAILABLE_LANGUAGES.find((item) => item.slug === slug)?.name ?? slug}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
+                  Score
+                  <select
+                    value={certificateScore}
+                    onChange={(event) =>
+                      setCertificateScore(event.target.value as CertificateScoreFilter)
+                    }
+                    className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none"
+                  >
+                    <option value="all">All scores</option>
+                    <option value="90-plus">90% and above</option>
+                    <option value="80-89">80-89%</option>
+                    <option value="75-79">75-79%</option>
+                  </select>
+                </label>
+              </div>
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-semibold text-slate-500" aria-live="polite">
                   Showing {filteredCertificates.length} of {certificates.length} certificates
@@ -839,7 +872,7 @@ export default function CertificateCenter({
               </ul>
             ) : (
               <p className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center text-sm text-slate-600">
-                No certificates match your search.
+                No certificates match your search and filters.
               </p>
             )}
           </>

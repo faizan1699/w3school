@@ -8,6 +8,7 @@ import {
   ClipboardCheck,
 } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
+import { LEARNING_CATEGORY_LABELS } from "@/data/student-resources";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
 import ExerciseCatalog from "@/components/ExerciseCatalog";
 
@@ -17,17 +18,22 @@ export const metadata: Metadata = {
 };
 
 export default function ExercisesPage() {
-  const catalog = AVAILABLE_LANGUAGES.map((language) => ({
-    id: language.id,
-    name: language.name,
-    slug: language.slug,
-    tagline: language.tagline,
-    color: language.color,
-    icon: language.icon,
-    level: language.level,
-    defaultChapter: language.defaultChapter,
-    chapterCount: TUTORIALS_BY_LANGUAGE[language.slug]?.length ?? 0,
-  }));
+  const catalog = AVAILABLE_LANGUAGES.map((language) => {
+    const category = language.category ?? "foundations";
+    return {
+      id: language.id,
+      name: language.name,
+      slug: language.slug,
+      tagline: language.tagline,
+      color: language.color,
+      icon: language.icon,
+      level: language.level,
+      category,
+      categoryLabel: LEARNING_CATEGORY_LABELS[category],
+      defaultChapter: language.defaultChapter,
+      chapterCount: TUTORIALS_BY_LANGUAGE[language.slug]?.length ?? 0,
+    };
+  });
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-emerald-50/50 via-white to-sky-50/50">

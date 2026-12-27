@@ -248,5 +248,107 @@ export const PHP_CHAPTERS: Chapter[] = [
       }
     }
   ]
-})
+}),
+  createChapter({
+    id: "php-pdo-mysql",
+    title: "PHP MySQL with PDO",
+    section: "PHP Tutorial",
+    summary: "Connect PHP to MySQL using PDO, run prepared statements safely, and wrap related writes in transactions.",
+    sections: [
+      {
+        heading: "Connecting with PDO",
+        description: [
+          "PDO provides one consistent API for MySQL and other databases, with exceptions and prepared statements available by default.",
+          "Create a PDO instance with a DSN, username, and password, then enable exceptions, associative fetches, and native prepares."
+        ],
+        code: `<?php
+$dsn = 'mysql:host=localhost;dbname=school;charset=utf8mb4';
+$password = getenv('DB_PASSWORD') ?: '';
+
+$pdo = new PDO($dsn, 'app', $password, [
+  PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+  PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+  PDO::ATTR_EMULATE_PREPARES => false,
+]);
+
+echo $pdo->query('SELECT VERSION()')->fetchColumn();`,
+        output: "The script connects to the school database and prints the MySQL server version.",
+        notes: [
+          "Use utf8mb4 in the DSN so emoji and other four-byte characters are stored correctly.",
+          "Load credentials from environment variables or a secrets manager instead of hard-coding them."
+        ],
+        exercise: {
+          question: "Which PDO option makes database errors throw exceptions?",
+          codeSnippet: "PDO::ATTR_ERRMODE => PDO::ERRMODE_",
+          correctAnswer: "EXCEPTION",
+          hint: "The full constant name is ERRMODE_EXCEPTION."
+        }
+      },
+      {
+        heading: "Prepared statements and reads",
+        description: [
+          "Prepared statements separate SQL structure from values, which prevents SQL injection and improves repeated query performance.",
+          "Use named placeholders for readable queries or positional question marks for compact ones, then execute with an array of values."
+        ],
+        code: `$select = $pdo->prepare(
+  'SELECT id, title FROM lessons WHERE language = :language ORDER BY id'
+);
+$select->execute(['language' => 'php']);
+$lessons = $select->fetchAll();
+
+$insert = $pdo->prepare(
+  'INSERT INTO lessons (title, slug) VALUES (?, ?)'
+);
+$insert->execute(['PHP PDO', 'php-pdo']);
+$newId = $pdo->lastInsertId();`,
+        output: "The select returns all PHP lessons as associative arrays, and the insert returns the new row ID.",
+        notes: [
+          "Never concatenate user input into SQL; bind every value through execute parameters.",
+          "Call fetchAll only for small result sets; iterate with fetch in a loop for large tables."
+        ],
+        exercise: {
+          question: "Which PDO method compiles a query before executing it with bound values?",
+          codeSnippet: "$stmt = $pdo->___('SELECT * FROM lessons WHERE id = ?');",
+          correctAnswer: "prepare",
+          hint: "It prepares a statement for later execution."
+        }
+      },
+      {
+        heading: "Transactions and error handling",
+        description: [
+          "A transaction makes several changes atomic, so a failure in one statement rolls back earlier writes.",
+          "Start the transaction, perform the writes, commit when finished, and roll back in the catch block before rethrowing the error."
+        ],
+        code: `try {
+  $pdo->beginTransaction();
+
+  $pdo->prepare(
+    'UPDATE accounts SET balance = balance - ? WHERE id = ?'
+  )->execute([50, 1]);
+
+  $pdo->prepare(
+    'UPDATE accounts SET balance = balance + ? WHERE id = ?'
+  )->execute([50, 2]);
+
+  $pdo->commit();
+} catch (Throwable $error) {
+  if ($pdo->inTransaction()) {
+    $pdo->rollBack();
+  }
+  throw $error;
+}`,
+        output: "Both account updates succeed together, or the first update is rolled back when the second one fails.",
+        notes: [
+          "Check inTransaction before rolling back in case the database already ended the transaction after an error.",
+          "Let the caller or global exception handler log the rethrown error instead of silently swallowing it."
+        ],
+        exercise: {
+          question: "Which PDO method permanently saves the current transaction?",
+          codeSnippet: "$pdo->___();",
+          correctAnswer: "commit",
+          hint: "It is the opposite of rollBack."
+        }
+      }
+    ]
+  })
 ];

@@ -260,5 +260,105 @@ export const SQL_CHAPTERS: Chapter[] = [
         }
       }
     ]
+  }),
+  createChapter({
+    id: "sql-transactions",
+    title: "SQL Transactions and Isolation",
+    section: "SQL Tutorial",
+    summary: "Protect multi-step database changes with SQL transactions, rollback handling, savepoints, and isolation controls.",
+    sections: [
+      {
+        heading: "Atomic changes with BEGIN and COMMIT",
+        description: [
+          "A transaction groups one or more statements into a single unit of work that either commits completely or rolls back.",
+          "Start a transaction with BEGIN, perform the related writes, and commit once every statement succeeds."
+        ],
+        code: `BEGIN;
+
+UPDATE accounts
+SET balance = balance - 50
+WHERE id = 1;
+
+UPDATE accounts
+SET balance = balance + 50
+WHERE id = 2;
+
+COMMIT;`,
+        output: "Both balances change together as one atomic transfer, or neither change is visible if the transaction is rolled back.",
+        notes: [
+          "Keep transactions short so locks are held for the least amount of time necessary.",
+          "Different databases may accept START TRANSACTION or BEGIN TRANSACTION as aliases for BEGIN."
+        ],
+        exercise: {
+          question: "Which statement begins a transaction in standard SQL?",
+          codeSnippet: "___; UPDATE accounts SET balance = balance - 50 WHERE id = 1; COMMIT;",
+          correctAnswer: "BEGIN",
+          hint: "It is the brief keyword paired with COMMIT and ROLLBACK."
+        }
+      },
+      {
+        heading: "Rollback and savepoints",
+        description: [
+          "ROLLBACK discards uncommitted changes made since the transaction started.",
+          "A savepoint creates a named marker inside a transaction so part of the work can be undone without abandoning the entire transaction."
+        ],
+        code: `BEGIN;
+
+INSERT INTO orders (customer_id, total)
+VALUES (7, 120.00);
+
+SAVEPOINT after_order;
+
+UPDATE inventory
+SET quantity = quantity - 1
+WHERE product_id = 42;
+
+-- Cancel only the inventory update if it affected unexpected rows.
+ROLLBACK TO SAVEPOINT after_order;
+
+COMMIT;`,
+        output: "The order insert is committed, while the inventory update is discarded because the transaction rolls back to the savepoint.",
+        notes: [
+          "Checking affected row counts in application code helps decide whether to roll back to a savepoint or abort the transaction.",
+          "Release a savepoint with RELEASE SAVEPOINT once its work no longer needs partial rollback."
+        ],
+        exercise: {
+          question: "Which statement discards all uncommitted changes in the current transaction?",
+          codeSnippet: "BEGIN; UPDATE inventory SET quantity = 0; ___;",
+          correctAnswer: "ROLLBACK",
+          hint: "It is the opposite of COMMIT."
+        }
+      },
+      {
+        heading: "Isolation levels and row locks",
+        description: [
+          "Isolation controls how concurrent transactions see each other's uncommitted or newly committed changes.",
+          "Lock rows explicitly with FOR UPDATE when a transaction reads a value and then updates it based on that value."
+        ],
+        code: `BEGIN;
+
+SELECT balance
+FROM accounts
+WHERE id = 1
+FOR UPDATE;
+
+UPDATE accounts
+SET balance = balance - 50
+WHERE id = 1;
+
+COMMIT;`,
+        output: "Another transaction cannot modify the selected account row until this transaction commits or rolls back.",
+        notes: [
+          "PostgreSQL and MySQL default to READ COMMITTED or REPEATABLE READ; SQL Server defaults to READ COMMITTED, and SQLite serializes writers.",
+          "Choose the lowest isolation level that prevents the anomalies your application must avoid, and be prepared to retry deadlocks."
+        ],
+        exercise: {
+          question: "Which clause locks selected rows until the transaction finishes?",
+          codeSnippet: "SELECT balance FROM accounts WHERE id = 1 ___;",
+          correctAnswer: "FOR UPDATE",
+          hint: "It combines a preposition and the word for changing a row."
+        }
+      }
+    ]
   })
 ];

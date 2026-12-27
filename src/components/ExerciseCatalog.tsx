@@ -12,6 +12,8 @@ interface ExercisePath {
   color: string;
   icon: string;
   level?: string;
+  category?: string;
+  categoryLabel?: string;
   defaultChapter: string;
   chapterCount: number;
 }
@@ -19,6 +21,7 @@ interface ExercisePath {
 export default function ExerciseCatalog({ languages }: { languages: ExercisePath[] }) {
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState("all");
+  const [category, setCategory] = useState("all");
   const [sortBy, setSortBy] = useState<"name" | "level">("name");
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const [copiedAllLinks, setCopiedAllLinks] = useState(false);
@@ -26,6 +29,20 @@ export default function ExerciseCatalog({ languages }: { languages: ExercisePath
   const levels = Array.from(
     new Set(languages.map((language) => language.level).filter(Boolean)),
   ) as string[];
+  const categories = useMemo(() => {
+    const options = new Map<string, string>();
+    for (const language of languages) {
+      if (language.category) {
+        options.set(
+          language.category,
+          language.categoryLabel ?? language.category,
+        );
+      }
+    }
+    return [...options.entries()].sort((left, right) =>
+      left[1].localeCompare(right[1]),
+    );
+  }, [languages]);
   const filtered = useMemo(
     () =>
       languages.filter((language) => {
@@ -36,9 +53,11 @@ export default function ExerciseCatalog({ languages }: { languages: ExercisePath
             .toLowerCase()
             .includes(normalizedQuery);
         const matchesLevel = level === "all" || language.level === level;
-        return matchesQuery && matchesLevel;
+        const matchesCategory =
+          category === "all" || language.category === category;
+        return matchesQuery && matchesLevel && matchesCategory;
       }),
-    [level, languages, normalizedQuery],
+    [category, level, languages, normalizedQuery],
   );
   const sorted = useMemo(
     () =>
@@ -50,7 +69,8 @@ export default function ExerciseCatalog({ languages }: { languages: ExercisePath
       ),
     [filtered, sortBy],
   );
-  const hasFilters = normalizedQuery.length > 0 || level !== "all";
+  const hasFilters =
+    normalizedQuery.length > 0 || level !== "all" || category !== "all";
 
   function openRandomQuiz() {
     const candidates = sorted.length > 0 ? sorted : languages;
@@ -126,6 +146,19 @@ export default function ExerciseCatalog({ languages }: { languages: ExercisePath
           </select>
         </label>
         <label className="text-xs font-bold text-slate-600">
+          <span className="sr-only">Filter by category</span>
+          <select
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
+            className="rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+          >
+            <option value="all">All categories</option>
+            {categories.map(([value, label]) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
+        </label>
+        <label className="text-xs font-bold text-slate-600">
           <span className="sr-only">Sort quizzes</span>
           <select
             value={sortBy}
@@ -167,7 +200,7 @@ export default function ExerciseCatalog({ languages }: { languages: ExercisePath
         {hasFilters ? (
           <button
             type="button"
-            onClick={() => { setQuery(""); setLevel("all"); }}
+            onClick={() => { setQuery(""); setLevel("all"); setCategory("all"); }}
             className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-slate-200 px-3 py-2.5 text-xs font-bold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"
           >
             <X aria-hidden="true" className="h-3.5 w-3.5" />
@@ -182,7 +215,7 @@ export default function ExerciseCatalog({ languages }: { languages: ExercisePath
       {sorted.length === 0 ? (
         <div className="mt-6 rounded-3xl border border-dashed border-slate-300 bg-white/70 p-8 text-center">
           <p className="font-bold text-slate-800">No quizzes match.</p>
-          <p className="mt-1 text-sm text-slate-600">Try another keyword or clear the level filter.</p>
+          <p className="mt-1 text-sm text-slate-600">Try another keyword or clear the category and level filters.</p>
         </div>
       ) : (
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

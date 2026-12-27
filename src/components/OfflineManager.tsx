@@ -153,10 +153,27 @@ export default function OfflineManager() {
   };
 
   const clear = async () => {
+    if (cacheInfo.count === 0) {
+      setPersistMessage("There are no offline caches to clear.");
+      return;
+    }
+    const confirmed = window.confirm(
+      "Clear " +
+        cacheInfo.count +
+        " offline cache" +
+        (cacheInfo.count === 1 ? "" : "s") +
+        "? Cached lessons will need to be downloaded again.",
+    );
+    if (!confirmed) {
+      return;
+    }
     setBusy(true);
     try {
       await clearOfflineCaches();
       await refresh();
+      setPersistMessage("Offline caches cleared.");
+    } catch {
+      setPersistMessage("Offline caches could not be cleared.");
     } finally {
       setBusy(false);
     }
@@ -270,8 +287,8 @@ export default function OfflineManager() {
         <button
           type="button"
           onClick={() => void clear()}
-          disabled={busy}
-          className="inline-flex items-center gap-2 rounded-2xl border border-red-200/80 bg-red-50/80 px-3 py-2 text-xs font-bold text-red-700 shadow-sm backdrop-blur transition hover:border-red-300 disabled:cursor-wait disabled:opacity-60"
+          disabled={busy || cacheInfo.count === 0}
+          className="inline-flex items-center gap-2 rounded-2xl border border-red-200/80 bg-red-50/80 px-3 py-2 text-xs font-bold text-red-700 shadow-sm backdrop-blur transition hover:border-red-300 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
           Clear cache

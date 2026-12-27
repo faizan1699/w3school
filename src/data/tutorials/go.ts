@@ -311,5 +311,156 @@ export const GO_CHAPTERS: Chapter[] = [
         }
       }
     ]
+  }),
+  createChapter({
+    id: "go-database-sql",
+    title: "Go Database Access with database/sql",
+    section: "Go Tutorial",
+    summary: "Connect Go programs to SQL databases with database/sql, context-aware queries, prepared arguments, and transactions.",
+    sections: [
+      {
+        heading: "Opening a pool and pinging",
+        description: [
+          "The database/sql package provides a pool of connections and a driver-neutral API.",
+          "Import a database driver for its side effects, open a database handle with a driver name and connection string, and configure pool limits."
+        ],
+        code: `package main
+
+import (
+  "context"
+  "database/sql"
+  "log"
+  "time"
+
+  _ "github.com/jackc/pgx/v5/stdlib"
+)
+
+func main() {
+  db, err := sql.Open("pgx", "postgres://app:secret@localhost:5432/lessons")
+  if err != nil {
+    log.Fatal(err)
+  }
+  defer db.Close()
+
+  db.SetMaxOpenConns(10)
+  db.SetMaxIdleConns(5)
+  db.SetConnMaxLifetime(time.Hour)
+
+  ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+  defer cancel()
+  if err := db.PingContext(ctx); err != nil {
+    log.Fatal(err)
+  }
+}`,
+        output: "The program opens a PostgreSQL connection pool, verifies connectivity with a short timeout, and closes the pool on exit.",
+        notes: [
+          "sql.Open does not necessarily connect immediately; PingContext verifies that the database is reachable.",
+          "Read connection strings from environment variables or a secret manager instead of committing credentials."
+        ],
+        exercise: {
+          question: "Which method verifies that the database can be reached using a context?",
+          codeSnippet: "if err := db.___(ctx); err != nil { log.Fatal(err) }",
+          correctAnswer: "PingContext",
+          hint: "It sends a lightweight ping and accepts a context."
+        }
+      },
+      {
+        heading: "Querying safely with arguments",
+        description: [
+          "Pass values as query arguments instead of building SQL strings so the driver can protect against injection.",
+          "QueryRowContext scans a single row, while QueryContext returns rows that you iterate and close."
+        ],
+        code: `func findLesson(ctx context.Context, db *sql.DB, id int64) (string, error) {
+  var title string
+  err := db.QueryRowContext(
+    ctx,
+    "SELECT title FROM lessons WHERE id = $1",
+    id,
+  ).Scan(&title)
+  if errors.Is(err, sql.ErrNoRows) {
+    return "", fmt.Errorf("lesson %d not found", id)
+  }
+  if err != nil {
+    return "", err
+  }
+  return title, nil
+}
+
+func listLessons(ctx context.Context, db *sql.DB) ([]string, error) {
+  rows, err := db.QueryContext(ctx, "SELECT title FROM lessons ORDER BY id")
+  if err != nil {
+    return nil, err
+  }
+  defer rows.Close()
+
+  var titles []string
+  for rows.Next() {
+    var title string
+    if err := rows.Scan(&title); err != nil {
+      return nil, err
+    }
+    titles = append(titles, title)
+  }
+  return titles, rows.Err()
+}`,
+        output: "Missing rows return a clear not-found error, and list queries return titles in database order after checking rows.Err.",
+        notes: [
+          "The placeholder syntax depends on the driver; PostgreSQL uses $1, MySQL uses ?, and SQLite accepts ? or named parameters.",
+          "Always check rows.Err after the loop to catch errors that occur while streaming results."
+        ],
+        exercise: {
+          question: "Which sentinel error indicates that QueryRowContext found no matching row?",
+          codeSnippet: "if errors.Is(err, sql.___) { return notFound() }",
+          correctAnswer: "ErrNoRows",
+          hint: "Its name describes an empty result set."
+        }
+      },
+      {
+        heading: "Transactions and context timeouts",
+        description: [
+          "A transaction groups several statements so they succeed or fail together.",
+          "Start a transaction with BeginTx, run statements through the Tx handle, and commit only if every step succeeds."
+        ],
+        code: `func publishLesson(ctx context.Context, db *sql.DB, id int64) error {
+  tx, err := db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelSerializable})
+  if err != nil {
+    return err
+  }
+  defer tx.Rollback()
+
+  result, err := tx.ExecContext(
+    ctx,
+    "UPDATE lessons SET published = true WHERE id = $1",
+    id,
+  )
+  if err != nil {
+    return err
+  }
+  affected, err := result.RowsAffected()
+  if err != nil {
+    return err
+  }
+  if affected == 0 {
+    return sql.ErrNoRows
+  }
+
+  if _, err := tx.ExecContext(ctx, "INSERT INTO audit_log (lesson_id, action) VALUES ($1, $2)", id, "publish"); err != nil {
+    return err
+  }
+  return tx.Commit()
+}`,
+        output: "Publishing either updates the lesson and writes an audit entry, or rolls back both operations when any step fails.",
+        notes: [
+          "A deferred Rollback is safe after Commit; it returns sql.ErrTxDone and does nothing once the transaction is complete.",
+          "Respect the context deadline in long transactions so blocked queries do not hold locks indefinitely."
+        ],
+        exercise: {
+          question: "Which method starts a transaction with context and optional isolation settings?",
+          codeSnippet: "tx, err := db.___(ctx, &sql.TxOptions{})",
+          correctAnswer: "BeginTx",
+          hint: "It begins a transaction with a context parameter."
+        }
+      }
+    ]
   })
 ];

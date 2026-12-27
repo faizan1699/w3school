@@ -24,24 +24,28 @@ export default function LearningPathExplorer({
 }) {
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState<LearningLevel | "all">("all");
+  const [category, setCategory] = useState<LearningCategory | "all">("all");
 
   const normalizedQuery = query.trim().toLowerCase();
   const filteredPaths = useMemo(
     () =>
       paths.filter((path) => {
         const matchesLevel = level === "all" || path.level === level;
+        const matchesCategory =
+          category === "all" || path.category === category;
         const matchesQuery =
           !normalizedQuery ||
           [path.name, path.tagline, path.description, ...path.advancedTopics]
             .join(" ")
             .toLowerCase()
             .includes(normalizedQuery);
-        return matchesLevel && matchesQuery;
+        return matchesLevel && matchesCategory && matchesQuery;
       }),
-    [level, normalizedQuery, paths],
+    [category, level, normalizedQuery, paths],
   );
 
-  const hasFilters = normalizedQuery.length > 0 || level !== "all";
+  const hasFilters =
+    normalizedQuery.length > 0 || level !== "all" || category !== "all";
 
   return (
     <div>
@@ -62,6 +66,23 @@ export default function LearningPathExplorer({
         </label>
         <label className="flex items-center gap-2 text-xs font-bold text-slate-600">
           <SlidersHorizontal aria-hidden="true" className="h-4 w-4" />
+          <span className="sr-only sm:not-sr-only">Category</span>
+          <select
+            value={category}
+            onChange={(event) =>
+              setCategory(event.target.value as LearningCategory | "all")
+            }
+            className="rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+          >
+            <option value="all">All categories</option>
+            {categoryOrder.map((item) => (
+              <option key={item} value={item}>
+                {categoryLabels[item]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex items-center gap-2 text-xs font-bold text-slate-600">
           <span className="sr-only sm:not-sr-only">Level</span>
           <select
             value={level}
@@ -83,6 +104,7 @@ export default function LearningPathExplorer({
             onClick={() => {
               setQuery("");
               setLevel("all");
+              setCategory("all");
             }}
             className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-slate-200 px-3 py-2.5 text-xs font-bold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"
           >
@@ -100,7 +122,7 @@ export default function LearningPathExplorer({
         <div className="mt-6 rounded-3xl border border-dashed border-slate-300 bg-white/70 p-8 text-center">
           <p className="font-bold text-slate-800">No learning paths match.</p>
           <p className="mt-1 text-sm text-slate-600">
-            Try a different keyword or clear the level filter.
+            Try a different keyword or clear the category and level filters.
           </p>
         </div>
       ) : (

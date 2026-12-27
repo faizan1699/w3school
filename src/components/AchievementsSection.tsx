@@ -19,13 +19,33 @@ const ICONS: Record<AchievementIcon, typeof BookOpen> = {
   target: Target,
 };
 
+type AchievementFilter = "all" | "unlocked" | "in-progress";
+
 export default function AchievementsSection({
   achievements,
 }: {
   achievements: Achievement[];
 }) {
   const unlockedCount = achievements.filter((item) => item.unlocked).length;
+  const inProgressCount = achievements.length - unlockedCount;
   const [copied, setCopied] = useState(false);
+  const [filter, setFilter] = useState<AchievementFilter>("all");
+  const filterOptions: {
+    value: AchievementFilter;
+    label: string;
+    count: number;
+  }[] = [
+    { value: "all", label: "All", count: achievements.length },
+    { value: "unlocked", label: "Unlocked", count: unlockedCount },
+    { value: "in-progress", label: "In progress", count: inProgressCount },
+  ];
+  const visibleAchievements = achievements.filter((item) =>
+    filter === "all"
+      ? true
+      : filter === "unlocked"
+        ? item.unlocked
+        : !item.unlocked,
+  );
 
   async function copySummary() {
     const unlockedTitles = achievements
@@ -84,8 +104,40 @@ export default function AchievementsSection({
         </div>
       </div>
 
-      <ul className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {achievements.map((achievement) => {
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div
+          className="flex flex-wrap gap-2"
+          role="group"
+          aria-label="Filter achievements"
+        >
+          {filterOptions.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={filter === option.value}
+              onClick={() => setFilter(option.value)}
+              className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                filter === option.value
+                  ? "border-amber-300 bg-amber-100 text-amber-900"
+                  : "border-slate-200 bg-white text-slate-600 hover:border-amber-300 hover:text-amber-800"
+              }`}
+            >
+              {option.label} ({option.count})
+            </button>
+          ))}
+        </div>
+        <p className="text-xs font-semibold text-slate-500" aria-live="polite">
+          Showing {visibleAchievements.length} of {achievements.length} badges
+        </p>
+      </div>
+
+      {visibleAchievements.length === 0 ? (
+        <p className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center text-sm text-slate-600">
+          No achievements match this view yet.
+        </p>
+      ) : (
+        <ul className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {visibleAchievements.map((achievement) => {
           const Icon = ICONS[achievement.icon];
           const percent = Math.min(
             100,
@@ -152,8 +204,9 @@ export default function AchievementsSection({
               </p>
             </li>
           );
-        })}
-      </ul>
+          })}
+        </ul>
+      )}
     </section>
   );
 }
