@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { CalendarPlus, Clock, Copy, Download, FileText, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { CalendarPlus, Clock, Copy, Download, FileText, Trash2, Upload } from "lucide-react";
 
 const NOTE_LIMIT = 5000;
 
@@ -10,6 +10,7 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
   const [hasLoaded, setHasLoaded] = useState(false);
   const [canSave, setCanSave] = useState(false);
   const [saveStatus, setSaveStatus] = useState("Loading your notes...");
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const nearLimit = note.length >= NOTE_LIMIT * 0.9;
   const wordCount = note.trim() ? note.trim().split(/\s+/).length : 0;
 
@@ -131,6 +132,42 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
     }
   }
 
+  async function importNotesFromFile(file: File) {
+    if (!hasLoaded || !canSave) {
+      return;
+    }
+    if (file.size > 512_000) {
+      setSaveStatus("That notes file is too large to import.");
+      return;
+    }
+    try {
+      const importedText = (await file.text()).replace(/^\uFEFF/, "");
+      if (!importedText.trim()) {
+        setSaveStatus("The selected file is empty.");
+        return;
+      }
+      if (
+        note.trim() &&
+        !window.confirm(
+          "Replace the current notes for this lesson with the selected file?",
+        )
+      ) {
+        setSaveStatus("Notes import cancelled.");
+        return;
+      }
+      const truncated = importedText.length > NOTE_LIMIT;
+      setNote(truncated ? importedText.slice(0, NOTE_LIMIT) : importedText);
+      setSaveStatus(
+        truncated
+          ? `Notes imported and trimmed to ${NOTE_LIMIT} characters.`
+          : "Notes imported from file.",
+      );
+    } catch (error) {
+      console.error("Could not import lesson notes.", error);
+      setSaveStatus("The selected notes file could not be read.");
+    }
+  }
+
   function clearNotes() {
     if (
       !note.trim() ||
@@ -211,6 +248,30 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
           <FileText aria-hidden="true" className="h-3.5 w-3.5" />
           Download Markdown
         </button>
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          disabled={!hasLoaded || !canSave}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Upload aria-hidden="true" className="h-3.5 w-3.5" />
+          Import notes
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".txt,.md,text/plain,text/markdown"
+          tabIndex={-1}
+          aria-label="Import lesson notes from a file"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            if (file) {
+              void importNotesFromFile(file);
+            }
+          }}
+          className="sr-only"
+        />
         <button
           type="button"
           onClick={() => void copyNotesMarkdown()}
