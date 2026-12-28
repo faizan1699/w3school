@@ -440,5 +440,123 @@ let app = Router::new()
         }
       }
     ]
+  }),
+  createChapter({
+    id: "rust-lifetimes",
+    title: "Rust Lifetimes & Borrowing",
+    section: "Rust Tutorial",
+    summary: "Annotate how long references stay valid, connect input and output lifetimes, and design structs that borrow safely.",
+    sections: [
+      {
+        heading: "Why lifetimes exist",
+        description: [
+          "Every reference in Rust has a lifetime: the span during which the borrowed value is guaranteed to remain valid.",
+          "Lifetime annotations such as 'a do not change how long data lives. They describe relationships between references so the borrow checker can reject dangling references at compile time."
+        ],
+        code: `fn longest<'a>(left: &'a str, right: &'a str) -> &'a str {
+    if left.len() >= right.len() {
+        left
+    } else {
+        right
+    }
+}
+
+fn main() {
+    let first = String::from("ownership");
+    let second = String::from("borrows");
+    let answer = longest(&first, &second);
+    println!("Longer: {answer}");
+}`,
+        output: "Longer: ownership",
+        notes: [
+          "The annotation on longest says the returned reference lives no longer than the shorter of the two input references.",
+          "Most lifetimes are elided: a single input reference produces that lifetime on the output automatically."
+        ],
+        exercise: {
+          question: "Which lifetime parameter connects the two input references and the returned reference?",
+          codeSnippet: "fn longest<'a>(left: &'a str, right: &'___ str) -> &'a str { }",
+          correctAnswer: "a",
+          hint: "It is the same named lifetime used on the left input and the return type."
+        }
+      },
+      {
+        heading: "Lifetimes in structs and methods",
+        description: [
+          "A struct can store references, but every borrowed field needs a lifetime annotation and the borrowed data must outlive the struct.",
+          "Methods on the struct repeat the lifetime in the impl header. Elision ties returned references to self when self is borrowed."
+        ],
+        code: `#[derive(Debug)]
+struct Excerpt<'a> {
+    part: &'a str,
+}
+
+impl<'a> Excerpt<'a> {
+    fn announce(&self, announcement: &str) -> &str {
+        println!("Attention: {announcement}");
+        self.part
+    }
+}
+
+fn main() {
+    let novel = String::from("Call me Ishmael. Some years ago...");
+    let first_sentence = novel
+        .split('.')
+        .next()
+        .expect("could not find a period");
+    let excerpt = Excerpt {
+        part: first_sentence,
+    };
+
+    println!("{:?}", excerpt.announce("Rust lifetimes"));
+}`,
+        output: "Attention: Rust lifetimes\nExcerpt { part: \"Call me Ishmael\" }",
+        notes: [
+          "The returned &str from announce borrows from self, so it remains valid while the excerpt is alive.",
+          "If a struct needs to keep data after the original owner is dropped, store an owned String instead of a reference."
+        ],
+        exercise: {
+          question: "Which lifetime parameter belongs in the angle brackets of a struct that borrows a string slice?",
+          codeSnippet: "struct Excerpt<___> { part: &'a str }",
+          correctAnswer: "'a",
+          hint: "Include the apostrophe before the lifetime name."
+        }
+      },
+      {
+        heading: "Static lifetimes and owning alternatives",
+        description: [
+          "The special lifetime 'static means a reference can live for the entire program. String literals such as \"Rust\" have type &'static str.",
+          "Do not force 'static on borrowed input just to silence the compiler. Types like Cow<'a, str> can borrow when possible and allocate only when a transformation is required."
+        ],
+        code: `use std::borrow::Cow;
+
+fn normalize(input: &str) -> Cow<'_, str> {
+    if input.contains(' ') {
+        Cow::Owned(input.replace(' ', "-"))
+    } else {
+        Cow::Borrowed(input)
+    }
+}
+
+fn main() {
+    let unchanged = normalize("rust");
+    let changed = normalize("rust lifetimes");
+    println!("{unchanged} / {changed}");
+
+    let banner: &'static str = "Rust Tutorial";
+    println!("{banner}");
+}`,
+        output: "rust / rust-lifetimes\nRust Tutorial",
+        notes: [
+          "The anonymous lifetime '_ asks the compiler to infer the connection instead of naming a parameter.",
+          "Cow avoids unnecessary allocation when returning an existing borrowed value is enough."
+        ],
+        exercise: {
+          question: "Which lifetime is reserved for references that live for the entire program?",
+          codeSnippet: "let banner: &'___ str = \"Rust Tutorial\";",
+          correctAnswer: "static",
+          hint: "It describes something that is not tied to a shorter local scope."
+        }
+      }
+    ]
   })
 ];
