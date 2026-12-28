@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import type { PublicQuizQuestion } from "@/types/quiz";
 
 export default function QuizQuestionNavigator({
@@ -14,9 +15,11 @@ export default function QuizQuestionNavigator({
   const unanswered = questions.filter(
     (question) => answers[question.id] === undefined,
   );
-  const flaggedCount = questions.filter((question) =>
+  const [flaggedCursor, setFlaggedCursor] = useState(0);
+  const flagged = questions.filter((question) =>
     flaggedQuestions?.has(question.id),
-  ).length;
+  );
+  const flaggedCount = flagged.length;
 
   function goToQuestion(questionId: string) {
     const question = document.getElementById(`quiz-question-${questionId}`);
@@ -29,6 +32,16 @@ export default function QuizQuestionNavigator({
       'input[type="radio"]',
     );
     firstOption?.focus({ preventScroll: true });
+  }
+
+  function goToNextFlagged() {
+    if (flagged.length === 0) {
+      return;
+    }
+    const nextIndex = flaggedCursor % flagged.length;
+    const nextQuestion = flagged[nextIndex];
+    setFlaggedCursor((nextIndex + 1) % flagged.length);
+    goToQuestion(nextQuestion.id);
   }
 
   return (
@@ -44,16 +57,28 @@ export default function QuizQuestionNavigator({
             </p>
           ) : null}
         </div>
-        <button
-          type="button"
-          onClick={() => unanswered[0] && goToQuestion(unanswered[0].id)}
-          disabled={unanswered.length === 0}
-          className="text-[11px] font-bold text-emerald-700 transition hover:text-emerald-900 disabled:cursor-default disabled:text-slate-400"
-        >
-          {unanswered.length === 0
-            ? "All answered"
-            : "Next unanswered (" + unanswered.length + ")"}
-        </button>
+        <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+          {flaggedCount > 0 ? (
+            <button
+              type="button"
+              onClick={goToNextFlagged}
+              title="Jump to the next flagged question"
+              className="text-[11px] font-bold text-amber-700 transition hover:text-amber-900"
+            >
+              Next flagged ({flaggedCount})
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => unanswered[0] && goToQuestion(unanswered[0].id)}
+            disabled={unanswered.length === 0}
+            className="text-[11px] font-bold text-emerald-700 transition hover:text-emerald-900 disabled:cursor-default disabled:text-slate-400"
+          >
+            {unanswered.length === 0
+              ? "All answered"
+              : "Next unanswered (" + unanswered.length + ")"}
+          </button>
+        </div>
       </div>
       <div className="mt-2 grid grid-cols-5 gap-1.5">
         {questions.map((question, index) => {
