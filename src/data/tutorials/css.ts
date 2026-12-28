@@ -384,5 +384,110 @@ export const CSS_CHAPTERS: Chapter[] = [
         }
       }
     ]
+  }),
+  createChapter({
+    id: "css-selectors-specificity",
+    title: "CSS Selectors & Specificity",
+    section: "CSS Tutorial",
+    summary: "Combine selectors precisely, predict cascade winners with specificity, and keep styles maintainable with cascade layers.",
+    sections: [
+      {
+        heading: "Selector types and combinators",
+        description: [
+          "Type selectors target elements, class selectors target reusable groups, and attribute or pseudo-class selectors match state such as disabled or hover.",
+          "Combinators describe relationships: a space selects descendants, > selects direct children, + selects the next sibling, and ~ selects later siblings.",
+          "Pseudo-elements such as ::first-letter and ::before style a generated part of an element rather than the whole element."
+        ],
+        code: `<article class="card">
+  <h2 class="card__title">CSS Selectors</h2>
+  <p>Learn <a href="/css">CSS</a> step by step.</p>
+</article>
+
+<style>
+  .card > .card__title { color: #0f766e; }
+  .card p { line-height: 1.6; }
+  .card a:hover,
+  .card a:focus-visible { text-decoration: underline; }
+  .card p::first-letter { font-weight: 700; }
+</style>`,
+        output: "The card title is teal, the paragraph has comfortable line height, links underline on hover or keyboard focus, and the first letter is bold.",
+        notes: [
+          "Prefer classes over long descendant chains because short selectors are cheaper to match and less fragile when markup changes.",
+          "Test keyboard focus styles alongside hover styles so interactive elements remain usable without a mouse."
+        ],
+        exercise: {
+          question: "Which combinator selects only direct children of an element?",
+          codeSnippet: ".card ___ .card__title { color: #0f766e; }",
+          correctAnswer: ">",
+          hint: "It is the child combinator character."
+        }
+      },
+      {
+        heading: "How the cascade calculates specificity",
+        description: [
+          "Specificity is compared as a three-part score for IDs, classes or attributes or pseudo-classes, and elements or pseudo-elements; inline styles sit above all selector scores.",
+          "When two selectors have the same specificity, the later rule in source order wins unless an earlier declaration uses !important.",
+          ":where() always contributes zero specificity, which makes it useful for resets and defaults that components can easily override."
+        ],
+        code: `/* (0,1,1): one class, one element */
+.card p { color: #334155; }
+
+/* (0,1,1): same score, later source order wins */
+.card > p { color: #1d4ed8; }
+
+/* (1,0,1): one ID beats any number of classes */
+#featured p { color: #b91c1c; }
+
+/* (0,0,1): :where() adds zero specificity */
+:where(#featured) p { color: #0f766e; }`,
+        output: "The paragraph inside #featured renders dark red because the ID selector outranks the class and :where() rules.",
+        notes: [
+          "Avoid !important for ordinary styling; it breaks the normal cascade and forces future overrides to escalate specificity.",
+          "Use browser devtools to inspect which rule wins and why rather than guessing from file order."
+        ],
+        exercise: {
+          question: "Which pseudo-class function wraps selectors so they add zero specificity?",
+          codeSnippet: "___ (#featured) p { color: #0f766e; }",
+          correctAnswer: ":where",
+          hint: "It is the zero-specificity counterpart to :is()."
+        }
+      },
+      {
+        heading: "Keeping selectors maintainable",
+        description: [
+          "Cascade layers declared with @layer set the priority order between groups of styles, regardless of how specific selectors are inside each layer.",
+          "A common layer order is reset, components, and utilities; unlayered styles outrank layered styles, so place third-party overrides intentionally.",
+          "Keep component selectors flat and predictable, and use :where() in resets so component classes do not need !important to override defaults."
+        ],
+        code: `@layer reset, components, utilities;
+
+@layer reset {
+  :where(button, input, select) { font: inherit; }
+}
+
+@layer components {
+  .button {
+    padding: 0.5rem 1rem;
+    border: 1px solid #0f766e;
+    background: #ffffff;
+  }
+}
+
+@layer utilities {
+  .button--primary { background: #0f766e; color: #ffffff; }
+}`,
+        output: "The utility layer wins over the component layer when both target the button, even though each rule has the same selector specificity.",
+        notes: [
+          "Declare the layer order once at the top of the stylesheet so later layer blocks cannot accidentally change priority.",
+          "Use devtools to confirm the winning layer when debugging overrides across component and utility styles."
+        ],
+        exercise: {
+          question: "Which at-rule declares the priority order of cascade layers?",
+          codeSnippet: "___ reset, components, utilities;",
+          correctAnswer: "@layer",
+          hint: "It is the cascade layer rule."
+        }
+      }
+    ]
   })
 ];

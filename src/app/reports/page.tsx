@@ -80,6 +80,7 @@ export default function ReportsPage() {
   const [statusFilter, setStatusFilter] = useState<"all" | "passed" | "failed">("all");
   const [dateRange, setDateRange] = useState<"all" | "7" | "30" | "90">("all");
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "highest" | "lowest">("newest");
+  const [bestOnly, setBestOnly] = useState(false);
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [copiedFilteredSummary, setCopiedFilteredSummary] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
@@ -87,7 +88,8 @@ export default function ReportsPage() {
     languageFilter !== "all" ||
     statusFilter !== "all" ||
     dateRange !== "all" ||
-    sortBy !== "newest";
+    sortBy !== "newest" ||
+    bestOnly;
 
   const totalLessons = AVAILABLE_LANGUAGES.reduce(
     (total, language) =>
@@ -137,7 +139,23 @@ export default function ReportsPage() {
     return matchesLanguage && matchesStatus && matchesDate;
   });
 
-  const sortedAttempts = [...filteredAttempts].sort((left, right) => {
+  const bestAttemptsByLanguage = new Map<string, QuizAttemptSummary>();
+  for (const attempt of filteredAttempts) {
+    const current = bestAttemptsByLanguage.get(attempt.language);
+    if (
+      !current ||
+      attempt.score > current.score ||
+      (attempt.score === current.score &&
+        Date.parse(attempt.attemptedAt) > Date.parse(current.attemptedAt))
+    ) {
+      bestAttemptsByLanguage.set(attempt.language, attempt);
+    }
+  }
+  const scopedAttempts = bestOnly
+    ? Array.from(bestAttemptsByLanguage.values())
+    : filteredAttempts;
+
+  const sortedAttempts = [...scopedAttempts].sort((left, right) => {
     if (sortBy === "highest") {
       return right.score - left.score;
     }
@@ -221,26 +239,28 @@ export default function ReportsPage() {
   }
 
   async function handleCopyFilteredSummary() {
-    if (filteredAttempts.length === 0) {
+    if (scopedAttempts.length === 0) {
       return;
     }
-    const filteredPassed = filteredAttempts.filter(
+    const filteredPassed = scopedAttempts.filter(
       (attempt) => attempt.passed,
     ).length;
-    const filteredBest = filteredAttempts.reduce(
+    const filteredBest = scopedAttempts.reduce(
       (best, attempt) => Math.max(best, attempt.score),
       0,
     );
     const filteredAverage = Math.round(
-      filteredAttempts.reduce((total, attempt) => total + attempt.score, 0) /
-        filteredAttempts.length,
+      scopedAttempts.reduce((total, attempt) => total + attempt.score, 0) /
+        scopedAttempts.length,
     );
     const filteredPassRate = Math.round(
-      (filteredPassed / filteredAttempts.length) * 100,
+      (filteredPassed / scopedAttempts.length) * 100,
     );
     const summary =
-      "Filtered W3Schools report: " +
-      filteredAttempts.length +
+      "Filtered W3Schools report" +
+      (bestOnly ? " (best attempt per language)" : "") +
+      ": " +
+      scopedAttempts.length +
       " quiz attempts, " +
       filteredPassed +
       " passed, pass rate " +
@@ -553,7 +573,7 @@ export default function ReportsPage() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                disabled={filteredAttempts.length === 0}
+                disabled={scopedAttempts.length === 0}
                 title="Print or save the filtered quiz reports"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
@@ -571,7 +591,7 @@ export default function ReportsPage() {
               <button
                 type="button"
                 onClick={() => void handleCopyFilteredSummary()}
-                disabled={filteredAttempts.length === 0}
+                disabled={scopedAttempts.length === 0}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Copy aria-hidden="true" className="h-3.5 w-3.5" />
@@ -636,6 +656,19 @@ export default function ReportsPage() {
                     <option value="lowest">Lowest score</option>
                   </select>
                 </label>
+                <button
+                  type="button"
+                  aria-pressed={bestOnly}
+                  onClick={() => setBestOnly((current) => !current)}
+                  title="Show only each language's highest-scoring attempt"
+                  className={`rounded-xl border px-2.5 py-1.5 text-xs font-bold transition ${
+                    bestOnly
+                      ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700"
+                  }`}
+                >
+                  {bestOnly ? "Best per language: on" : "Best per language"}
+                </button>
                 {hasFilters ? (
                   <button
                     type="button"
@@ -644,6 +677,7 @@ export default function ReportsPage() {
                       setStatusFilter("all");
                       setDateRange("all");
                       setSortBy("newest");
+                      setBestOnly(false);
                     }}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700"
                   >
@@ -652,7 +686,7 @@ export default function ReportsPage() {
                   </button>
                 ) : null}
                 <span className="ml-auto text-xs font-semibold text-slate-500" aria-live="polite">
-                  Showing {Math.min(filteredAttempts.length, 10)} of {filteredAttempts.length} matching
+                  Showing {Math.min(scopedAttempts.length, 10)} of {scopedAttempts.length} matching
                 </span>
               </div>
             ) : null}
@@ -661,7 +695,7 @@ export default function ReportsPage() {
               <p className="mt-6 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
                 Loading quiz results...
               </p>
-            ) : attempts.length > 0 && filteredAttempts.length === 0 ? (
+            ) : attempts.length > 0 && scopedAttempts.length === 0 ? (
               <p className="mt-6 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
                 No quiz attempts match these filters. Try another language or result.
               </p>

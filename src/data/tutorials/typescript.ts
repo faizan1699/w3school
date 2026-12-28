@@ -211,5 +211,111 @@ export const TYPESCRIPT_CHAPTERS: Chapter[] = [
       }
     }
   ]
-})
+}),
+  createChapter({
+    id: "ts-declaration-files",
+    title: "TypeScript Declaration Files & Ambient Types",
+    section: "TypeScript Tutorial",
+    summary: "Describe untyped JavaScript APIs with .d.ts files, extend global types safely, and publish declarations for libraries.",
+    sections: [
+      {
+        heading: "Writing a .d.ts file for untyped JavaScript",
+        description: [
+          "A declaration file ends in .d.ts and contains only type information; TypeScript uses it to type-check calls without emitting any runtime code.",
+          "Use declare function, declare const, and interface to describe the shape of a JavaScript module that ships without its own types.",
+          "Place declarations next to the module or in a types folder included by tsconfig so the compiler can resolve them before checking imports."
+        ],
+        code: `// math-utils.d.ts
+declare function slugify(input: string): string;
+declare const VERSION: string;
+declare function createId(prefix: string, random: () => number): string;
+
+// app.ts
+const slug = slugify("TypeScript Basics");
+const id = createId("lesson", Math.random);
+console.log(slug, id, VERSION);`,
+        output: "The editor provides signatures and return types for slugify, createId, and VERSION while the generated JavaScript contains only the calls.",
+        notes: [
+          "Declaration files describe existing runtime behavior; they cannot implement a missing function.",
+          "Avoid using any in public declarations because it removes type safety for every consumer of the module."
+        ],
+        exercise: {
+          question: "Which keyword introduces a runtime declaration inside a .d.ts file?",
+          codeSnippet: "// math-utils.d.ts\n___ function slugify(input: string): string;",
+          correctAnswer: "declare",
+          hint: "It tells TypeScript that the implementation exists elsewhere."
+        }
+      },
+      {
+        heading: "Module augmentation and global declarations",
+        description: [
+          "Module augmentation uses declare module with the exact module name to add or refine exported types without editing the original library.",
+          "Inside a module, wrap extensions to built-in globals such as Window in declare global; keep export {} at the top so the file remains a module.",
+          "Prefer a custom interface and explicit imports over global declarations when possible, because globals are visible across the entire project."
+        ],
+        code: `// src/types/analytics.d.ts
+export {};
+
+declare global {
+  interface Window {
+    analytics?: {
+      track(event: string, payload?: Record<string, unknown>): void;
+    };
+  }
+}
+
+// src/app.ts
+window.analytics?.track("lesson_opened", { language: "typescript" });`,
+        output: "TypeScript accepts window.analytics and checks the event name and payload shape, while optional chaining keeps the call safe at runtime.",
+        notes: [
+          "Omitting export {} turns the file into a script, which changes how declare global and module augmentation behave.",
+          "Keep augmentation files inside the include paths of tsconfig so every build and editor session sees them."
+        ],
+        exercise: {
+          question: "Which block extends existing global interfaces from inside a module?",
+          codeSnippet: "export {};\n___ {\n  interface Window { analytics?: Analytics; }\n}",
+          correctAnswer: "declare global",
+          hint: "It has two words and starts with the declare keyword."
+        }
+      },
+      {
+        heading: "Generating and publishing declarations",
+        description: [
+          "Enable declaration in tsconfig so tsc emits a matching .d.ts file next to each compiled module; declarationMap adds source maps that jump back to the original TypeScript.",
+          "For a library that only distributes types alongside a bundled JavaScript file, use emitDeclarationOnly with outDir set to a types folder.",
+          "Point package.json at the generated entry with the types field, then run tsc --noEmit in a consumer project to verify the published types resolve correctly."
+        ],
+        code: `{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "declaration": true,
+    "declarationMap": true,
+    "emitDeclarationOnly": true,
+    "outDir": "dist/types",
+    "strict": true
+  },
+  "include": ["src"]
+}
+
+// package.json excerpt
+{
+  "name": "lesson-kit",
+  "types": "dist/types/index.d.ts",
+  "files": ["dist"]
+}`,
+        output: "tsc writes declaration files and declaration maps into dist/types, and consumers receive full IntelliSense from the package's types entry.",
+        notes: [
+          "Export only supported public APIs from src/index.ts so internal modules do not become part of your type surface.",
+          "Run declaration generation in CI to catch exported types that accidentally reference private or missing modules."
+        ],
+        exercise: {
+          question: "Which compiler option makes tsc emit matching .d.ts files?",
+          codeSnippet: "{\n  \"compilerOptions\": { \"___\": true }\n}",
+          correctAnswer: "declaration",
+          hint: "It controls whether declaration files are generated."
+        }
+      }
+    ]
+  })
 ];

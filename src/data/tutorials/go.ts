@@ -462,5 +462,154 @@ func listLessons(ctx context.Context, db *sql.DB) ([]string, error) {
         }
       }
     ]
+  }),
+  createChapter({
+    id: "go-file-io-json",
+    title: "Go File I/O & JSON",
+    section: "Go Tutorial",
+    summary: "Read and write files safely, scan large text files line by line, and encode or decode JSON with struct tags.",
+    sections: [
+      {
+        heading: "Reading and writing whole files",
+        description: [
+          "os.ReadFile loads a complete file into a byte slice, and os.WriteFile replaces or creates a file with explicit permission bits such as 0o644.",
+          "Both helpers return errors, so check them before using the returned bytes and wrap failures with context when the operation is part of a larger task.",
+          "Use whole-file helpers for small configuration or note files; switch to streaming APIs for large files or data that arrives incrementally."
+        ],
+        code: `package main
+
+import (
+	"fmt"
+	"os"
+)
+
+func main() {
+	path := "notes.txt"
+	if err := os.WriteFile(path, []byte("lesson one\\n"), 0o644); err != nil {
+		fmt.Println("write error:", err)
+		return
+	}
+
+	data, err := os.ReadFile(path)
+	if err != nil {
+		fmt.Println("read error:", err)
+		return
+	}
+	fmt.Print(string(data))
+}`,
+        output: "lesson one",
+        notes: [
+          "Permissions are applied when a file is created; existing files keep their current mode.",
+          "os.WriteFile truncates an existing file before writing, so read first when you need to preserve existing content."
+        ],
+        exercise: {
+          question: "Which os function reads an entire file into a byte slice?",
+          codeSnippet: "data, err := os.___(path)",
+          correctAnswer: "ReadFile",
+          hint: "It is the whole-file counterpart to os.WriteFile."
+        }
+      },
+      {
+        heading: "Scanning files line by line",
+        description: [
+          "Open a file with os.Open, immediately schedule file.Close with defer, and wrap the handle with bufio.NewScanner to read bounded chunks such as lines.",
+          "Call scanner.Err() after the loop; Scan returns false on both end of file and read errors, so the error check distinguishes them.",
+          "The default scanner token limit is 64 KiB; call scanner.Buffer when you expect longer lines or records."
+        ],
+        code: `package main
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"strings"
+)
+
+func main() {
+	file, err := os.Open("notes.txt")
+	if err != nil {
+		fmt.Println("open error:", err)
+		return
+	}
+	defer file.Close()
+
+	scanner := bufio.NewScanner(file)
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line != "" {
+			fmt.Println("TODO:", line)
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		fmt.Println("scan error:", err)
+	}
+}`,
+        output: "TODO: lesson one",
+        notes: [
+          "defer runs when the surrounding function returns, so keep file processing inside a function instead of package main's long-lived scope.",
+          "Scanner strips the trailing newline from Text, but carriage returns in Windows files may remain unless trimmed."
+        ],
+        exercise: {
+          question: "Which bufio type scans a file token by token such as line by line?",
+          codeSnippet: "scanner := bufio.New___(file)",
+          correctAnswer: "Scanner",
+          hint: "Its name describes the object that scans input."
+        }
+      },
+      {
+        heading: "Encoding and decoding JSON",
+        description: [
+          "json.Marshal converts exported struct fields into JSON bytes, and json.Unmarshal parses JSON back into a pointer to a struct.",
+          "Struct tags rename fields, skip empty values with omitempty, and map JSON keys to idiomatic Go field names.",
+          "Use json.NewEncoder or json.NewDecoder when working with streams such as HTTP bodies or files, and always check encoding and decoding errors."
+        ],
+        code: `package main
+
+import (
+	"encoding/json"
+	"fmt"
+)
+
+type Lesson struct {
+	ID       string   \`json:"id"\`
+	Title    string   \`json:"title"\`
+	Topics   []string \`json:"topics,omitempty"\`
+	Complete bool     \`json:"complete"\`
+}
+
+func main() {
+	original := Lesson{
+		ID:       "go-json",
+		Title:    "Go File I/O & JSON",
+		Complete: true,
+	}
+
+	payload, err := json.Marshal(original)
+	if err != nil {
+		fmt.Println("encode error:", err)
+		return
+	}
+	fmt.Println(string(payload))
+
+	var decoded Lesson
+	if err := json.Unmarshal(payload, &decoded); err != nil {
+		fmt.Println("decode error:", err)
+		return
+	}
+	fmt.Println(decoded.ID, decoded.Complete)
+}`,
+        output: "{\"id\":\"go-json\",\"title\":\"Go File I/O & JSON\",\"complete\":true}\ngo-json true",
+        notes: [
+          "Only exported fields with capital letters are serialized by encoding/json.",
+          "json.Unmarshal ignores unknown keys by default; use a decoder with DisallowUnknownFields when strict input validation is required."
+        ],
+        exercise: {
+          question: "Which JSON struct tag option omits a field when it has an empty value?",
+          codeSnippet: "Topics []string \`json:\"topics,___\"\`",
+          correctAnswer: "omitempty",
+          hint: "Its name combines omit with empty."
+        }
+      }
+    ]
   })
 ];

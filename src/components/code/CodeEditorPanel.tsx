@@ -47,18 +47,35 @@ export default function CodeEditorPanel({
     );
   }
 
+  const lineCount = code.split("\n").length;
+  const characterCount = code.length;
+
   return (
     <div className="bg-white p-4">
       <textarea
         value={code}
         onChange={(event) => onCodeChange(event.target.value)}
         onKeyDown={handleKeyDown}
-        rows={Math.max(4, code.split("\n").length + 1)}
+        rows={Math.max(4, lineCount + 1)}
         className="w-full resize-y rounded border border-white/70 bg-transparent p-2 font-mono text-sm leading-relaxed text-gray-900 focus:outline-none focus:ring-1 focus:ring-[#04AA6D]"
         spellCheck={false}
         title="Press Tab to insert two spaces"
         aria-label={`${languageLabel} code editor`}
       />
+      <div
+        className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded border border-white/70 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-500"
+        role="status"
+        aria-live="polite"
+        aria-label="Editor statistics"
+      >
+        <span>
+          {lineCount} line{lineCount === 1 ? "" : "s"}
+        </span>
+        <span>
+          {characterCount.toLocaleString()} character
+          {characterCount === 1 ? "" : "s"}
+        </span>
+      </div>
     </div>
   );
 }

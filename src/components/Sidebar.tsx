@@ -81,6 +81,13 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
       }, {} as Record<string, Chapter[]>),
     [visibleChapters],
   );
+  const sectionTitles = Object.keys(sections);
+  const allSectionsCollapsed =
+    sectionTitles.length > 0 &&
+    sectionTitles.every((sectionTitle) => collapsedSections.has(sectionTitle));
+  const hasCollapsedSections = sectionTitles.some((sectionTitle) =>
+    collapsedSections.has(sectionTitle),
+  );
 
   function toggleSection(sectionTitle: string) {
     setCollapsedSections((current) => {
@@ -229,6 +236,28 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
       </div>
 
       <div className="space-y-6">
+        {!hasFilters && sectionTitles.length > 0 ? (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCollapsedSections(new Set(sectionTitles))}
+              disabled={allSectionsCollapsed}
+              className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl border border-white/70 bg-white/70 px-2 py-1.5 text-[11px] font-bold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-default disabled:opacity-50"
+            >
+              <ChevronRight aria-hidden="true" className="h-3 w-3" />
+              Collapse all
+            </button>
+            <button
+              type="button"
+              onClick={() => setCollapsedSections(new Set())}
+              disabled={!hasCollapsedSections}
+              className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl border border-white/70 bg-white/70 px-2 py-1.5 text-[11px] font-bold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-default disabled:opacity-50"
+            >
+              <ChevronDown aria-hidden="true" className="h-3 w-3" />
+              Expand all
+            </button>
+          </div>
+        ) : null}
         {visibleChapters.length === 0 &&
           (showSavedOnly ||
             showCompletedOnly ||
