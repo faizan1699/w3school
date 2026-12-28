@@ -434,5 +434,119 @@ void free_queue(Queue *queue) {
         }
       }
     ]
+  }),
+  createChapter({
+    id: "c-strings",
+    title: "C Strings & String Functions",
+    section: "C Tutorial",
+    summary: "Work safely with null-terminated character arrays, bounded formatting, and standard string search and comparison functions.",
+    sections: [
+      {
+        heading: "Null-terminated character arrays",
+        description: [
+          "C has no built-in string type; a string is a char array ending with the null character '\\0' so functions know where the text stops.",
+          "A string literal initializes a readable array including the terminator, so strlen returns the visible character count while sizeof includes the extra byte.",
+          "Never modify a string literal through a char pointer, and reserve space for the terminator whenever you build text into a buffer."
+        ],
+        code: `#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char greeting[] = "Hello";
+
+    printf("Value: %s\\n", greeting);
+    printf("Length: %zu\\n", strlen(greeting));
+    printf("Array size: %zu\\n", sizeof greeting);
+    return 0;
+}`,
+        output: "Value: Hello\nLength: 5\nArray size: 6",
+        notes: [
+          "strlen scans until it finds '\\0', so an unterminated array causes undefined behavior.",
+          "Declare read-only text parameters as const char * so callers know the function will not modify the characters."
+        ],
+        exercise: {
+          question: "Which function returns the number of characters before the null terminator?",
+          codeSnippet: "size_t length = ___(greeting);",
+          correctAnswer: "strlen",
+          hint: "Its name combines str with len."
+        }
+      },
+      {
+        heading: "Copying and concatenating safely",
+        description: [
+          "Unbounded strcpy and strcat can write past the end of a destination buffer; prefer snprintf when combining or formatting text.",
+          "snprintf writes at most the buffer size minus one visible character, always adds a terminator on success, and returns the length that would have been needed.",
+          "Check the return value against the buffer size to detect truncation, and use separate buffers when source and destination may overlap."
+        ],
+        code: `#include <stdio.h>
+
+int main(void) {
+    char name[32];
+    char path[64];
+
+    snprintf(name, sizeof name, "%s %s", "Ada", "Lovelace");
+    int written = snprintf(path, sizeof path, "/users/%s/profile", name);
+
+    if (written < 0 || (size_t)written >= sizeof path) {
+        puts("Path was truncated");
+        return 1;
+    }
+
+    puts(path);
+    return 0;
+}`,
+        output: "/users/Ada Lovelace/profile",
+        notes: [
+          "The cast to size_t avoids signed/unsigned comparison warnings when checking truncation.",
+          "Do not use strncpy as a drop-in replacement without manually adding a terminator when the source is too long."
+        ],
+        exercise: {
+          question: "Which function formats text into a size-limited buffer?",
+          codeSnippet: "___ (buffer, sizeof buffer, \"%s\", text);",
+          correctAnswer: "snprintf",
+          hint: "The n version of printf writes to a string with a bound."
+        }
+      },
+      {
+        heading: "Searching and comparing strings",
+        description: [
+          "strcmp compares two strings lexicographically and returns 0 when they are equal; check equality with == 0 rather than testing the result as a boolean.",
+          "strstr finds the first occurrence of a substring and returns a pointer into the original string or NULL when no match exists.",
+          "Pointer subtraction gives the matching offset, while strrchr finds the last occurrence of a character and is handy for extracting a filename from a path."
+        ],
+        code: `#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    const char *title = "Learn C Strings";
+    const char *found = strstr(title, "C ");
+
+    if (found != NULL) {
+        printf("Match at index %td\\n", found - title);
+    }
+
+    if (strcmp(title, "Learn C Strings") == 0) {
+        puts("Titles match");
+    }
+
+    const char *slash = strrchr("/tutorials/c/strings", '/');
+    if (slash != NULL) {
+        puts(slash + 1);
+    }
+    return 0;
+}`,
+        output: "Match at index 6\nTitles match\nstrings",
+        notes: [
+          "strncmp limits comparison to a fixed number of characters, which is useful for prefixes.",
+          "Functions such as strtok modify their input buffer; never pass a string literal to them."
+        ],
+        exercise: {
+          question: "Which function returns a pointer to the first occurrence of a substring?",
+          codeSnippet: "const char *found = ___ (title, \"C \");",
+          correctAnswer: "strstr",
+          hint: "Its name combines str with str."
+        }
+      }
+    ]
   })
 ];
