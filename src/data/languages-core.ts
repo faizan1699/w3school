@@ -77,7 +77,7 @@ export const CORE_LANGUAGES: LanguageInfo[] = [
     status: "completed",
     badge: "Full Guide Live",
     defaultChapter: "sql-intro",
-    chaptersCount: 9,
+    chaptersCount: 10,
   },
   {
     id: "typescript",

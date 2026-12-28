@@ -360,5 +360,112 @@ COMMIT;`,
         }
       }
     ]
+  }),
+  createChapter({
+    id: "sql-views",
+    title: "SQL Views & Materialized Views",
+    section: "SQL Tutorial",
+    summary: "Wrap reusable queries in views, manage dependencies with CREATE OR REPLACE, and use materialized views for expensive read models.",
+    sections: [
+      {
+        heading: "Creating and querying reusable views",
+        description: [
+          "A view is a named stored SELECT statement. Querying a view works like querying a virtual table and centralizes business rules for many callers.",
+          "Views do not store rows: each query runs the underlying SELECT with the caller's filters applied."
+        ],
+        code: `CREATE VIEW active_learners AS
+SELECT
+  learner_id,
+  full_name,
+  language,
+  completed_lessons
+FROM learners
+WHERE completed_lessons >= 5;
+
+SELECT full_name, language
+FROM active_learners
+WHERE language = 'SQL'
+ORDER BY completed_lessons DESC;`,
+        output: "full_name       language\nAda Lovelace    SQL",
+        notes: [
+          "Columns derived from expressions should have explicit aliases so the view keeps a stable shape.",
+          "Simple views on a single table can be updatable in some databases, while views with joins, aggregates, or UNION are usually read-only."
+        ],
+        exercise: {
+          question: "Which statement creates a named virtual table from a SELECT query?",
+          codeSnippet: "___ active_learners AS SELECT full_name FROM learners WHERE completed_lessons >= 5;",
+          correctAnswer: "CREATE VIEW",
+          hint: "It combines the keyword for creating a database object with the word for a stored query."
+        }
+      },
+      {
+        heading: "Updating and dropping views safely",
+        description: [
+          "Use CREATE OR REPLACE VIEW in databases that support it to change a view definition without dropping it first. SQL Server uses CREATE OR ALTER VIEW, while some databases require DROP VIEW followed by CREATE VIEW.",
+          "Avoid SELECT * inside a view so a change to the base table does not silently change the view's columns."
+        ],
+        code: `CREATE OR REPLACE VIEW active_learners AS
+SELECT
+  learner_id,
+  full_name,
+  language,
+  completed_lessons,
+  CASE
+    WHEN completed_lessons >= 10 THEN 'advanced'
+    ELSE 'practicing'
+  END AS stage
+FROM learners
+WHERE completed_lessons >= 5;
+
+SELECT full_name, stage
+FROM active_learners
+WHERE language = 'SQL';`,
+        output: "full_name       stage\nAda Lovelace    advanced",
+        notes: [
+          "Dropping a view never deletes the base tables, but dependent views may block the drop or become invalid.",
+          "Review query plans after updating a view; replacing a view can change performance for every application that reads it."
+        ],
+        exercise: {
+          question: "Which two words allow replacing a view definition in PostgreSQL or MySQL?",
+          codeSnippet: "CREATE ___ VIEW active_learners AS SELECT ...;",
+          correctAnswer: "OR REPLACE",
+          hint: "The phrase sits between CREATE and VIEW."
+        }
+      },
+      {
+        heading: "Materialized views for expensive reads",
+        description: [
+          "A materialized view stores the query result on disk, making reads fast at the cost of showing stale data until the next refresh.",
+          "PostgreSQL supports CREATE MATERIALIZED VIEW and REFRESH MATERIALIZED VIEW. SQL Server uses indexed views, while MySQL typically uses a summary table with scheduled updates."
+        ],
+        code: `CREATE MATERIALIZED VIEW language_progress AS
+SELECT
+  language,
+  COUNT(*) AS learners,
+  ROUND(AVG(completed_lessons), 1) AS avg_lessons
+FROM learners
+GROUP BY language;
+
+CREATE UNIQUE INDEX language_progress_language_idx
+  ON language_progress (language);
+
+SELECT language, learners, avg_lessons
+FROM language_progress
+ORDER BY avg_lessons DESC;
+
+REFRESH MATERIALIZED VIEW CONCURRENTLY language_progress;`,
+        output: "language    learners    avg_lessons\nSQL         2           6.5",
+        notes: [
+          "CONCURRENTLY avoids blocking reads during refresh, but PostgreSQL requires a unique index on the materialized view.",
+          "Refresh after bulk data loads or on a schedule that matches how fresh the dashboard must be."
+        ],
+        exercise: {
+          question: "Which PostgreSQL command updates the stored rows of a materialized view?",
+          codeSnippet: "___ MATERIALIZED VIEW CONCURRENTLY language_progress;",
+          correctAnswer: "REFRESH",
+          hint: "It is the verb for loading current data into the stored result."
+        }
+      }
+    ]
   })
 ];
