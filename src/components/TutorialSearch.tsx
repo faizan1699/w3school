@@ -3,7 +3,7 @@
 import { FormEvent, KeyboardEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { QUIZZES_BY_LANGUAGE } from "@/data/quizzes";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
@@ -87,6 +87,22 @@ export default function TutorialSearch({
         localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(next));
       } catch (error) {
         console.error("Could not save recent searches.", error);
+      }
+      return next;
+    });
+  }
+
+  function removeRecentSearch(value: string) {
+    setRecentSearches((current) => {
+      const next = current.filter((item) => item !== value);
+      try {
+        if (next.length === 0) {
+          localStorage.removeItem(RECENT_SEARCH_KEY);
+        } else {
+          localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(next));
+        }
+      } catch (error) {
+        console.error("Could not update recent searches.", error);
       }
       return next;
     });
@@ -344,18 +360,28 @@ export default function TutorialSearch({
           </div>
           <div className="pt-1" aria-label="Recent searches">
             {recentSearches.map((item) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() => {
-                  setQuery(item);
-                  setActiveIndex(0);
-                  rememberSearch(item);
-                }}
-                className="block w-full truncate rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-800"
-              >
-                {item}
-              </button>
+              <div key={item} className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery(item);
+                    setActiveIndex(0);
+                    rememberSearch(item);
+                  }}
+                  className="min-w-0 flex-1 truncate rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-800"
+                >
+                  {item}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => removeRecentSearch(item)}
+                  aria-label={`Remove recent search ${item}`}
+                  title="Remove recent search"
+                  className="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-700"
+                >
+                  <X aria-hidden="true" className="h-3.5 w-3.5" />
+                </button>
+              </div>
             ))}
           </div>
         </div>
