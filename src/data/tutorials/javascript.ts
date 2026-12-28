@@ -364,5 +364,121 @@ export const JAVASCRIPT_CHAPTERS: Chapter[] = [
         }
       }
     ]
+  }),
+  createChapter({
+    id: "js-closures-scope",
+    title: "JavaScript Closures & Lexical Scope",
+    section: "JavaScript Tutorial",
+    summary: "Understand lexical scope, private state through closures, and how nested functions keep outer variables alive.",
+    sections: [
+      {
+        heading: "Lexical scope and block scope",
+        description: [
+          "JavaScript uses lexical scope: a function can access variables declared in its own body and in every enclosing scope where it was defined.",
+          "Variables declared with let and const are limited to the nearest block, while var is function-scoped and can leak out of loops and if statements.",
+          "Shadowing occurs when an inner declaration reuses an outer name; the inner binding hides the outer one only inside that block."
+        ],
+        code: `const theme = "light";
+
+function describeTheme() {
+  const theme = "dark";
+  if (true) {
+    let message = "Inside block";
+    console.log(message);
+  }
+  return theme;
+}
+
+console.log(describeTheme());
+console.log(theme);
+console.log(typeof message);`,
+        output: "Inside block\ndark\nlight\nundefined",
+        notes: [
+          "Prefer const by default and use let only when the binding must be reassigned.",
+          "Accessing a let or const variable before its declaration throws a ReferenceError because of the temporal dead zone."
+        ],
+        exercise: {
+          question: "Which declaration keyword limits a loop variable to the loop block?",
+          codeSnippet: "for (___ i = 0; i < 3; i++) { console.log(i); }",
+          correctAnswer: "let",
+          hint: "It creates a block-scoped binding that can be reassigned."
+        }
+      },
+      {
+        heading: "Returning closures from functions",
+        description: [
+          "A closure is a function plus the lexical environment it captured; an inner function can still read and update outer variables after the outer function returns.",
+          "Factory functions use closures to create independent private state, such as separate counters or id generators, without exposing variables globally.",
+          "Use let in loops when callbacks should capture one binding per iteration; var creates a single shared binding for the whole loop."
+        ],
+        code: `function createCounter(start = 0) {
+  let count = start;
+
+  return {
+    increment() {
+      count += 1;
+      return count;
+    },
+    current() {
+      return count;
+    }
+  };
+}
+
+const first = createCounter();
+const second = createCounter(10);
+console.log(first.increment(), first.increment());
+console.log(second.increment());
+console.log(first.current());`,
+        output: "1 2\n11\n2",
+        notes: [
+          "Each call to createCounter creates a separate count variable, so returned closures do not share state with each other.",
+          "Closures can keep large objects alive in memory as long as the closure itself is reachable."
+        ],
+        exercise: {
+          question: "Which outer variable does the returned increment method update?",
+          codeSnippet: "function createCounter() {\n  let count = 0;\n  return () => ++___;\n}",
+          correctAnswer: "count",
+          hint: "It is the variable declared inside createCounter."
+        }
+      },
+      {
+        heading: "Closures for private modules and cleanup",
+        description: [
+          "A closure can wrap helper state and expose only a small public API, which is the basis of the module pattern and many memoization utilities.",
+          "Event handlers capture variables from the scope where they were registered; remove listeners when they are no longer needed so captured data can be garbage collected.",
+          "Avoid capturing a mutable variable that changes unexpectedly by copying the value you need into a local const before creating the callback."
+        ],
+        code: `function createCart(taxRate = 0.1) {
+  const items = [];
+
+  return {
+    add(name, price) {
+      items.push({ name, price });
+    },
+    total() {
+      const subtotal = items.reduce((sum, item) => sum + item.price, 0);
+      return subtotal * (1 + taxRate);
+    }
+  };
+}
+
+const cart = createCart();
+cart.add("Lesson", 20);
+cart.add("Quiz", 10);
+console.log(cart.total().toFixed(2));`,
+        output: "33.00",
+        notes: [
+          "The items array is private because the returned object exposes methods but not the array itself.",
+          "taxRate and items remain available to add and total for the lifetime of the returned cart object."
+        ],
+        exercise: {
+          question: "Which private array stores the cart entries inside createCart?",
+          codeSnippet: "function createCart() {\n  const ___ = [];\n  return { add(name, price) { /* ... */ } };\n}",
+          correctAnswer: "items",
+          hint: "The total method reduces over this array."
+        }
+      }
+    ]
   })
 ];
