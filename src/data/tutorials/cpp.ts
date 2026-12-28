@@ -339,5 +339,148 @@ endif()`,
         }
       }
     ]
+  }),
+  createChapter({
+    id: "cpp-exceptions",
+    title: "C++ Exception Handling & RAII",
+    section: "C++ Tutorial",
+    summary: "Report errors with exceptions, unwind the stack safely through RAII, and write move operations that support exception safety.",
+    sections: [
+      {
+        heading: "Throwing and catching exceptions",
+        description: [
+          "Use throw with a standard exception type such as std::invalid_argument or std::runtime_error to signal that a function cannot complete normally.",
+          "Catch exceptions by const reference, most specific types first, and use catch (...) only as a final boundary that logs or rethrows unknown errors.",
+          "std::exception::what() returns a short diagnostic message that callers can display or include in a higher-level error."
+        ],
+        code: `#include <iostream>
+#include <stdexcept>
+
+double divide(double a, double b) {
+    if (b == 0) {
+        throw std::invalid_argument("division by zero");
+    }
+    return a / b;
+}
+
+int main() {
+    try {
+        std::cout << divide(10, 0) << '\\n';
+    } catch (const std::invalid_argument& error) {
+        std::cerr << "Error: " << error.what() << '\\n';
+    }
+}`,
+        output: "Error: division by zero",
+        notes: [
+          "Throwing by value and catching by const reference avoids slicing derived exception objects.",
+          "Exceptions are for exceptional failures; use return values or std::optional for expected outcomes that callers handle locally."
+        ],
+        exercise: {
+          question: "Which standard exception type represents an invalid function argument?",
+          codeSnippet: "throw std::___(\"division by zero\");",
+          correctAnswer: "invalid_argument",
+          hint: "Its name combines invalid with argument."
+        }
+      },
+      {
+        heading: "Stack unwinding and RAII",
+        description: [
+          "When an exception leaves a scope, C++ destroys every fully constructed local object in reverse order before searching for a matching catch block.",
+          "RAII ties resource ownership to object lifetime: constructors acquire files, locks, or memory, and destructors release them automatically.",
+          "Standard types such as std::ofstream and std::unique_ptr already follow RAII, so prefer them over manual acquire and release calls."
+        ],
+        code: `#include <fstream>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+void writeReport(const std::string& path) {
+    std::ofstream output(path);
+    if (!output) {
+        throw std::runtime_error("cannot open report");
+    }
+    output << "Lesson progress\\n";
+    // output closes automatically on return or stack unwinding
+}
+
+int main() {
+    try {
+        writeReport("/missing/folder/report.txt");
+    } catch (const std::exception& error) {
+        std::cerr << "Failed: " << error.what() << '\\n';
+    }
+}`,
+        output: "Failed: cannot open report",
+        notes: [
+          "A destructor must not throw; a second exception during unwinding terminates the program.",
+          "Acquire resources in constructors and release them in destructors so early returns and exceptions follow the same cleanup path."
+        ],
+        exercise: {
+          question: "Which smart pointer owns a single resource and frees it automatically?",
+          codeSnippet: "std::___<File> file(new File(path));",
+          correctAnswer: "unique_ptr",
+          hint: "Its name emphasizes exclusive ownership."
+        }
+      },
+      {
+        heading: "Exception safety and noexcept",
+        description: [
+          "The basic exception safety guarantee leaves objects valid after a failure, while the strong guarantee leaves them unchanged; copy-and-swap is a common way to implement the strong guarantee.",
+          "Mark move constructors and move assignment operators noexcept when they cannot throw so containers such as std::vector can move elements during reallocation.",
+          "Use std::exchange or carefully ordered assignments in move operations so the source object remains in a valid, destructible state."
+        ],
+        code: `#include <cstddef>
+#include <iostream>
+#include <utility>
+#include <vector>
+
+class Buffer {
+public:
+    explicit Buffer(std::size_t size)
+        : data_(new int[size]), size_(size) {}
+
+    Buffer(const Buffer&) = delete;
+    Buffer& operator=(const Buffer&) = delete;
+
+    Buffer(Buffer&& other) noexcept
+        : data_(std::exchange(other.data_, nullptr)),
+          size_(std::exchange(other.size_, 0)) {}
+
+    Buffer& operator=(Buffer&& other) noexcept {
+        if (this != &other) {
+            delete[] data_;
+            data_ = std::exchange(other.data_, nullptr);
+            size_ = std::exchange(other.size_, 0);
+        }
+        return *this;
+    }
+
+    ~Buffer() { delete[] data_; }
+
+private:
+    int* data_;
+    std::size_t size_;
+};
+
+int main() {
+    std::vector<Buffer> buffers;
+    buffers.reserve(4);
+    buffers.emplace_back(16);
+    buffers.emplace_back(32);
+    std::cout << "Buffers stored: " << buffers.size() << '\\n';
+}`,
+        output: "Buffers stored: 2",
+        notes: [
+          "If a move constructor is not noexcept, a vector may copy instead of move when it grows, which is slower or impossible for move-only types.",
+          "Follow the Rule of Five when a class owns a resource: define or delete the destructor, copy operations, and move operations together."
+        ],
+        exercise: {
+          question: "Which specifier promises that a function will not let exceptions escape?",
+          codeSnippet: "Buffer(Buffer&& other) ___;",
+          correctAnswer: "noexcept",
+          hint: "It starts with no and states an exception guarantee."
+        }
+      }
+    ]
   })
 ];
