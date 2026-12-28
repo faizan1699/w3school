@@ -375,5 +375,121 @@ fun Application.configureRoutes() {
         }
       }
     ]
+  }),
+  createChapter({
+    id: "kotlin-flow",
+    title: "Kotlin Flow & Reactive Streams",
+    section: "Kotlin Tutorial",
+    summary: "Emit asynchronous streams with Flow, transform values with operators, and share state safely with StateFlow and SharedFlow.",
+    sections: [
+      {
+        heading: "Cold flows and operators",
+        description: [
+          "Flow is Kotlin's coroutine-based stream API. The flow builder emits values sequentially, and nothing runs until a collector starts collecting.",
+          "Cold flows execute their block separately for each collector. Intermediate operators such as map, filter, and take return new flows without starting collection."
+        ],
+        code: `import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.runBlocking
+
+fun lessonTitles(): Flow<String> = flow {
+    emit("Kotlin Basics")
+    delay(100)
+    emit("Coroutines")
+    delay(100)
+    emit("Flow")
+}
+
+fun main() = runBlocking {
+    lessonTitles()
+        .take(2)
+        .map { it.uppercase() }
+        .collect { println(it) }
+}`,
+        output: "KOTLIN BASICS\nCOROUTINES",
+        notes: [
+          "A flow builder cannot emit from a different coroutine context; use channelFlow when emissions must come from multiple coroutines.",
+          "Because flows are cold, adding a second collect call runs the builder again and produces a fresh sequence of values."
+        ],
+        exercise: {
+          question: "Which builder creates a cold flow that emits values inside a suspendable block?",
+          codeSnippet: "fun lessonTitles(): Flow<String> = ___ { emit(\"Kotlin Basics\") }",
+          correctAnswer: "flow",
+          hint: "It is the lowercase builder used to create a Flow."
+        }
+      },
+      {
+        heading: "Cancellation and flow context",
+        description: [
+          "Collecting a flow is cancellable: when the collector coroutine is cancelled, upstream emission stops cooperatively.",
+          "Use flowOn to move upstream producers onto another dispatcher such as Dispatchers.IO. Use catch to handle upstream exceptions and onCompletion for cleanup or logging."
+        ],
+        code: `import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.runBlocking
+
+fun riskyNumbers(): Flow<Int> = flow {
+    emit(1)
+    emit(2)
+    throw IllegalStateException("source failed")
+}
+
+fun main() = runBlocking {
+    riskyNumbers()
+        .flowOn(Dispatchers.IO)
+        .catch { error -> emit(-1) }
+        .onCompletion { println("Stream finished") }
+        .collect { println("Value: " + it) }
+}`,
+        output: "Value: 1\nValue: 2\nValue: -1\nStream finished",
+        notes: [
+          "flowOn changes the context of upstream emission only; downstream operators and the collector keep the caller's context.",
+          "The catch operator handles crashes upstream of itself. Never swallow CancellationException because it must propagate to stop the coroutine."
+        ],
+        exercise: {
+          question: "Which operator moves upstream emissions onto Dispatchers.IO?",
+          codeSnippet: "riskyNumbers().___(Dispatchers.IO)",
+          correctAnswer: "flowOn",
+          hint: "The operator name ends with the preposition for running on a context."
+        }
+      },
+      {
+        heading: "StateFlow and SharedFlow",
+        description: [
+          "StateFlow is a hot state holder with a current value. It conflates rapid updates and only emits when the new value differs from the old one by equality.",
+          "Use MutableStateFlow privately and expose it as read-only StateFlow. Use update for atomic changes based on the previous value, and stateIn to turn a cold flow into shared state."
+        ],
+        code: `import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+
+fun main() {
+    val progress = MutableStateFlow(0)
+
+    progress.update { 25 }
+    progress.update { it + 25 }
+    progress.value = 25
+
+    println("Progress: " + progress.value)
+}`,
+        output: "Progress: 50",
+        notes: [
+          "StateFlow always has an initial value, so collectors immediately receive the current state.",
+          "SharedFlow is appropriate for one-off events and can replay recent values, while StateFlow is designed for observable UI state."
+        ],
+        exercise: {
+          question: "Which class is a hot state holder that always exposes a current value?",
+          codeSnippet: "val progress = ___(0)",
+          correctAnswer: "MutableStateFlow",
+          hint: "The mutable version of the class has State and Flow in its name."
+        }
+      }
+    ]
   })
 ];
