@@ -3,7 +3,7 @@
 import { FormEvent, KeyboardEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { QUIZZES_BY_LANGUAGE } from "@/data/quizzes";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
@@ -87,6 +87,22 @@ export default function TutorialSearch({
         localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(next));
       } catch (error) {
         console.error("Could not save recent searches.", error);
+      }
+      return next;
+    });
+  }
+
+  function removeRecentSearch(value: string) {
+    setRecentSearches((current) => {
+      const next = current.filter((item) => item !== value);
+      try {
+        if (next.length === 0) {
+          localStorage.removeItem(RECENT_SEARCH_KEY);
+        } else {
+          localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(next));
+        }
+      } catch (error) {
+        console.error("Could not update recent searches.", error);
       }
       return next;
     });
@@ -206,21 +222,37 @@ export default function TutorialSearch({
   }, []);
 
   const normalizedQuery = query.trim().toLowerCase();
-  const filteredResults = useMemo(
-    () =>
-      filter === "all"
-        ? allResults
-        : allResults.filter((result) => result.kind === filter),
-    [allResults, filter],
-  );
-  const results = useMemo(() => {
+  const matchingResults = useMemo(() => {
     if (!normalizedQuery) {
       return [];
     }
-    return filteredResults
-      .filter((result) => result.searchableText.includes(normalizedQuery))
-      .slice(0, SEARCH_RESULT_LIMIT);
-  }, [filteredResults, normalizedQuery]);
+    return allResults.filter((result) =>
+      result.searchableText.includes(normalizedQuery),
+    );
+  }, [allResults, normalizedQuery]);
+  const filterCounts = useMemo<Record<SearchFilter, number>>(() => {
+    const counts: Record<SearchFilter, number> = {
+      all: matchingResults.length,
+      lesson: 0,
+      quiz: 0,
+      page: 0,
+    };
+    for (const result of matchingResults) {
+      counts[result.kind] += 1;
+    }
+    return counts;
+  }, [matchingResults]);
+  const filteredResults = useMemo(
+    () =>
+      filter === "all"
+        ? matchingResults
+        : matchingResults.filter((result) => result.kind === filter),
+    [filter, matchingResults],
+  );
+  const results = useMemo(
+    () => filteredResults.slice(0, SEARCH_RESULT_LIMIT),
+    [filteredResults],
+  );
 
   const navigateToFirstResult = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -306,9 +338,9 @@ export default function TutorialSearch({
               filter === "all"
                 ? "All result types"
                 : `${RESULT_KIND_LABELS[filter]} filter`
-            }: ${results.length} search result${
-              results.length === 1 ? "" : "s"
-            } available.`
+            }: showing ${results.length} of ${filteredResults.length} matching search result${
+              filteredResults.length === 1 ? "" : "s"
+            }.`
           : ""}
       </p>
 
@@ -328,18 +360,28 @@ export default function TutorialSearch({
           </div>
           <div className="pt-1" aria-label="Recent searches">
             {recentSearches.map((item) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() => {
-                  setQuery(item);
-                  setActiveIndex(0);
-                  rememberSearch(item);
-                }}
-                className="block w-full truncate rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-800"
-              >
-                {item}
-              </button>
+              <div key={item} className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery(item);
+                    setActiveIndex(0);
+                    rememberSearch(item);
+                  }}
+                  className="min-w-0 flex-1 truncate rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-800"
+                >
+                  {item}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => removeRecentSearch(item)}
+                  aria-label={`Remove recent search ${item}`}
+                  title="Remove recent search"
+                  className="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-700"
+                >
+                  <X aria-hidden="true" className="h-3.5 w-3.5" />
+                </button>
+              </div>
             ))}
           </div>
         </div>
@@ -361,16 +403,26 @@ export default function TutorialSearch({
                   setFilter(item.value);
                   setActiveIndex(0);
                 }}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
                   filter === item.value
                     ? "bg-emerald-600 text-white"
                     : "bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"
                 }`}
               >
-                {item.label}
+                {item.label} ({filterCounts[item.value]})
               </button>
             ))}
           </div>
+          <p className="mb-1 border-b border-slate-100 px-2 pb-2 text-[11px] font-semibold text-slate-500">
+            Showing {results.length} of {filteredResults.length} matching{" "}
+            {filter === "all"
+              ? "result"
+              : `${RESULT_KIND_LABELS[filter].toLowerCase()} result`}
+            {filteredResults.length === 1 ? "" : "s"} for{" "}
+            <span className="font-bold text-slate-700">
+              &ldquo;{query.trim()}&rdquo;
+            </span>
+          </p>
           <div
             id="tutorial-search-results"
             role="listbox"

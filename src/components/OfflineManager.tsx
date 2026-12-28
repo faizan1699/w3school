@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Copy, Database, Download, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 import { clearOfflineCaches, getOfflineCacheInfo } from "@/lib/offline-cache";
 
@@ -28,8 +28,9 @@ export default function OfflineManager() {
   const [busy, setBusy] = useState(false);
   const [persistMessage, setPersistMessage] = useState<string | null>(null);
   const [lastRefreshed, setLastRefreshed] = useState<string | null>(null);
+  const [isOnline, setIsOnline] = useState(true);
 
-  const refresh = async () => {
+  const refresh = useCallback(async () => {
     setBusy(true);
     try {
       const [nextCacheInfo, estimate] = await Promise.all([
@@ -54,14 +55,51 @@ export default function OfflineManager() {
           minute: "2-digit",
         }),
       );
+      return true;
+    } catch {
+      setPersistMessage("Offline cache information could not be refreshed.");
+      return false;
     } finally {
       setBusy(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
+    setIsOnline(navigator.onLine);
     void refresh();
-  }, []);
+
+    const handleOnline = () => {
+      setIsOnline(true);
+      void refresh().then((didRefresh) =>
+        setPersistMessage(
+          didRefresh
+            ? "Connection restored. Offline cache refreshed."
+            : "Connection restored, but offline cache information could not be refreshed.",
+        ),
+      );
+    };
+    const handleOffline = () => {
+      setIsOnline(false);
+      setPersistMessage(
+        "You are offline. Showing the last known cache statistics.",
+      );
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        setIsOnline(navigator.onLine);
+        void refresh();
+      }
+    };
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [refresh]);
 
   const requestPersistence = async () => {
     setBusy(true);
@@ -201,6 +239,28 @@ export default function OfflineManager() {
             Last checked at {lastRefreshed}
           </p>
         ) : null}
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+              isOnline
+                ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200"
+                : "bg-amber-50 text-amber-800 ring-1 ring-amber-200"
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`h-1.5 w-1.5 rounded-full ${
+                isOnline ? "bg-emerald-500" : "bg-amber-500"
+              }`}
+            />
+            {isOnline ? "Online" : "Offline"}
+          </span>
+          <span className="text-[10px] text-slate-400">
+            {isOnline
+              ? "Cache statistics refresh automatically when you return to this tab."
+              : "Reconnect to refresh cache statistics automatically."}
+          </span>
+        </div>
         {storageEstimate ? (
           <div className="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500">
             <div className="flex items-center justify-between gap-3">

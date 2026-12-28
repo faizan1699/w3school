@@ -350,5 +350,161 @@ $newId = $pdo->lastInsertId();`,
         }
       }
     ]
+  }),
+  createChapter({
+    id: "php-oop",
+    title: "PHP Object-Oriented Programming",
+    section: "PHP Tutorial",
+    summary: "Model data with classes, enforce contracts with interfaces, and share behavior with traits and visibility modifiers.",
+    sections: [
+      {
+        heading: "Classes, properties, and methods",
+        description: [
+          "A class groups related data and behavior. Constructor property promotion declares and assigns properties in one concise signature.",
+          "Visibility modifiers control access: public members are available everywhere, protected members are available in the class and subclasses, and private members stay inside the declaring class."
+        ],
+        code: `<?php
+
+final class Lesson
+{
+    public function __construct(
+        public readonly string $title,
+        private int $completedSteps = 0,
+        private int $totalSteps = 3,
+    ) {}
+
+    public function completeStep(): void
+    {
+        $this->completedSteps = min(
+            $this->totalSteps,
+            $this->completedSteps + 1,
+        );
+    }
+
+    public function progress(): int
+    {
+        return (int) round(($this->completedSteps / $this->totalSteps) * 100);
+    }
+}
+
+$lesson = new Lesson("PHP Classes");
+$lesson->completeStep();
+echo $lesson->title . ": " . $lesson->progress() . PHP_EOL;`,
+        output: "PHP Classes: 33%",
+        notes: [
+          "A readonly property can be initialized once and then cannot be reassigned.",
+          "Mark a class final when it is not designed for inheritance so subclasses cannot weaken its invariants."
+        ],
+        exercise: {
+          question: "Which keyword allows a promoted property to be assigned only once?",
+          codeSnippet: "public ___ string $title,",
+          correctAnswer: "readonly",
+          hint: "It describes a value that cannot be changed after construction."
+        }
+      },
+      {
+        heading: "Interfaces and polymorphism",
+        description: [
+          "An interface declares method signatures without implementations. A class uses implements to promise it provides those methods.",
+          "Type-hint an interface instead of a concrete class so callers can swap implementations, including lightweight test doubles."
+        ],
+        code: `<?php
+
+interface CompletionNotifier
+{
+    public function notify(string $lessonTitle): void;
+}
+
+final class EmailNotifier implements CompletionNotifier
+{
+    public function notify(string $lessonTitle): void
+    {
+        echo "Email: {$lessonTitle} completed" . PHP_EOL;
+    }
+}
+
+final class LogNotifier implements CompletionNotifier
+{
+    public function notify(string $lessonTitle): void
+    {
+        echo "Log: completed {$lessonTitle}" . PHP_EOL;
+    }
+}
+
+function finishLesson(CompletionNotifier $notifier, string $title): void
+{
+    $notifier->notify($title);
+}
+
+finishLesson(new EmailNotifier(), "PHP Interfaces");
+finishLesson(new LogNotifier(), "PHP Interfaces");`,
+        output: "Email: PHP Interfaces completed\nLog: completed PHP Interfaces",
+        notes: [
+          "Interface methods are always public, and one class can implement multiple interfaces separated by commas.",
+          "A class may implement an interface without extending another class, so interfaces are useful for behavior shared across unrelated types."
+        ],
+        exercise: {
+          question: "Which keyword declares a contract that implementing classes must fulfill?",
+          codeSnippet: "___ CompletionNotifier { public function notify(string $title): void; }",
+          correctAnswer: "interface",
+          hint: "It is the OOP term for a shared contract rather than a full implementation."
+        }
+      },
+      {
+        heading: "Inheritance, abstract classes, and traits",
+        description: [
+          "An abstract class can hold shared state and concrete helpers while leaving selected methods for subclasses to implement.",
+          "A trait is a reusable group of methods that can be mixed into unrelated classes with use. Prefer composition and traits when inheritance would create an awkward hierarchy."
+        ],
+        code: `<?php
+
+trait HasLabel
+{
+    public function label(string $name): string
+    {
+        return "[" . strtoupper($name) . "]";
+    }
+}
+
+abstract class Report
+{
+    use HasLabel;
+
+    abstract protected function rows(): array;
+
+    public function render(): string
+    {
+        $lines = array_map(
+            fn(array $row) => implode(",", $row),
+            $this->rows(),
+        );
+
+        return $this->label("score report") . PHP_EOL
+            . implode(PHP_EOL, $lines);
+    }
+}
+
+final class ScoreReport extends Report
+{
+    protected function rows(): array
+    {
+        return [["learner", "score"], ["Ada", "92"]];
+    }
+}
+
+echo (new ScoreReport())->render() . PHP_EOL;`,
+        output: "[SCORE REPORT]\nlearner,score\nAda,92",
+        notes: [
+          "Abstract methods must be implemented by concrete subclasses, while protected helpers remain available to them.",
+          "Traits do not define an is-a relationship; use an interface when callers need to rely on a shared contract."
+        ],
+        exercise: {
+          question: "Which keyword lets a concrete class inherit from an abstract base class?",
+          codeSnippet: "final class ScoreReport ___ Report { }",
+          correctAnswer: "extends",
+          hint: "PHP uses this keyword for single class inheritance and interface implementation uses a different one."
+        }
+      }
+    ]
   })
 ];

@@ -29,6 +29,8 @@ export interface CodeEditorPanelDto {
   isWebMarkup: boolean;
   previewDocument: string;
   onCodeChange: (value: string) => void;
+  onRun: () => void;
+  onCheck: () => void;
 }
 
 export interface CodePlaygroundToolbarDto {
