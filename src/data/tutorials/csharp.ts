@@ -358,5 +358,139 @@ protected override void OnModelCreating(ModelBuilder modelBuilder)
         }
       }
     ]
+  }),
+  createChapter({
+    id: "csharp-dependency-injection",
+    title: "C# Dependency Injection with .NET",
+    section: "C# Tutorial",
+    summary: "Register services in the built-in container, choose lifetimes deliberately, and inject dependencies through constructors.",
+    sections: [
+      {
+        heading: "Registering and resolving services",
+        description: [
+          "ASP.NET Core includes a built-in dependency injection container. Register interfaces and implementations on builder.Services before calling builder.Build().",
+          "Minimal API handlers and controller constructors receive dependencies automatically. Prefer constructor or parameter injection over manually creating services with new."
+        ],
+        code: `using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton<IClock, SystemClock>();
+
+var app = builder.Build();
+
+app.MapGet("/health", (IClock clock) => new
+{
+    status = "ok",
+    checkedAt = clock.UtcNow
+});
+
+app.Run();
+
+public interface IClock
+{
+    DateTime UtcNow { get; }
+}
+
+public sealed class SystemClock : IClock
+{
+    public DateTime UtcNow => DateTime.UtcNow;
+}`,
+        output: "GET /health returns JSON with status ok and an ISO timestamp supplied by the injected IClock implementation.",
+        notes: [
+          "Resolving an unregistered service throws at runtime, so keep registrations close to the startup code that owns them.",
+          "Injecting IClock makes handlers easier to test because tests can register a fixed clock instead of depending on the system time."
+        ],
+        exercise: {
+          question: "Which method registers one shared implementation for the entire application lifetime?",
+          codeSnippet: "builder.Services.___<IClock, SystemClock>();",
+          correctAnswer: "AddSingleton",
+          hint: "The lifetime name means a single instance is created."
+        }
+      },
+      {
+        heading: "Choosing service lifetimes",
+        description: [
+          "Singleton creates one instance for the application, Scoped creates one per request or explicit scope, and Transient creates a new instance every time it is resolved.",
+          "Entity Framework DbContext is scoped. Never inject a scoped service into a singleton because the singleton would capture a dependency that is disposed after the first request."
+        ],
+        code: `using Microsoft.Extensions.DependencyInjection;
+
+var services = new ServiceCollection();
+services.AddSingleton<AppInfo>();
+services.AddScoped<RequestContext>();
+services.AddTransient<IFormatter, CsvFormatter>();
+
+using var provider = services.BuildServiceProvider();
+using var scope = provider.CreateScope();
+
+var first = scope.ServiceProvider.GetRequiredService<RequestContext>();
+var second = scope.ServiceProvider.GetRequiredService<RequestContext>();
+var formatter1 = scope.ServiceProvider.GetRequiredService<IFormatter>();
+var formatter2 = scope.ServiceProvider.GetRequiredService<IFormatter>();
+
+Console.WriteLine(ReferenceEquals(first, second));
+Console.WriteLine(ReferenceEquals(formatter1, formatter2));
+
+public sealed class AppInfo { }
+public sealed class RequestContext { }
+public interface IFormatter { }
+public sealed class CsvFormatter : IFormatter { }`,
+        output: "True\nFalse",
+        notes: [
+          "Resolve scoped services from the current request or from an explicit IServiceScope; never store them in a singleton field.",
+          "Transient services can be created many times, so they are best for lightweight stateless helpers."
+        ],
+        exercise: {
+          question: "Which lifetime creates one instance per request or scope?",
+          codeSnippet: "services.Add___<RequestContext>();",
+          correctAnswer: "Scoped",
+          hint: "It matches the lifetime of an HTTP request."
+        }
+      },
+      {
+        heading: "Factory registrations and testable dependencies",
+        description: [
+          "Factory overloads let you build a service from other resolved services or runtime configuration when simple type mapping is not enough.",
+          "Injecting abstractions such as TimeProvider keeps time-dependent code deterministic in tests. Register the real implementation in production and a fake in tests."
+        ],
+        code: `using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<IReportService>(sp =>
+{
+    var time = sp.GetRequiredService<TimeProvider>();
+    return new ReportService(time);
+});
+
+var app = builder.Build();
+app.MapGet("/report", (IReportService reports) => reports.Build());
+
+app.Run();
+
+public interface IReportService
+{
+    string Build();
+}
+
+public sealed class ReportService(TimeProvider time) : IReportService
+{
+    public string Build() => $"Report generated at {time.GetUtcNow():O}";
+}`,
+        output: "GET /report returns text containing the report generated timestamp from the injected TimeProvider.",
+        notes: [
+          "Prefer constructor injection when possible; factory registrations are most useful when a constructor needs runtime values or manual composition.",
+          "Register TimeProvider.System in production and replace it with a fake TimeProvider in tests to control the current time."
+        ],
+        exercise: {
+          question: "Which built-in .NET abstraction should be registered for testable access to the current time?",
+          codeSnippet: "builder.Services.AddSingleton(___.System);",
+          correctAnswer: "TimeProvider",
+          hint: "It is the .NET 8 abstraction with a System property for production time."
+        }
+      }
+    ]
   })
 ];
