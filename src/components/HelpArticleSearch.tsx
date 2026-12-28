@@ -16,6 +16,7 @@ export default function HelpArticleSearch({
   const [sharedArticleId, setSharedArticleId] = useState<string | null>(null);
   const [copiedArticleContentId, setCopiedArticleContentId] = useState<string | null>(null);
   const [copiedAllLinks, setCopiedAllLinks] = useState(false);
+  const [copiedAllAnswers, setCopiedAllAnswers] = useState(false);
   const normalizedQuery = query.trim().toLowerCase();
   const topics = useMemo(
     () => [...new Set(articles.map((article) => article.category))].sort(),
@@ -145,6 +146,27 @@ export default function HelpArticleSearch({
     }
   }
 
+  async function copyFilteredAnswers() {
+    if (filteredArticles.length === 0) {
+      return;
+    }
+    const text =
+      "W3Schools help answers\n\n" +
+      filteredArticles
+        .map(
+          (article, index) =>
+            `${index + 1}. ${article.question}\n${article.answer}\nTopic: ${article.category}`,
+        )
+        .join("\n\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedAllAnswers(true);
+      window.setTimeout(() => setCopiedAllAnswers(false), 2000);
+    } catch {
+      setCopiedAllAnswers(false);
+    }
+  }
+
   return (
     <>
       <label
@@ -242,6 +264,15 @@ export default function HelpArticleSearch({
         >
           <Copy aria-hidden="true" className="mr-1.5 h-4 w-4" />
           {copiedAllLinks ? "Links copied" : "Copy result links"}
+        </button>
+        <button
+          type="button"
+          disabled={filteredArticles.length === 0}
+          onClick={() => void copyFilteredAnswers()}
+          className="inline-flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Copy aria-hidden="true" className="mr-1.5 h-4 w-4" />
+          {copiedAllAnswers ? "Answers copied" : "Copy result answers"}
         </button>
       </div>
       <div className="mt-4 space-y-3">
