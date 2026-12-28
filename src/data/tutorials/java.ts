@@ -327,5 +327,131 @@ class QuantityValidationTest {
         }
       }
     ]
+  }),
+  createChapter({
+    id: "java-concurrency",
+    title: "Java Concurrency & Thread Safety",
+    section: "Java Tutorial",
+    summary: "Run tasks with executors, protect shared state with synchronization and atomics, and compose async results with CompletableFuture.",
+    sections: [
+      {
+        heading: "Creating tasks with executors",
+        description: [
+          "An ExecutorService manages worker threads so application code submits tasks instead of creating raw threads for every unit of work.",
+          "submit accepts a Runnable or Callable and returns a Future; calling get waits for completion and rethrows failures wrapped in ExecutionException.",
+          "Always shut down an executor in a finally block or try-with-resources so worker threads do not keep the JVM alive."
+        ],
+        code: `import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
+public class LessonTasks {
+    public static void main(String[] args) throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            Future<Integer> result = pool.submit(() -> 6 * 7);
+            System.out.println("Result: " + result.get());
+        } finally {
+            pool.shutdown();
+        }
+    }
+}`,
+        output: "Result: 42",
+        notes: [
+          "Use a bounded pool for CPU-bound work and avoid unbounded queues that can hide overload.",
+          "Prefer Executors.newVirtualThreadPerTaskExecutor for many blocking I/O tasks on Java 21 and later."
+        ],
+        exercise: {
+          question: "Which ExecutorService method submits a task and returns a Future?",
+          codeSnippet: "Future<Integer> result = pool.___(() -> 6 * 7);",
+          correctAnswer: "submit",
+          hint: "It is the method for handing a task to the executor."
+        }
+      },
+      {
+        heading: "Shared state and synchronization",
+        description: [
+          "A race condition occurs when multiple threads read and update shared mutable state without coordination, such as count++ split into read, add, and write steps.",
+          "The synchronized keyword provides mutual exclusion on an object's monitor, while AtomicInteger and other java.util.concurrent.atomic classes use compare-and-set for lock-free counters.",
+          "The volatile keyword guarantees visibility of writes across threads but does not make compound operations atomic."
+        ],
+        code: `import java.util.concurrent.atomic.AtomicInteger;
+
+public class CounterDemo {
+    private final AtomicInteger count = new AtomicInteger();
+
+    public void increment() {
+        count.incrementAndGet();
+    }
+
+    public int value() {
+        return count.get();
+    }
+
+    public static void main(String[] args) throws InterruptedException {
+        CounterDemo counter = new CounterDemo();
+        Runnable task = () -> {
+            for (int i = 0; i < 1000; i++) {
+                counter.increment();
+            }
+        };
+        Thread first = new Thread(task);
+        Thread second = new Thread(task);
+        first.start();
+        second.start();
+        first.join();
+        second.join();
+        System.out.println("Count: " + counter.value());
+    }
+}`,
+        output: "Count: 2000",
+        notes: [
+          "Keep synchronized blocks small and never hold a lock while calling external or blocking code.",
+          "Immutable objects are inherently thread-safe and often simpler than sharing mutable state."
+        ],
+        exercise: {
+          question: "Which class provides lock-free atomic updates to an integer counter?",
+          codeSnippet: "private final ___ count = new AtomicInteger();",
+          correctAnswer: "AtomicInteger",
+          hint: "Its name combines Atomic with Integer."
+        }
+      },
+      {
+        heading: "Composing async results with CompletableFuture",
+        description: [
+          "CompletableFuture.supplyAsync starts an asynchronous computation, and methods such as thenApply and thenCombine attach continuations without blocking the calling thread.",
+          "thenCombine receives the results of two independent stages when both finish; exceptionally provides a fallback result when an upstream stage fails.",
+          "join waits for the final value and throws an unchecked CompletionException if the pipeline failed and was not recovered."
+        ],
+        code: `import java.util.concurrent.CompletableFuture;
+
+public class AsyncLesson {
+    public static void main(String[] args) {
+        CompletableFuture<Integer> lessonCount =
+            CompletableFuture.supplyAsync(() -> 4);
+        CompletableFuture<Integer> quizCount =
+            CompletableFuture.supplyAsync(() -> 3);
+
+        CompletableFuture<String> summary = lessonCount
+            .thenCombine(quizCount, (lessons, quizzes) -> lessons + quizzes)
+            .thenApply(total -> "Completed items: " + total)
+            .exceptionally(error -> "Could not load summary");
+
+        System.out.println(summary.join());
+    }
+}`,
+        output: "Completed items: 7",
+        notes: [
+          "Keep continuations short and non-blocking; use thenCompose when the next step returns another CompletableFuture.",
+          "Pass an explicit executor when tasks perform blocking I/O so they do not exhaust the common ForkJoinPool."
+        ],
+        exercise: {
+          question: "Which method combines two futures once both complete?",
+          codeSnippet: "lessonCount.___(quizCount, (lessons, quizzes) -> lessons + quizzes)",
+          correctAnswer: "thenCombine",
+          hint: "Its name starts with then and ends with Combine."
+        }
+      }
+    ]
   })
 ];
