@@ -313,5 +313,97 @@ export const R_CHAPTERS: Chapter[] = [
         }
       }
     ]
+  }),
+  createChapter({
+    id: "r-dates-times",
+    title: "R Dates, Times & Time Zones",
+    section: "R Tutorial",
+    summary: "Parse dates, perform calendar arithmetic, format timestamps, and handle time zones safely in R.",
+    sections: [
+      {
+        heading: "Parsing and formatting dates",
+        description: [
+          "Use as.Date to convert ISO date text such as 2026-01-15 into a Date object, or pass a format string with %Y, %m, and %d for other layouts.",
+          "format turns a Date back into display text; use %Y-%m for monthly groups, %A for weekday names, and %B for full month names.",
+          "Date columns in data frames behave like vectors, so transformations can be applied to the entire column at once."
+        ],
+        code: `orders <- data.frame(
+  id = c(1, 2),
+  ordered_at = c("2026-01-15", "2026-02-03")
+)
+
+orders$ordered_at <- as.Date(orders$ordered_at)
+orders$month <- format(orders$ordered_at, "%Y-%m")
+print(orders)
+print(format(as.Date("2026-07-04"), "%A, %B %d, %Y"))`,
+        output: `  id ordered_at   month
+1  1 2026-01-15 2026-01
+2  2 2026-02-03 2026-02
+[1] "Saturday, July 04, 2026"`,
+        notes: [
+          "Use uppercase %Y for a four-digit year and lowercase %y for a two-digit year.",
+          "Inspect str() after parsing to confirm the column is a Date rather than a character vector."
+        ],
+        exercise: {
+          question: "Which function converts text into a Date object?",
+          codeSnippet: "joined <- ___(joined, \"%Y-%m-%d\")",
+          correctAnswer: "as.Date",
+          hint: "Its name pairs as with the Date class."
+        }
+      },
+      {
+        heading: "Calendar arithmetic and sequences",
+        description: [
+          "Subtracting two Date objects returns a difftime interval; pass units or wrap it with as.numeric to work with a plain number of days.",
+          "seq generates regular date sequences by day, week, month, or year, which is useful for calendars, reminders, and reporting periods.",
+          "Arithmetic respects calendar rules, including leap years and differing month lengths, instead of assuming every month has 30 days."
+        ],
+        code: `start <- as.Date("2026-01-01")
+end <- as.Date("2026-03-01")
+
+print(as.numeric(end - start))
+deadlines <- seq(start, by = "month", length.out = 3)
+print(deadlines)
+print(weekdays(end))`,
+        output: `[1] 59
+[1] "2026-01-01" "2026-02-01" "2026-03-01"
+[1] "Sunday"`,
+        notes: [
+          "2026 is not a leap year, so January plus February spans 31 + 28 = 59 days.",
+          "Use by = \"month\" rather than adding 30 days when you need calendar-aligned dates."
+        ],
+        exercise: {
+          question: "Which base R function creates a regular sequence of dates?",
+          codeSnippet: "reminders <- ___(start, by = \"week\", length.out = 4)",
+          correctAnswer: "seq",
+          hint: "It is the same generic function used for numeric sequences."
+        }
+      },
+      {
+        heading: "Timestamps and time zones",
+        description: [
+          "POSIXct stores an instant as seconds since the Unix epoch; as.POSIXct parses date-time text and accepts tz to state which zone the input represents.",
+          "Formatting a timestamp with a different tz displays the same instant as local wall-clock time, which helps avoid scheduling mistakes.",
+          "difftime and subtraction compare instants directly, so convert both values to POSIXct with explicit zones before calculating a duration."
+        ],
+        code: `created_at <- as.POSIXct("2026-06-15 09:30:00", tz = "UTC")
+local_time <- format(created_at, "%Y-%m-%d %H:%M %Z", tz = "America/New_York")
+cat(local_time, "\n")
+
+release <- as.POSIXct("2026-06-15 14:00:00", tz = "UTC")
+cat("Hours until release:", as.numeric(difftime(release, created_at, units = "hours")), "\n")`,
+        output: "2026-06-15 05:30 EDT \nHours until release: 4.5",
+        notes: [
+          "Store timestamps in UTC and convert to a local zone only when displaying or scheduling with users.",
+          "Daylight saving time changes offsets during the year; relying on named zones such as America/New_York handles those transitions."
+        ],
+        exercise: {
+          question: "Which as.POSIXct argument declares the input time zone?",
+          codeSnippet: "meeting <- as.POSIXct(\"2026-06-15 14:00\", ___ = \"UTC\")",
+          correctAnswer: "tz",
+          hint: "It is a two-letter abbreviation for time zone."
+        }
+      }
+    ]
   })
 ];
