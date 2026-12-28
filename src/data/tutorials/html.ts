@@ -310,5 +310,112 @@ export const HTML_CHAPTERS: Chapter[] = [
         }
       }
     ]
+  }),
+  createChapter({
+    id: "html-forms-validation",
+    title: "HTML Form Validation",
+    section: "HTML Tutorial",
+    summary: "Guide users with built-in HTML validation attributes, constraint checks, and accessible error messages before submitting forms.",
+    sections: [
+      {
+        heading: "Built-in constraints with required and type",
+        description: [
+          "The required attribute prevents an empty submission, while type=\"email\", type=\"url\", and type=\"number\" enable format and range checks without extra JavaScript.",
+          "minlength and maxlength limit text length, and min, max, and step constrain numeric or date values to valid increments.",
+          "The browser blocks submission and focuses the first invalid control, but these checks are a convenience for users rather than a security boundary."
+        ],
+        code: `<form action="/register" method="post">
+  <label for="email">Email address</label>
+  <input id="email" name="email" type="email" required>
+
+  <label for="age">Age</label>
+  <input id="age" name="age" type="number" min="13" max="120" step="1" required>
+
+  <button type="submit">Create account</button>
+</form>`,
+        output: "Submitting an empty email or an age below 13 keeps the form open and displays the browser's validation message near the invalid field.",
+        notes: [
+          "Always validate the same rules on the server because users can bypass client-side validation.",
+          "Use inputmode when you want a mobile keyboard hint without changing the validation type."
+        ],
+        exercise: {
+          question: "Which attribute prevents a form control from being submitted empty?",
+          codeSnippet: "<input name=\"email\" type=\"email\" ___>",
+          correctAnswer: "required",
+          hint: "It is a boolean attribute with no value."
+        }
+      },
+      {
+        heading: "Pattern matching and custom messages",
+        description: [
+          "The pattern attribute accepts a JavaScript regular expression and works well with title to explain the expected format to users.",
+          "The Constraint Validation API exposes checkValidity(), validity, and setCustomValidity() so scripts can inspect failures or replace generic messages.",
+          "Clear any custom validity message when the value becomes valid; otherwise a previously set error keeps the form invalid."
+        ],
+        code: `<label for="username">Username</label>
+<input
+  id="username"
+  name="username"
+  required
+  minlength="3"
+  pattern="[a-zA-Z0-9_]+"
+  title="Use 3 or more letters, numbers, or underscores"
+>
+
+<script>
+  const input = document.getElementById("username");
+  input.addEventListener("input", () => {
+    input.setCustomValidity(
+      input.validity.patternMismatch
+        ? "Only letters, numbers, and underscores are allowed."
+        : ""
+    );
+  });
+</script>`,
+        output: "Entering spaces or punctuation marks triggers the custom message, and the form cannot submit until the username matches the pattern.",
+        notes: [
+          "Anchor patterns when needed with ^ and $, and test them with realistic edge cases.",
+          "Do not rely on title alone for instructions; keep a visible hint near the field as well."
+        ],
+        exercise: {
+          question: "Which attribute supplies a regular expression for an input's value?",
+          codeSnippet: "<input name=\"code\" ___=\"[A-Z]{2}-[0-9]+\">",
+          correctAnswer: "pattern",
+          hint: "It describes the required shape of the text."
+        }
+      },
+      {
+        heading: "Accessible errors and server-side confirmation",
+        description: [
+          "Connect hints and error text to the input with aria-describedby, and announce dynamic updates in a container with aria-live=\"polite\".",
+          "Keep labels visible and avoid communicating errors only through color; include clear text and focus the first invalid field after submission.",
+          "When replacing native validation with a custom interface, add novalidate to the form and repeat all constraints on the server."
+        ],
+        code: `<form action="/subscribe" method="post">
+  <label for="newsletter-email">Email address</label>
+  <input
+    id="newsletter-email"
+    name="email"
+    type="email"
+    required
+    aria-describedby="email-help email-error"
+  >
+  <p id="email-help">We send one short lesson digest each week.</p>
+  <p id="email-error" aria-live="polite"></p>
+  <button type="submit">Subscribe</button>
+</form>`,
+        output: "Assistive technology reads the label, hint, and any announced error together, while the browser still checks the email format on submit.",
+        notes: [
+          "Server-side validation should return field-specific errors and preserve the user's valid input.",
+          "Use autocomplete values such as email and name to help users fill forms accurately."
+        ],
+        exercise: {
+          question: "Which attribute links an input to its hint and error message elements?",
+          codeSnippet: "<input id=\"email\" aria-___=\"email-help email-error\">",
+          correctAnswer: "describedby",
+          hint: "It is the aria attribute for descriptive help text."
+        }
+      }
+    ]
   })
 ];
