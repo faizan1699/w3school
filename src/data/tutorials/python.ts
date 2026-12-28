@@ -597,5 +597,84 @@ export const PYTHON_CHAPTERS: Chapter[] = [
         }
       }
     ]
+  }),
+  createChapter({
+    id: "python-venv-packaging",
+    title: "Python Virtual Environments & Packaging",
+    section: "Python Tutorial",
+    summary: "Isolate project dependencies with venv, declare them in pyproject.toml, and build installable packages.",
+    sections: [
+      {
+        heading: "Creating and activating a virtual environment",
+        description: [
+          "A virtual environment is a project-local directory that keeps its own Python interpreter links and installed packages separate from the global environment.",
+          "Create one with python -m venv .venv, activate it from your shell, and run python -m pip install so dependencies stay scoped to the project.",
+          "Add .venv/ to .gitignore; teammates recreate the environment from declared dependencies instead of committing machine-specific files."
+        ],
+        code: "python -m venv .venv\n# Windows PowerShell\n.venv\\Scripts\\Activate.ps1\n# macOS or Linux\nsource .venv/bin/activate\n\npython -m pip install --upgrade pip\npython -m pip install requests\npython -c \"import requests; print(requests.__version__)\"",
+        output: "The shell prompt shows the active environment and requests reports its installed version.",
+        notes: [
+          "Use python -m pip instead of a bare pip command to ensure packages are installed into the active interpreter.",
+          "Run deactivate to leave the virtual environment at any time."
+        ],
+        exercise: {
+          question: "Which module creates a virtual environment in a project directory?",
+          codeSnippet: "python -m ___ .venv",
+          correctAnswer: "venv",
+          hint: "It is the standard-library module whose name means virtual environment."
+        }
+      },
+      {
+        heading: "Declaring dependencies with pyproject.toml",
+        description: [
+          "pyproject.toml is the standard project metadata file; the [project] table records the package name, version, Python requirement, and runtime dependencies.",
+          "Keep development-only tools such as pytest or ruff in an optional dependency group so production installs do not pull in test tooling.",
+          "Install the project in editable mode with pip install -e . to test changes to your package while keeping dependencies resolved."
+        ],
+        code: `[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lesson-tools"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["requests>=2.31"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]`,
+        output: "pip install -e . installs the package and requests, and pip install -e .[dev] adds the development tools.",
+        notes: [
+          "Avoid pinning exact versions in every environment; use compatible release ranges such as requests>=2.31.",
+          "Commit pyproject.toml to version control so every environment resolves the same declared dependencies."
+        ],
+        exercise: {
+          question: "Which table in pyproject.toml stores optional tools such as test runners?",
+          codeSnippet: "[project.optional-___]\ndev = [\"pytest>=8\"]",
+          correctAnswer: "dependencies",
+          hint: "It extends the main dependencies table."
+        }
+      },
+      {
+        heading: "Building and checking a distributable package",
+        description: [
+          "Use the build package to create both a source distribution and a wheel; the wheel is the ready-to-install archive pip prefers.",
+          "Check the built archives with twine check before uploading them to a package index so metadata or README problems are caught locally.",
+          "Install the wheel into a clean environment to verify that the package works without the source checkout on sys.path."
+        ],
+        code: "python -m pip install --upgrade build twine\npython -m build\npython -m twine check dist/*\n\n# Verify in a fresh environment\npython -m venv .venv-check\n.venv-check\\Scripts\\python -m pip install dist\\lesson_tools-0.1.0-py3-none-any.whl\n.venv-check\\Scripts\\python -c \"import lesson_tools; print(lesson_tools.__version__)\"",
+        output: "dist/ contains a source archive and wheel, twine check reports PASSED, and the clean environment imports the installed package.",
+        notes: [
+          "Increment the version in pyproject.toml before publishing a new release; package indexes reject duplicate version uploads.",
+          "Exclude virtual environments, caches, and build output from source distributions with a MANIFEST.in or setuptools configuration."
+        ],
+        exercise: {
+          question: "Which command runs the build frontend to create a wheel and source distribution?",
+          codeSnippet: "python -m ___",
+          correctAnswer: "build",
+          hint: "It is the standard build frontend package."
+        }
+      }
+    ]
   })
 ];
