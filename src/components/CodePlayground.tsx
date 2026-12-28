@@ -149,6 +149,8 @@ export default function CodePlayground({
         isWebMarkup={isWebMarkup}
         previewDocument={previewDocument}
         onCodeChange={setCode}
+        onRun={() => void handleRun("run")}
+        onCheck={() => void handleRun("check")}
       />
 
       <CodePlaygroundToolbar
