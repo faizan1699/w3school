@@ -206,21 +206,37 @@ export default function TutorialSearch({
   }, []);
 
   const normalizedQuery = query.trim().toLowerCase();
-  const filteredResults = useMemo(
-    () =>
-      filter === "all"
-        ? allResults
-        : allResults.filter((result) => result.kind === filter),
-    [allResults, filter],
-  );
-  const results = useMemo(() => {
+  const matchingResults = useMemo(() => {
     if (!normalizedQuery) {
       return [];
     }
-    return filteredResults
-      .filter((result) => result.searchableText.includes(normalizedQuery))
-      .slice(0, SEARCH_RESULT_LIMIT);
-  }, [filteredResults, normalizedQuery]);
+    return allResults.filter((result) =>
+      result.searchableText.includes(normalizedQuery),
+    );
+  }, [allResults, normalizedQuery]);
+  const filterCounts = useMemo<Record<SearchFilter, number>>(() => {
+    const counts: Record<SearchFilter, number> = {
+      all: matchingResults.length,
+      lesson: 0,
+      quiz: 0,
+      page: 0,
+    };
+    for (const result of matchingResults) {
+      counts[result.kind] += 1;
+    }
+    return counts;
+  }, [matchingResults]);
+  const filteredResults = useMemo(
+    () =>
+      filter === "all"
+        ? matchingResults
+        : matchingResults.filter((result) => result.kind === filter),
+    [filter, matchingResults],
+  );
+  const results = useMemo(
+    () => filteredResults.slice(0, SEARCH_RESULT_LIMIT),
+    [filteredResults],
+  );
 
   const navigateToFirstResult = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -306,9 +322,9 @@ export default function TutorialSearch({
               filter === "all"
                 ? "All result types"
                 : `${RESULT_KIND_LABELS[filter]} filter`
-            }: ${results.length} search result${
-              results.length === 1 ? "" : "s"
-            } available.`
+            }: showing ${results.length} of ${filteredResults.length} matching search result${
+              filteredResults.length === 1 ? "" : "s"
+            }.`
           : ""}
       </p>
 
@@ -361,16 +377,26 @@ export default function TutorialSearch({
                   setFilter(item.value);
                   setActiveIndex(0);
                 }}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
                   filter === item.value
                     ? "bg-emerald-600 text-white"
                     : "bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"
                 }`}
               >
-                {item.label}
+                {item.label} ({filterCounts[item.value]})
               </button>
             ))}
           </div>
+          <p className="mb-1 border-b border-slate-100 px-2 pb-2 text-[11px] font-semibold text-slate-500">
+            Showing {results.length} of {filteredResults.length} matching{" "}
+            {filter === "all"
+              ? "result"
+              : `${RESULT_KIND_LABELS[filter].toLowerCase()} result`}
+            {filteredResults.length === 1 ? "" : "s"} for{" "}
+            <span className="font-bold text-slate-700">
+              &ldquo;{query.trim()}&rdquo;
+            </span>
+          </p>
           <div
             id="tutorial-search-results"
             role="listbox"
