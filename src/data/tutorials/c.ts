@@ -548,5 +548,163 @@ int main(void) {
         }
       }
     ]
+  }),
+  createChapter({
+    id: "c-posix-threads",
+    title: "C POSIX Threads & Concurrency",
+    section: "C Tutorial",
+    summary: "Create and join POSIX threads, protect shared state with mutexes, and coordinate workers with condition variables.",
+    sections: [
+      {
+        heading: "Creating and joining POSIX threads",
+        description: [
+          "POSIX threads, or pthreads, let one process run multiple flows of execution that share memory. Declare a pthread_t, start it with pthread_create, and wait for it with pthread_join.",
+          "Compile with -pthread on GCC or Clang so headers, linking, and thread-safe macros are configured correctly. The start routine receives a void pointer argument and returns a void pointer result."
+        ],
+        code: `#include <pthread.h>
+#include <stdio.h>
+
+void *print_lesson(void *arg) {
+    const char *title = (const char *)arg;
+    puts(title);
+    return NULL;
+}
+
+int main(void) {
+    pthread_t worker;
+
+    if (pthread_create(&worker, NULL, print_lesson, "POSIX threads") != 0) {
+        fputs("Could not create worker thread", stderr);
+        fputc('\\n', stderr);
+        return 1;
+    }
+
+    pthread_join(worker, NULL);
+    puts("Main thread joined worker");
+    return 0;
+}`,
+        output: "POSIX threads\nMain thread joined worker",
+        notes: [
+          "Always check pthread function return codes; they report errors directly instead of setting errno.",
+          "The void pointer argument must stay valid until the thread reads it. For local variables, join the thread before the variable leaves scope."
+        ],
+        exercise: {
+          question: "Which function waits for a thread to finish before continuing?",
+          codeSnippet: "___(worker, NULL);",
+          correctAnswer: "pthread_join",
+          hint: "It is the function that joins a thread back to its caller."
+        }
+      },
+      {
+        heading: "Protecting shared data with mutexes",
+        description: [
+          "Threads share the process address space, so updates such as counter++ can race and lose increments. A pthread_mutex_t serializes access: lock before reading or writing shared state and unlock on every exit path.",
+          "Prefer PTHREAD_MUTEX_INITIALIZER for statically allocated mutexes, or pthread_mutex_init and pthread_mutex_destroy when a mutex is created dynamically."
+        ],
+        code: `#include <pthread.h>
+#include <stdio.h>
+
+#define THREADS 4
+#define ITERATIONS 10000
+
+static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+static long counter = 0;
+
+void *increment(void *arg) {
+    (void)arg;
+    for (int i = 0; i < ITERATIONS; i++) {
+        pthread_mutex_lock(&lock);
+        counter++;
+        pthread_mutex_unlock(&lock);
+    }
+    return NULL;
+}
+
+int main(void) {
+    pthread_t workers[THREADS];
+
+    for (int i = 0; i < THREADS; i++) {
+        pthread_create(&workers[i], NULL, increment, NULL);
+    }
+    for (int i = 0; i < THREADS; i++) {
+        pthread_join(workers[i], NULL);
+    }
+
+    printf("counter = %ld", counter);
+    putchar('\\n');
+    pthread_mutex_destroy(&lock);
+    return 0;
+}`,
+        output: "counter = 40000",
+        notes: [
+          "Locking every tiny increment is correct but can be slow; lock around a small batch when exact intermediate visibility is not required.",
+          "Avoid holding a mutex while calling blocking I/O or acquiring another lock, which reduces parallelism and can risk deadlocks."
+        ],
+        exercise: {
+          question: "Which mutex call releases the lock after updating shared state?",
+          codeSnippet: "pthread_mutex___( &lock );",
+          correctAnswer: "unlock",
+          hint: "It is the opposite of lock."
+        }
+      },
+      {
+        heading: "Condition variables and waiting",
+        description: [
+          "A condition variable lets a thread wait until another thread changes shared state. Always pair pthread_cond_wait with a mutex and re-check the condition in a while loop to handle spurious wakeups.",
+          "The signaling thread updates the shared data while holding the mutex, calls pthread_cond_signal or pthread_cond_broadcast, and then unlocks. pthread_cond_wait atomically releases the mutex while waiting and reacquires it before returning."
+        ],
+        code: `#include <pthread.h>
+#include <stdio.h>
+
+static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t ready = PTHREAD_COND_INITIALIZER;
+static int payload = 0;
+static int has_payload = 0;
+
+void *worker(void *arg) {
+    (void)arg;
+    pthread_mutex_lock(&lock);
+    while (!has_payload) {
+        pthread_cond_wait(&ready, &lock);
+    }
+    int value = payload;
+    pthread_mutex_unlock(&lock);
+    printf("worker received: %d", value);
+    putchar('\\n');
+    return NULL;
+}
+
+int main(void) {
+    pthread_t thread;
+    if (pthread_create(&thread, NULL, worker, NULL) != 0) {
+        fputs("Could not create worker thread", stderr);
+        fputc('\\n', stderr);
+        return 1;
+    }
+
+    pthread_mutex_lock(&lock);
+    payload = 42;
+    has_payload = 1;
+    pthread_cond_signal(&ready);
+    pthread_mutex_unlock(&lock);
+
+    pthread_join(thread, NULL);
+    pthread_mutex_destroy(&lock);
+    pthread_cond_destroy(&ready);
+    return 0;
+}`,
+        output: "worker received: 42",
+        notes: [
+          "Use pthread_cond_broadcast instead of pthread_cond_signal when multiple waiters should wake, such as when a shared queue closes.",
+          "Initialize condition variables with PTHREAD_COND_INITIALIZER or pthread_cond_init, and destroy them only after all waiting threads have finished."
+        ],
+        exercise: {
+          question: "Which pthread function atomically releases a mutex while waiting on a condition variable?",
+          codeSnippet: "pthread_cond___( &ready, &lock );",
+          correctAnswer: "wait",
+          hint: "The thread pauses until it is signaled."
+        }
+      }
+    ]
   })
 ];
