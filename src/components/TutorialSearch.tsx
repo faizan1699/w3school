@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, KeyboardEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, KeyboardEvent, type ReactNode, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Search, X } from "lucide-react";
@@ -39,6 +39,40 @@ const SEARCH_FILTERS: { value: SearchFilter; label: string }[] = [
   { value: "quiz", label: "Quizzes" },
   { value: "page", label: "Pages" },
 ];
+
+function HighlightedText({ text, query }: { text: string; query: string }) {
+  const needle = query.trim();
+  if (!needle) {
+    return <>{text}</>;
+  }
+  const lowerText = text.toLowerCase();
+  const normalizedQuery = needle.toLowerCase();
+  const parts: ReactNode[] = [];
+  let start = 0;
+  let matchIndex = lowerText.indexOf(normalizedQuery);
+  let key = 0;
+
+  while (matchIndex !== -1) {
+    if (matchIndex > start) {
+      parts.push(text.slice(start, matchIndex));
+    }
+    parts.push(
+      <mark
+        key={`match-${key++}`}
+        className="rounded bg-amber-100 px-0.5 text-slate-900"
+      >
+        {text.slice(matchIndex, matchIndex + needle.length)}
+      </mark>,
+    );
+    start = matchIndex + needle.length;
+    matchIndex = lowerText.indexOf(normalizedQuery, start);
+  }
+
+  if (start < text.length) {
+    parts.push(text.slice(start));
+  }
+  return <>{parts}</>;
+}
 
 export default function TutorialSearch({
   className = "",
@@ -449,14 +483,17 @@ export default function TutorialSearch({
                 >
                   <span className="flex items-center justify-between gap-2">
                     <span className="block text-sm font-semibold">
-                      {result.title}
+                      <HighlightedText text={result.title} query={query} />
                     </span>
                     <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-500">
                       {RESULT_KIND_LABELS[result.kind]}
                     </span>
                   </span>
                   <span className="mt-0.5 block truncate text-xs text-slate-500">
-                    {result.description}
+                    <HighlightedText
+                      text={result.description}
+                      query={query}
+                    />
                   </span>
                 </button>
               ))
