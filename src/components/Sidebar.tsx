@@ -278,6 +278,12 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
             const sectionId = `sidebar-section-${languageSlug}-${sectionIndex}`;
             const isCollapsed =
               !hasFilters && collapsedSections.has(sectionTitle);
+            const sectionCompletedCount = sectionChapters.filter((chap) =>
+              completedChapters.has(chap.slug),
+            ).length;
+            const isSectionComplete =
+              sectionChapters.length > 0 &&
+              sectionCompletedCount === sectionChapters.length;
 
             return (
               <div key={sectionTitle}>
@@ -305,8 +311,15 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
                     />
                     <span className="truncate">{sectionTitle}</span>
                   </button>
-                  <span className="shrink-0 text-[10px] font-semibold text-slate-400">
-                    {sectionChapters.length}
+                  <span
+                    title={`${sectionCompletedCount} of ${sectionChapters.length} lessons completed`}
+                    className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                      isSectionComplete
+                        ? "bg-emerald-50 text-emerald-700"
+                        : "bg-slate-100 text-slate-500"
+                    }`}
+                  >
+                    {sectionCompletedCount}/{sectionChapters.length}
                   </span>
                 </div>
                 <ul id={sectionId} hidden={isCollapsed} className="space-y-0.5">
