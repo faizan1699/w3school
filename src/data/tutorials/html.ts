@@ -417,5 +417,126 @@ export const HTML_CHAPTERS: Chapter[] = [
         }
       }
     ]
+  }),
+  createChapter({
+    id: "html-dialog-popover",
+    title: "HTML Dialog & Popover API",
+    section: "HTML Tutorial",
+    summary: "Create accessible modal dialogs and lightweight popovers with built-in HTML elements, attributes, and focus behavior.",
+    sections: [
+      {
+        heading: "Native modal dialogs",
+        description: [
+          "<dialog> is a built-in element for modal or non-modal panels. Calling showModal places it in the top layer, makes the rest of the page inert, and closes it on Escape by default.",
+          "A form with method=\"dialog\" inside the dialog closes it when submitted and stores the submit button's value in the dialog's returnValue."
+        ],
+        code: `<dialog id="lesson-dialog" aria-labelledby="lesson-dialog-title">
+  <h2 id="lesson-dialog-title">Start quiz?</h2>
+  <p>Your current answers will be saved as a draft.</p>
+  <form method="dialog">
+    <button value="cancel">Cancel</button>
+    <button value="confirm">Start quiz</button>
+  </form>
+</dialog>
+
+<button id="open-dialog" type="button">Open dialog</button>
+
+<script>
+  const dialog = document.getElementById("lesson-dialog");
+  document.getElementById("open-dialog").addEventListener("click", () => {
+    dialog.showModal();
+  });
+  dialog.addEventListener("close", () => {
+    document.getElementById("open-dialog").textContent =
+      "Last choice: " + dialog.returnValue;
+  });
+</script>`,
+        output: "Choosing Start quiz closes the dialog and changes the button label to Last choice: confirm.",
+        notes: [
+          "Use show for non-modal dialogs that leave the page interactive; most confirmation flows should use showModal.",
+          "Keep a visible close button and label the dialog with aria-labelledby for assistive technology."
+        ],
+        exercise: {
+          question: "Which method opens a dialog as a modal in the top layer?",
+          codeSnippet: "dialog.___();",
+          correctAnswer: "showModal",
+          hint: "It combines show with the word for a modal."
+        }
+      },
+      {
+        heading: "Popover API for lightweight panels",
+        description: [
+          "The popover attribute turns an element into a popover that can be shown without JavaScript. A button uses popovertarget to reference the popover's id.",
+          "Popovers are non-modal and light-dismissed by clicking outside or pressing Escape. popovertargetaction can explicitly show or hide a target."
+        ],
+        code: `<button popovertarget="lesson-menu" type="button">Lesson menu</button>
+
+<div id="lesson-menu" popover>
+  <h2>Quick links</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#examples">Examples</a></li>
+    <li><a href="#exercise">Exercise</a></li>
+  </ul>
+  <button popovertarget="lesson-menu" popovertargetaction="hide">
+    Close
+  </button>
+</div>`,
+        output: "Clicking Lesson menu opens the popover; clicking outside, pressing Escape, or choosing Close hides it.",
+        notes: [
+          "Popover content is removed from normal layout and placed in the top layer, so give it explicit positioning or margins if needed.",
+          "Use a popover for menus, hints, and pickers that should not block the whole page; use dialog for modal tasks that require a decision."
+        ],
+        exercise: {
+          question: "Which attribute on a button references the popover it should toggle?",
+          codeSnippet: "<button ___=\"lesson-menu\">Lesson menu</button>",
+          correctAnswer: "popovertarget",
+          hint: "It combines popover with the word for a target."
+        }
+      },
+      {
+        heading: "Styling states and accessibility",
+        description: [
+          "Style the open state with the :popover-open pseudo-class and the modal backdrop with dialog::backdrop. Use :modal to target only dialogs opened with showModal.",
+          "Dialog and popover elements manage visibility, but you still provide clear labels, keyboard-reachable buttons, and enough contrast. Avoid placing interactive content behind an open modal."
+        ],
+        code: `<style>
+  dialog {
+    max-width: 28rem;
+    border: 0;
+    border-radius: 1rem;
+    padding: 1.5rem;
+  }
+
+  dialog::backdrop {
+    background: rgb(15 23 42 / 0.55);
+    backdrop-filter: blur(2px);
+  }
+
+  [popover] {
+    margin: 0.5rem;
+    padding: 1rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.75rem;
+  }
+
+  [popover]:popover-open {
+    display: grid;
+    gap: 0.5rem;
+  }
+</style>`,
+        output: "The modal dialog appears centered over a dimmed backdrop, and the open popover is laid out as a grid in the top layer.",
+        notes: [
+          "Do not hide popovers with custom display: none rules that override the browser's closed state; style the built-in open and closed states instead.",
+          "Browsers without Popover API support ignore the attribute, so include fallback messaging or feature detection when older browsers matter."
+        ],
+        exercise: {
+          question: "Which pseudo-class styles only dialogs opened with showModal?",
+          codeSnippet: "dialog:___::backdrop { background: rgb(15 23 42 / 0.55); }",
+          correctAnswer: "modal",
+          hint: "It is the pseudo-class for modal dialog state."
+        }
+      }
+    ]
   })
 ];

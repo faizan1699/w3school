@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  ArrowUpDown,
   BookOpen,
   CheckCircle2,
   Copy,
@@ -20,6 +21,7 @@ const ICONS: Record<AchievementIcon, typeof BookOpen> = {
 };
 
 type AchievementFilter = "all" | "unlocked" | "in-progress";
+type AchievementSort = "default" | "progress";
 
 export default function AchievementsSection({
   achievements,
@@ -30,6 +32,7 @@ export default function AchievementsSection({
   const inProgressCount = achievements.length - unlockedCount;
   const [copied, setCopied] = useState(false);
   const [filter, setFilter] = useState<AchievementFilter>("all");
+  const [sortBy, setSortBy] = useState<AchievementSort>("default");
   const filterOptions: {
     value: AchievementFilter;
     label: string;
@@ -39,13 +42,33 @@ export default function AchievementsSection({
     { value: "unlocked", label: "Unlocked", count: unlockedCount },
     { value: "in-progress", label: "In progress", count: inProgressCount },
   ];
-  const visibleAchievements = achievements.filter((item) =>
-    filter === "all"
-      ? true
-      : filter === "unlocked"
-        ? item.unlocked
-        : !item.unlocked,
-  );
+  const visibleAchievements = achievements
+    .filter((item) =>
+      filter === "all"
+        ? true
+        : filter === "unlocked"
+          ? item.unlocked
+          : !item.unlocked,
+    )
+    .sort((left, right) => {
+      if (sortBy === "default") {
+        return 0;
+      }
+      if (left.unlocked !== right.unlocked) {
+        return left.unlocked ? 1 : -1;
+      }
+      if (left.unlocked && right.unlocked) {
+        return 0;
+      }
+      const leftProgress =
+        left.target > 0 ? left.current / left.target : 0;
+      const rightProgress =
+        right.target > 0 ? right.current / right.target : 0;
+      if (rightProgress !== leftProgress) {
+        return rightProgress - leftProgress;
+      }
+      return left.title.localeCompare(right.title);
+    });
 
   async function copySummary() {
     const unlockedTitles = achievements
@@ -126,9 +149,29 @@ export default function AchievementsSection({
             </button>
           ))}
         </div>
-        <p className="text-xs font-semibold text-slate-500" aria-live="polite">
-          Showing {visibleAchievements.length} of {achievements.length} badges
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+            <ArrowUpDown aria-hidden="true" className="h-3.5 w-3.5" />
+            <span className="sr-only">Sort achievements</span>
+            <select
+              value={sortBy}
+              onChange={(event) =>
+                setSortBy(event.target.value as AchievementSort)
+              }
+              aria-label="Sort achievements"
+              className="rounded-full border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-100"
+            >
+              <option value="default">Default order</option>
+              <option value="progress">Closest to unlock</option>
+            </select>
+          </label>
+          <p
+            className="text-xs font-semibold text-slate-500"
+            aria-live="polite"
+          >
+            Showing {visibleAchievements.length} of {achievements.length} badges
+          </p>
+        </div>
       </div>
 
       {visibleAchievements.length === 0 ? (

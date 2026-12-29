@@ -489,5 +489,115 @@ export const CSS_CHAPTERS: Chapter[] = [
         }
       }
     ]
+  }),
+  createChapter({
+    id: "css-scroll-snap-overflow",
+    title: "CSS Scroll Snap & Overflow",
+    section: "CSS Tutorial",
+    summary: "Control scrolling regions with overflow, snap carousel items into place, and keep scrollable panels readable and accessible.",
+    sections: [
+      {
+        heading: "Scroll containers and overflow",
+        description: [
+          "overflow controls what happens when content exceeds a box. overflow-x: auto adds horizontal scrolling only when needed, while overflow: hidden clips content and can make it unreachable.",
+          "overscroll-behavior: contain prevents scroll chaining to the page when an inner panel reaches its edge. scrollbar-gutter: stable reserves space so layout does not shift when a scrollbar appears."
+        ],
+        code: `.code-diff {
+  max-width: 32rem;
+  max-height: 12rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.75rem;
+}`,
+        output: "Long code lines scroll inside the box without moving the page, and the scrollbar gutter prevents surrounding content from shifting.",
+        notes: [
+          "Avoid overflow: hidden on focusable or scrollable content; users may be unable to reach clipped items.",
+          "Test scrollable regions with a keyboard and touch input, not only a mouse wheel or trackpad."
+        ],
+        exercise: {
+          question: "Which overflow value shows scrollbars only when the content needs them?",
+          codeSnippet: ".panel { overflow-y: ___; }",
+          correctAnswer: "auto",
+          hint: "It lets the browser decide whether a scrollbar is needed."
+        }
+      },
+      {
+        heading: "Snapping cards to scroll positions",
+        description: [
+          "scroll-snap-type: x mandatory on the scroll container and scroll-snap-align: center on each item make a horizontal carousel settle on card boundaries.",
+          "Use scroll-padding on the container to keep snapped items clear of edges, scroll-margin on items for extra offset, and scroll-snap-stop: always to prevent fast swipes from skipping several cards."
+        ],
+        code: `.lesson-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(16rem, 80%);
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1rem;
+  padding: 1rem;
+}
+
+.lesson-card {
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+.lesson-card:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+}`,
+        output: "Swiping or scrolling horizontally locks each lesson card near the center of the strip instead of stopping between cards.",
+        notes: [
+          "proximity is gentler than mandatory; use mandatory for carousels with clear item boundaries and proximity for long reading panels.",
+          "Keep the scroll container keyboard-focusable and preserve a visible focus outline on cards."
+        ],
+        exercise: {
+          question: "Which property on each card defines its snap position within the scroll container?",
+          codeSnippet: ".lesson-card { scroll-___: center; }",
+          correctAnswer: "snap-align",
+          hint: "It combines snap with a word meaning alignment."
+        }
+      },
+      {
+        heading: "Vertical reading panels and accessibility",
+        description: [
+          "Vertical snap points work well for full-screen slide decks or step-by-step panels, while scroll-behavior: smooth animates programmatic jumps. Respect prefers-reduced-motion by disabling smooth scrolling.",
+          "Snap positions should never hide important text or prevent normal reading. Keep sections shorter than the viewport or use proximity, and make previous and next controls available."
+        ],
+        code: `.steps {
+  height: 100dvh;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+}
+
+.step {
+  min-height: 100dvh;
+  scroll-snap-align: start;
+  display: grid;
+  place-content: center;
+  padding: 2rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steps { scroll-behavior: auto; }
+}`,
+        output: "Each step fills the viewport and snaps to the top as the learner scrolls; reduced-motion users jump instantly instead of animating.",
+        notes: [
+          "Use 100dvh rather than 100vh on mobile browsers whose address bar changes the visible viewport height.",
+          "Avoid mandatory snapping on long articles where key paragraphs could be skipped; reserve it for designed panels or slides."
+        ],
+        exercise: {
+          question: "Which media query should disable smooth scrolling for users who prefer less motion?",
+          codeSnippet: "@media (prefers-reduced-___) { .steps { scroll-behavior: auto; } }",
+          correctAnswer: "motion",
+          hint: "It is the user preference for reduced animation."
+        }
+      }
+    ]
   })
 ];

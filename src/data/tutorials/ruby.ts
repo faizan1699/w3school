@@ -376,5 +376,107 @@ end`,
         }
       }
     ]
+  }),
+  createChapter({
+    id: "ruby-file-io-json-csv",
+    title: "Ruby File I/O, JSON & CSV",
+    section: "Ruby Tutorial",
+    summary: "Read and write files safely, parse and generate JSON, and process CSV tables with Ruby's standard library.",
+    sections: [
+      {
+        heading: "Reading and writing files safely",
+        description: [
+          "File.read loads a whole file into a string, while File.foreach yields lines one at a time for large logs or datasets. Pass an explicit UTF-8 encoding when text may cross platforms.",
+          "File.open with a block closes the handle automatically even if an exception is raised. When replacing important configuration or data files, write to a temporary file and rename it into place."
+        ],
+        code: `path = "progress.txt"
+
+File.open(path, "w") do |file|
+  file.puts "Python: 12"
+  file.puts "Ruby: 8"
+end
+
+File.foreach(path, chomp: true).with_index(1) do |line, number|
+  puts "#{number}. #{line}"
+end
+
+puts File.read(path, encoding: "UTF-8").lines.count`,
+        output: "1. Python: 12\n2. Ruby: 8\n2",
+        notes: [
+          "The block form of File.open guarantees that the handle is closed even when an exception occurs inside the block.",
+          "Check File.exist? before reading optional files, and move a temporary file into place with FileUtils.mv when replacing data."
+        ],
+        exercise: {
+          question: "Which method yields each line of a file without loading the whole file into memory?",
+          codeSnippet: "File.___(path, chomp: true) { |line| puts line }",
+          correctAnswer: "foreach",
+          hint: "It is the line-by-line sibling of File.read."
+        }
+      },
+      {
+        heading: "Parsing and generating JSON",
+        description: [
+          "Require the json standard library, then use JSON.parse to turn a JSON string into Ruby arrays and hashes. Pass symbolize_names: true when you want hash keys as symbols.",
+          "JSON.pretty_generate produces readable output for files and logs. Wrap parsing in rescue JSON::ParserError so malformed input produces a clear error instead of crashing."
+        ],
+        code: `require "json"
+
+payload = '{"lesson":"JSON","completed":true,"scores":[88,92]}'
+begin
+  data = JSON.parse(payload, symbolize_names: true)
+  data[:scores] << 95
+  puts "#{data[:lesson]}: #{data[:scores].sum}"
+
+  File.write("progress.json", JSON.pretty_generate(data))
+  puts JSON.parse(File.read("progress.json"))["completed"]
+rescue JSON::ParserError => error
+  warn "Invalid JSON: #{error.message}"
+end`,
+        output: "JSON: 275\ntrue",
+        notes: [
+          "JSON.parse accepts only strict JSON: keys and strings need double quotes, and trailing commas are not allowed.",
+          "Ruby objects need an explicit to_json implementation or a JSON library integration before they can be serialized directly."
+        ],
+        exercise: {
+          question: "Which JSON method parses a string into Ruby hashes and arrays?",
+          codeSnippet: "data = JSON.___(payload, symbolize_names: true)",
+          correctAnswer: "parse",
+          hint: "It is the opposite of generate."
+        }
+      },
+      {
+        heading: "Working with CSV tables",
+        description: [
+          "The csv standard library reads and writes comma-separated rows. CSV.foreach with headers: true yields CSV::Row objects that you can query by header name.",
+          "converters: :numeric converts numeric fields automatically, while CSV.generate builds CSV text from rows. Use col_sep: \";\" when regional spreadsheets expect semicolon-separated files."
+        ],
+        code: `require "csv"
+
+File.write("lessons.csv", <<~CSV)
+  title,seconds,completed
+  Python Basics,420,true
+  Ruby Blocks,360,false
+CSV
+
+total = 0
+CSV.foreach("lessons.csv", headers: true, converters: :numeric) do |row|
+  total += row["seconds"]
+  puts "#{row["title"]}: #{row["completed"]}"
+end
+
+puts "Total seconds: #{total}"`,
+        output: "Python Basics: true\nRuby Blocks: false\nTotal seconds: 780",
+        notes: [
+          "Header names are case-sensitive and must match the CSV file exactly; strip whitespace from untrusted headers when needed.",
+          "Avoid building CSV by joining with commas manually, since quoting fields that contain commas or newlines is easy to get wrong."
+        ],
+        exercise: {
+          question: "Which option makes CSV.foreach yield rows indexed by the header row?",
+          codeSnippet: "CSV.foreach(\"lessons.csv\", ___ : true) do |row|",
+          correctAnswer: "headers",
+          hint: "It names the first line that labels each column."
+        }
+      }
+    ]
   })
 ];

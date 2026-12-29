@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, useMemo } from "react";
-import { ArrowRight, CheckCircle2, Circle, Copy, Download, FileSpreadsheet, Flame, Printer, Trash2, Trophy, Upload } from "lucide-react";
+import { ArrowRight, CheckCircle2, Circle, Copy, Download, FileSpreadsheet, Flame, Printer, Search, Trash2, Trophy, Upload, X } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { LEARNING_CATEGORY_LABELS } from "@/data/student-resources";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
@@ -14,6 +14,8 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { getAchievements } from "@/lib/achievements";
 import { clearLearningProgress, exportLearningData, importLearningData } from "@/lib/learning-data";
 import { getNextLesson } from "@/lib/next-lesson";
+
+type LanguageProgressFilter = "all" | "completed" | "in-progress" | "not-started";
 
 export default function ProgressPage() {
   const {
@@ -152,6 +154,78 @@ export default function ProgressPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dataMessage, setDataMessage] = useState<string | null>(null);
   const [copiedWeekly, setCopiedWeekly] = useState(false);
+  const [languageQuery, setLanguageQuery] = useState("");
+  const [languageStatus, setLanguageStatus] =
+    useState<LanguageProgressFilter>("all");
+
+  const languageCards = useMemo(
+    () =>
+      AVAILABLE_LANGUAGES.map((language) => {
+        const chapters = TUTORIALS_BY_LANGUAGE[language.slug] ?? [];
+        const completed = chapters.filter((chapter) =>
+          completedChapters.has(chapter.slug),
+        ).length;
+        const status: Exclude<LanguageProgressFilter, "all"> =
+          chapters.length > 0 && completed === chapters.length
+            ? "completed"
+            : completed > 0
+              ? "in-progress"
+              : "not-started";
+
+        return { language, chapters, completed, status };
+      }),
+    [completedChapters],
+  );
+  const languageFilterCounts = useMemo(
+    () => ({
+      all: languageCards.length,
+      completed: languageCards.filter((item) => item.status === "completed")
+        .length,
+      "in-progress": languageCards.filter(
+        (item) => item.status === "in-progress",
+      ).length,
+      "not-started": languageCards.filter(
+        (item) => item.status === "not-started",
+      ).length,
+    }),
+    [languageCards],
+  );
+  const normalizedLanguageQuery = languageQuery.trim().toLowerCase();
+  const filteredLanguageCards = languageCards.filter(({ language, status }) => {
+    const matchesStatus =
+      languageStatus === "all" || status === languageStatus;
+    const matchesQuery =
+      !normalizedLanguageQuery ||
+      [language.name, language.slug, language.category ?? ""]
+        .join(" ")
+        .toLowerCase()
+        .includes(normalizedLanguageQuery);
+    return matchesStatus && matchesQuery;
+  });
+  const hasLanguageFilters =
+    normalizedLanguageQuery.length > 0 || languageStatus !== "all";
+  const languageFilterOptions: {
+    value: LanguageProgressFilter;
+    label: string;
+    count: number;
+  }[] = [
+    { value: "all", label: "All", count: languageFilterCounts.all },
+    {
+      value: "completed",
+      label: "Completed",
+      count: languageFilterCounts.completed,
+    },
+    {
+      value: "in-progress",
+      label: "In progress",
+      count: languageFilterCounts["in-progress"],
+    },
+    {
+      value: "not-started",
+      label: "Not started",
+      count: languageFilterCounts["not-started"],
+    },
+  ];
 
   const handleExport = () => {
     const backup = exportLearningData();
@@ -672,18 +746,110 @@ export default function ProgressPage() {
         )}
       </section>
 
-      <div className="grid gap-5 md:grid-cols-2">
-        {AVAILABLE_LANGUAGES.map((language) => {
-          const chapters = TUTORIALS_BY_LANGUAGE[language.slug] ?? [];
-          const languageCompleted = chapters.filter((chapter) =>
-            completedChapters.has(chapter.slug),
-          ).length;
-
-          return (
-            <section
-              key={language.id}
-              className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur sm:p-6"
+      <section
+        aria-labelledby="language-progress-heading"
+        className="mb-5 rounded-3xl border border-emerald-100 bg-white p-5 shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)] sm:p-6"
+      >
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+              Language coverage
+            </p>
+            <h2
+              id="language-progress-heading"
+              className="mt-1 text-lg font-bold text-slate-900"
             >
+              Progress by language
+            </h2>
+          </div>
+          <p className="text-xs font-semibold text-slate-500">
+            {hasLoaded
+              ? `Showing ${filteredLanguageCards.length} of ${languageCards.length} languages`
+              : "Loading language progress..."}
+          </p>
+        </div>
+        <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <label className="relative block w-full lg:max-w-sm">
+            <span className="sr-only">Search languages</span>
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            />
+            <input
+              type="search"
+              value={languageQuery}
+              onChange={(event) => setLanguageQuery(event.target.value)}
+              placeholder="Search languages by name or category"
+              className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-9 text-sm text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
+            />
+            {languageQuery ? (
+              <button
+                type="button"
+                onClick={() => setLanguageQuery("")}
+                aria-label="Clear language search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X aria-hidden="true" className="h-3.5 w-3.5" />
+              </button>
+            ) : null}
+          </label>
+          <div
+            className="flex flex-wrap gap-1.5"
+            role="group"
+            aria-label="Filter languages by progress status"
+          >
+            {languageFilterOptions.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={languageStatus === option.value}
+                onClick={() => setLanguageStatus(option.value)}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                  languageStatus === option.value
+                    ? "bg-emerald-600 text-white shadow-sm"
+                    : "border border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700"
+                }`}
+              >
+                {option.label}
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
+                    languageStatus === option.value
+                      ? "bg-white/20 text-white"
+                      : "bg-slate-100 text-slate-500"
+                  }`}
+                >
+                  {option.count}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+        {hasLanguageFilters ? (
+          <div className="mt-3 flex justify-end">
+            <button
+              type="button"
+              onClick={() => {
+                setLanguageQuery("");
+                setLanguageStatus("all");
+              }}
+              className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-bold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+            >
+              <X aria-hidden="true" className="h-3 w-3" />
+              Clear filters
+            </button>
+          </div>
+        ) : null}
+      </section>
+
+      {filteredLanguageCards.length > 0 ? (
+        <div className="grid gap-5 md:grid-cols-2">
+          {filteredLanguageCards.map(
+            ({ language, chapters, completed: languageCompleted }) => {
+              return (
+                <section
+                  key={language.id}
+                  className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_60px_-34px_rgba(15,23,42,0.4)] ring-1 ring-slate-900/5 backdrop-blur sm:p-6"
+                >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-xl">
@@ -735,10 +901,32 @@ export default function ProgressPage() {
                   );
                 })}
               </ul>
-            </section>
-          );
-        })}
-      </div>
+                </section>
+              );
+            },
+          )}
+        </div>
+      ) : (
+        <div className="rounded-3xl border border-amber-100 bg-amber-50 p-6 text-center text-sm text-amber-900">
+          <p className="font-semibold">
+            No languages match your progress filters.
+          </p>
+          <p className="mt-1 text-xs">
+            Try a different search term or clear the filters to see all
+            languages.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setLanguageQuery("");
+              setLanguageStatus("all");
+            }}
+            className="mt-3 inline-flex items-center gap-1.5 rounded-2xl border border-amber-200 bg-white px-3 py-1.5 text-xs font-bold text-amber-900 transition hover:border-amber-300"
+          >
+            Show all languages
+          </button>
+        </div>
+      )}
     </main>
   );
 }
