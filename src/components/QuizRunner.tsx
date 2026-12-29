@@ -19,6 +19,8 @@ interface QuizRunnerProps {
   quiz: PublicQuiz;
 }
 
+type ReviewFilter = "all" | "missed" | "flagged";
+
 function isQuizAttemptResult(
   value: unknown,
   quiz: PublicQuiz,
@@ -89,6 +91,7 @@ export default function QuizRunner({
   const [flaggedQuestions, setFlaggedQuestions] = useState<Set<string>>(
     new Set(),
   );
+  const [reviewFilter, setReviewFilter] = useState<ReviewFilter>("all");
 
   const answeredCount = Object.keys(answers).length;
   const answeredPercent =
@@ -96,6 +99,39 @@ export default function QuizRunner({
       ? Math.round((answeredCount / quiz.questions.length) * 100)
       : 0;
   const allQuestionsAnswered = answeredCount === quiz.questions.length;
+  const reviewById = new Map(
+    (result?.review ?? []).map((item) => [item.id, item]),
+  );
+  const missedQuestionCount = result
+    ? quiz.questions.filter((item) => {
+        const review = reviewById.get(item.id);
+        return !review || answers[item.id] !== review.correctIndex;
+      }).length
+    : 0;
+  const flaggedQuestionCount = quiz.questions.filter((item) =>
+    flaggedQuestions.has(item.id),
+  ).length;
+  const reviewQuestions = result
+    ? quiz.questions.filter((item) => {
+        if (reviewFilter === "flagged") {
+          return flaggedQuestions.has(item.id);
+        }
+        if (reviewFilter === "missed") {
+          const review = reviewById.get(item.id);
+          return !review || answers[item.id] !== review.correctIndex;
+        }
+        return true;
+      })
+    : quiz.questions;
+  const reviewFilterOptions: {
+    value: ReviewFilter;
+    label: string;
+    count: number;
+  }[] = [
+    { value: "all", label: "All", count: quiz.questions.length },
+    { value: "missed", label: "Missed", count: missedQuestionCount },
+    { value: "flagged", label: "Flagged", count: flaggedQuestionCount },
+  ];
 
   useEffect(() => {
     const savedAnswers = readQuizDraft(language, quiz.questions);
@@ -176,6 +212,7 @@ export default function QuizRunner({
       }
 
       setResult(payload);
+      setReviewFilter("all");
       clearQuizDraft();
       setDraftStatus(null);
     } catch (submitError) {
@@ -366,6 +403,7 @@ export default function QuizRunner({
     setAnswers({});
     setFlaggedQuestions(new Set());
     setResult(null);
+    setReviewFilter("all");
     setError(null);
     setAttemptStartedAt(Date.now());
     setElapsedSeconds(0);
@@ -384,8 +422,59 @@ export default function QuizRunner({
           Select one answer for each question, then submit your quiz. A score of
           75 percent is required to pass.
         </p>
-        {quiz.questions.map((item, index) => {
-          const correctIndex = result?.review[index]?.correctIndex;
+        {result ? (
+          <div className="rounded-2xl border border-slate-200 bg-white/80 p-3 print:hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                Review questions
+              </p>
+              <div
+                className="flex flex-wrap items-center gap-1.5"
+                role="group"
+                aria-label="Filter quiz review questions"
+              >
+                {reviewFilterOptions.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={reviewFilter === option.value}
+                    disabled={option.value !== "all" && option.count === 0}
+                    onClick={() => setReviewFilter(option.value)}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                      reviewFilter === option.value
+                        ? "bg-emerald-600 text-white shadow-sm"
+                        : "border border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700"
+                    }`}
+                  >
+                    {option.label}
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
+                        reviewFilter === option.value
+                          ? "bg-white/20 text-white"
+                          : "bg-slate-100 text-slate-500"
+                      }`}
+                    >
+                      {option.count}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p
+              role="status"
+              aria-live="polite"
+              className="mt-2 text-xs font-semibold text-slate-500"
+            >
+              Showing {reviewQuestions.length} of {quiz.questions.length}{" "}
+              question{quiz.questions.length === 1 ? "" : "s"}.
+            </p>
+          </div>
+        ) : null}
+        {reviewQuestions.map((item) => {
+          const index = quiz.questions.findIndex(
+            (question) => question.id === item.id,
+          );
+          const correctIndex = reviewById.get(item.id)?.correctIndex;
           const answeredCorrectly =
             correctIndex !== undefined && answers[item.id] === correctIndex;
           const isFlagged = flaggedQuestions.has(item.id);
@@ -698,7 +787,7 @@ export default function QuizRunner({
           </p>
         </div>
         <QuizQuestionNavigator
-          questions={quiz.questions}
+          questions={reviewQuestions}
           answers={answers}
           flaggedQuestions={flaggedQuestions}
         />
