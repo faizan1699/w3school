@@ -1,14 +1,76 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
-import { ClipboardPaste, Search, ShieldCheck } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { ClipboardPaste, History, Search, ShieldCheck, Trash2 } from "lucide-react";
+
+const RECENT_LOOKUPS_KEY = "w3school.recent-certificate-lookups";
+const RECENT_LOOKUPS_LIMIT = 5;
+const CERTIFICATE_ID_PATTERN = /^[a-zA-Z0-9_-]{4,120}$/;
 
 export default function CertificateLookup() {
   const router = useRouter();
   const [certificateId, setCertificateId] = useState("");
+  const [recentLookups, setRecentLookups] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(RECENT_LOOKUPS_KEY);
+      if (!saved) {
+        return;
+      }
+      const parsed: unknown = JSON.parse(saved);
+      if (!Array.isArray(parsed)) {
+        return;
+      }
+      const valid: string[] = [];
+      for (const item of parsed) {
+        if (
+          typeof item === "string" &&
+          CERTIFICATE_ID_PATTERN.test(item) &&
+          !valid.some(
+            (existing) => existing.toLowerCase() === item.toLowerCase(),
+          )
+        ) {
+          valid.push(item);
+        }
+        if (valid.length >= RECENT_LOOKUPS_LIMIT) {
+          break;
+        }
+      }
+      setRecentLookups(valid);
+    } catch (error) {
+      console.error("Could not load recent certificate lookups.", error);
+    }
+  }, []);
+
+  function rememberLookup(value: string) {
+    const next = [
+      value,
+      ...recentLookups.filter(
+        (item) => item.toLowerCase() !== value.toLowerCase(),
+      ),
+    ].slice(0, RECENT_LOOKUPS_LIMIT);
+    setRecentLookups(next);
+    try {
+      localStorage.setItem(RECENT_LOOKUPS_KEY, JSON.stringify(next));
+    } catch (error) {
+      console.error("Could not save recent certificate lookups.", error);
+    }
+  }
+
+  function clearRecentLookups() {
+    setRecentLookups([]);
+    try {
+      localStorage.removeItem(RECENT_LOOKUPS_KEY);
+      setStatus("Recent certificate lookups cleared.");
+    } catch (error) {
+      console.error("Could not clear recent certificate lookups.", error);
+      setStatus("Recent certificate lookups could not be cleared.");
+    }
+  }
 
   async function pasteCertificateId() {
     setStatus(null);
@@ -44,7 +106,7 @@ export default function CertificateLookup() {
       setError("Enter a certificate ID to verify a credential.");
       return;
     }
-    if (!/^[a-zA-Z0-9_-]{4,120}$/.test(value)) {
+    if (!CERTIFICATE_ID_PATTERN.test(value)) {
       setError(
         "Use the certificate ID shown on the credential, without spaces or symbols.",
       );
@@ -52,6 +114,7 @@ export default function CertificateLookup() {
     }
 
     setError(null);
+    rememberLookup(value);
     router.push(`/certificates/verify/${encodeURIComponent(value)}`);
   }
 
@@ -120,6 +183,43 @@ export default function CertificateLookup() {
         >
           {status}
         </p>
+      ) : null}
+      {recentLookups.length > 0 ? (
+        <div className="mt-4 border-t border-slate-100 pt-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+              <History aria-hidden="true" className="h-3.5 w-3.5" />
+              Recent lookups
+            </p>
+            <button
+              type="button"
+              onClick={clearRecentLookups}
+              className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-bold text-slate-500 transition hover:bg-red-50 hover:text-red-700"
+            >
+              <Trash2 aria-hidden="true" className="h-3 w-3" />
+              Clear
+            </button>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {recentLookups.map((id) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => {
+                  setCertificateId(id);
+                  setError(null);
+                  setStatus(
+                    "Recent certificate ID loaded. Choose Verify to continue.",
+                  );
+                }}
+                title={`Use certificate ID ${id}`}
+                className="max-w-full truncate rounded-full border border-slate-200 bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700"
+              >
+                {id}
+              </button>
+            ))}
+          </div>
+        </div>
       ) : null}
     </div>
   );
