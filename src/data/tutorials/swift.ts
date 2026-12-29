@@ -368,5 +368,136 @@ struct LessonValidationSuite {
         }
       }
     ]
+  }),
+  createChapter({
+    id: "swift-codable-json",
+    title: "Swift Codable & JSON",
+    section: "Swift Tutorial",
+    summary: "Convert Swift values to and from JSON with Codable, customize coding keys and dates, and surface decoding errors clearly.",
+    sections: [
+      {
+        heading: "Encoding and decoding Codable values",
+        description: [
+          "Codable is a type alias for Encodable and Decodable. Conforming types can be converted to and from external representations such as JSON with JSONEncoder and JSONDecoder.",
+          "Use Data as the intermediate buffer and catch encoding or decoding errors. JSONEncoder outputFormatting can make stored or displayed JSON easier to read."
+        ],
+        code: `import Foundation
+
+struct Lesson: Codable {
+    let id: Int
+    let title: String
+    let completed: Bool
+}
+
+let lesson = Lesson(id: 7, title: "Codable & JSON", completed: true)
+
+do {
+    let data = try JSONEncoder().encode(lesson)
+    let decoded = try JSONDecoder().decode(Lesson.self, from: data)
+    print(decoded.id, decoded.title, decoded.completed)
+} catch {
+    print("JSON error: \\(error)")
+}`,
+        output: "7 Codable & JSON true",
+        notes: [
+          "JSONEncoder and JSONDecoder work with Data; convert to or from a string only at system boundaries.",
+          "Set encoder.outputFormatting to [.prettyPrinted, .sortedKeys] when people or tests read the JSON; sortedKeys makes output deterministic."
+        ],
+        exercise: {
+          question: "Which protocol combines Encodable and Decodable?",
+          codeSnippet: "struct Lesson: ___ { let title: String }",
+          correctAnswer: "Codable",
+          hint: "Its name combines coding and able."
+        }
+      },
+      {
+        heading: "Custom coding keys and date strategies",
+        description: [
+          "Use CodingKeys when API field names differ from Swift property names, or set keyDecodingStrategy to convertFromSnakeCase on the decoder for a consistent snake_case API.",
+          "Dates need an explicit strategy. dateDecodingStrategy set to iso8601 matches standard ISO-8601 strings, while secondsSince1970 handles numeric timestamps."
+        ],
+        code: `import Foundation
+
+struct LessonDTO: Codable {
+    let lessonId: Int
+    let title: String
+    let publishedAt: Date
+
+    enum CodingKeys: String, CodingKey {
+        case lessonId = "lesson_id"
+        case title
+        case publishedAt = "published_at"
+    }
+}
+
+let json = Data("""
+{"lesson_id": 12, "title": "Dates", "published_at": "2026-03-01T09:30:00Z"}
+""".utf8)
+
+let decoder = JSONDecoder()
+decoder.dateDecodingStrategy = .iso8601
+
+do {
+    let lesson = try decoder.decode(LessonDTO.self, from: json)
+    print(lesson.lessonId, lesson.title)
+} catch {
+    print("Decode failed: \\(error)")
+}`,
+        output: "12 Dates",
+        notes: [
+          "CodingKeys also let you omit computed properties or provide different keys for encoding and decoding.",
+          "Decoder key strategies apply recursively to nested containers; be consistent and test with a fixture from the real API."
+        ],
+        exercise: {
+          question: "Which nested enum maps Swift property names to JSON keys?",
+          codeSnippet: "enum ___ : String, CodingKey { case lessonId = \"lesson_id\" }",
+          correctAnswer: "CodingKeys",
+          hint: "It is the standard Codable enum name for key mappings."
+        }
+      },
+      {
+        heading: "Nested data and decoding errors",
+        description: [
+          "Nested structs conform to Codable automatically when all stored properties conform. Optional properties decode to nil when keys are missing, while non-optional properties throw if missing.",
+          "Catch DecodingError cases such as keyNotFound, typeMismatch, and valueNotFound to report which field failed instead of showing a generic failure."
+        ],
+        code: `import Foundation
+
+struct Author: Codable {
+    let name: String
+}
+
+struct Article: Codable {
+    let title: String
+    let author: Author
+    let summary: String?
+}
+
+let payload = Data("""
+{"title": "Errors", "author": {"name": "Ada"}}
+""".utf8)
+
+do {
+    let article = try JSONDecoder().decode(Article.self, from: payload)
+    print(article.title, "by", article.author.name)
+    print(article.summary ?? "No summary")
+} catch let error as DecodingError {
+    print("Invalid payload: \\(error)")
+} catch {
+    print("Unexpected error: \\(error)")
+}`,
+        output: "Errors by Ada\nNo summary",
+        notes: [
+          "Optional does not protect against a present key with the wrong type; use decodeIfPresent or a custom init(from:) for advanced transformations.",
+          "Validate decoded domain values separately, since Codable checks shape and types but not business rules."
+        ],
+        exercise: {
+          question: "Which DecodingError case reports a required key that is absent from the JSON?",
+          codeSnippet: "catch DecodingError.___ { print(\"Missing field\") }",
+          correctAnswer: "keyNotFound",
+          hint: "It describes a missing dictionary key."
+        }
+      }
+    ]
   })
 ];
