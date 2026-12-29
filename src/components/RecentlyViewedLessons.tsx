@@ -11,6 +11,7 @@ export default function RecentlyViewedLessons() {
   const { clearRecentChapters, hasLoaded, recentChapters } = useLearningState();
   const [showAll, setShowAll] = useState(false);
   const [copiedLinks, setCopiedLinks] = useState(false);
+  const [languageFilter, setLanguageFilter] = useState("all");
 
   if (!hasLoaded || recentChapters.length === 0) {
     return null;
@@ -34,10 +35,28 @@ export default function RecentlyViewedLessons() {
     return null;
   }
 
-  const visibleLessons = showAll ? lessons : lessons.slice(0, 6);
+  const languageFilters = Array.from(
+    new Map(
+      lessons.map((lesson) => [lesson.language.slug, lesson.language]),
+    ).values(),
+  ).sort((left, right) => left.name.localeCompare(right.name));
+  const activeLanguageFilter = languageFilters.some(
+    (language) => language.slug === languageFilter,
+  )
+    ? languageFilter
+    : "all";
+  const filteredLessons =
+    activeLanguageFilter === "all"
+      ? lessons
+      : lessons.filter(
+          (lesson) => lesson.language.slug === activeLanguageFilter,
+        );
+  const visibleLessons = showAll
+    ? filteredLessons
+    : filteredLessons.slice(0, 6);
 
   async function handleCopyLinks() {
-    const text = lessons
+    const text = filteredLessons
       .map(
         ({ chapter, href, language }) =>
           chapter.title +
@@ -103,6 +122,56 @@ export default function RecentlyViewedLessons() {
           </button>
         </div>
 
+        {languageFilters.length > 1 ? (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <label
+              htmlFor="recent-lessons-language-filter"
+              className="text-xs font-bold uppercase tracking-wide text-slate-500"
+            >
+              Filter by language
+            </label>
+            <select
+              id="recent-lessons-language-filter"
+              value={activeLanguageFilter}
+              onChange={(event) => {
+                setLanguageFilter(event.target.value);
+                setShowAll(false);
+              }}
+              className="rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-sm focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+            >
+              <option value="all">All languages ({lessons.length})</option>
+              {languageFilters.map((language) => (
+                <option key={language.slug} value={language.slug}>
+                  {language.name} (
+                  {
+                    lessons.filter(
+                      (lesson) => lesson.language.slug === language.slug,
+                    ).length
+                  }
+                  )
+                </option>
+              ))}
+            </select>
+            {activeLanguageFilter !== "all" ? (
+              <>
+                <span className="text-xs font-semibold text-slate-500">
+                  Showing {filteredLessons.length} of {lessons.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLanguageFilter("all");
+                    setShowAll(false);
+                  }}
+                  className="rounded-xl px-2.5 py-2 text-xs font-bold text-emerald-700 transition hover:bg-emerald-50"
+                >
+                  Clear filter
+                </button>
+              </>
+            ) : null}
+          </div>
+        ) : null}
+
         <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {visibleLessons.map(({ chapter, href, language }) => (
             <li key={href}>
@@ -133,14 +202,16 @@ export default function RecentlyViewedLessons() {
             </li>
           ))}
         </ul>
-        {lessons.length > 6 ? (
+        {filteredLessons.length > 6 ? (
           <div className="mt-4 text-center">
             <button
               type="button"
               onClick={() => setShowAll((current) => !current)}
               className="rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-bold text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-50"
             >
-              {showAll ? "Show fewer lessons" : "Show all " + lessons.length + " lessons"}
+              {showAll
+                ? "Show fewer lessons"
+                : "Show all " + filteredLessons.length + " lessons"}
             </button>
           </div>
         ) : null}
