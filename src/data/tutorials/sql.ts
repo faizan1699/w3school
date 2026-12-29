@@ -467,5 +467,129 @@ REFRESH MATERIALIZED VIEW CONCURRENTLY language_progress;`,
         }
       }
     ]
+  }),
+  createChapter({
+    id: "sql-stored-procedures-triggers",
+    title: "SQL Stored Procedures & Triggers",
+    section: "SQL Tutorial",
+    summary: "Package write logic in stored procedures, audit row changes with triggers, and use stored functions safely.",
+    sections: [
+      {
+        heading: "Stored procedures with parameters",
+        description: [
+          "A stored procedure is a named batch of SQL statements saved in the database. It can accept input and output parameters, run multiple statements in one round trip, and centralize write logic.",
+          "SQL Server uses CREATE PROCEDURE with EXEC to run it. PostgreSQL uses CREATE PROCEDURE with LANGUAGE plpgsql and CALL, while MySQL uses DELIMITER blocks and CALL, so check dialect differences before porting code."
+        ],
+        code: `CREATE PROCEDURE dbo.EnrollLearner
+  @LearnerId INT,
+  @CourseId INT
+AS
+BEGIN
+  SET NOCOUNT ON;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM enrollments
+    WHERE learner_id = @LearnerId AND course_id = @CourseId
+  )
+  BEGIN
+    INSERT INTO enrollments (learner_id, course_id, enrolled_at)
+    VALUES (@LearnerId, @CourseId, SYSUTCDATETIME());
+  END
+END;
+GO
+
+EXEC dbo.EnrollLearner @LearnerId = 1, @CourseId = 42;
+SELECT learner_id, course_id, enrolled_at
+FROM enrollments
+WHERE learner_id = 1 AND course_id = 42;`,
+        output: "learner_id  course_id  enrolled_at\n1           42         2026-01-15 09:30:00",
+        notes: [
+          "The existence check makes the procedure idempotent so retrying the same enrollment does not create duplicates.",
+          "Keep transaction boundaries and validation explicit inside procedures so callers can handle failures predictably."
+        ],
+        exercise: {
+          question: "Which SQL Server statement executes a stored procedure with named parameters?",
+          codeSnippet: "___ dbo.EnrollLearner @LearnerId = 1, @CourseId = 42;",
+          correctAnswer: "EXEC",
+          hint: "It is the short form of execute."
+        }
+      },
+      {
+        heading: "Triggers for audit trails",
+        description: [
+          "A trigger runs automatically in response to INSERT, UPDATE, or DELETE on a table. Use triggers for cross-cutting tasks such as auditing or maintaining derived columns, not for hidden business workflows.",
+          "SQL Server triggers use inserted and deleted pseudo-tables. PostgreSQL and MySQL triggers call a trigger function or use NEW and OLD, and trigger syntax is not portable across databases."
+        ],
+        code: `CREATE TABLE enrollment_audit (
+  audit_id INT IDENTITY PRIMARY KEY,
+  enrollment_id INT NOT NULL,
+  learner_id INT NOT NULL,
+  action VARCHAR(20) NOT NULL,
+  changed_at DATETIME2 NOT NULL
+);
+
+CREATE TRIGGER trg_enrollments_audit
+ON enrollments
+AFTER INSERT
+AS
+BEGIN
+  SET NOCOUNT ON;
+
+  INSERT INTO enrollment_audit
+    (enrollment_id, learner_id, action, changed_at)
+  SELECT
+    enrollment_id,
+    learner_id,
+    'created',
+    SYSUTCDATETIME()
+  FROM inserted;
+END;`,
+        output: "Inserting one enrollment adds one matching audit row with action 'created' and the current UTC timestamp.",
+        notes: [
+          "Triggers fire once per statement in SQL Server, so write set-based statements over inserted or deleted; never assume a single row.",
+          "Heavy logic inside triggers slows writes and can interact with recursive triggers; keep triggers small and test them with multi-row changes."
+        ],
+        exercise: {
+          question: "Which SQL Server pseudo-table holds newly inserted rows inside an AFTER INSERT trigger?",
+          codeSnippet: "SELECT enrollment_id FROM ___;",
+          correctAnswer: "inserted",
+          hint: "It is the past-tense name for rows placed into the table."
+        }
+      },
+      {
+        heading: "Stored functions and safe trigger design",
+        description: [
+          "A scalar function returns a value and can be called inside queries, unlike a procedure. Keep functions deterministic and free of data-modifying side effects so the optimizer can evaluate them safely.",
+          "Document triggers and procedure side effects in migrations, wrap related changes in transactions, and test rollback behavior. Avoid using triggers to replace application validation that needs friendly error messages."
+        ],
+        code: `CREATE FUNCTION dbo.CompletionPercent
+  (@Completed INT, @Total INT)
+RETURNS DECIMAL(5, 2)
+AS
+BEGIN
+  IF @Total <= 0
+    RETURN 0;
+  RETURN ROUND(@Completed * 100.0 / @Total, 2);
+END;
+GO
+
+SELECT
+  learner_id,
+  dbo.CompletionPercent(completed_lessons, 10) AS percent
+FROM learners
+WHERE learner_id = 1;`,
+        output: "learner_id  percent\n1           60.00",
+        notes: [
+          "SQL Server scalar functions are invoked with a schema prefix such as dbo.CompletionPercent; PostgreSQL and MySQL call functions directly without EXEC.",
+          "Prefer inline table-valued functions over multi-statement scalar functions when returning sets, because they optimize better."
+        ],
+        exercise: {
+          question: "Which SQL Server keyword returns a value from inside a scalar function?",
+          codeSnippet: "IF @Total <= 0 ___ 0;",
+          correctAnswer: "RETURN",
+          hint: "It exits the function with a result."
+        }
+      }
+    ]
   })
 ];
