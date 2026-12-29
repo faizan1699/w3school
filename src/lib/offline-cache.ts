@@ -13,6 +13,14 @@ export async function getOfflineCacheInfo(): Promise<OfflineCacheInfo> {
   return { count: offlineNames.length, names: offlineNames };
 }
 
+export async function clearOfflineCache(name: string): Promise<void> {
+  if (typeof caches === "undefined" || !name.startsWith("w3school-")) {
+    return;
+  }
+
+  await caches.delete(name);
+}
+
 export async function clearOfflineCaches(): Promise<void> {
   if (typeof caches === "undefined") {
     return;

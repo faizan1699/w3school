@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Copy, Database, Download, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
-import { clearOfflineCaches, getOfflineCacheInfo } from "@/lib/offline-cache";
+import { Copy, Database, Download, RefreshCw, ShieldCheck, Trash2, X } from "lucide-react";
+import { clearOfflineCache, clearOfflineCaches, getOfflineCacheInfo } from "@/lib/offline-cache";
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) {
@@ -190,6 +190,36 @@ export default function OfflineManager() {
     setPersistMessage("Offline report downloaded.");
   };
 
+  const clearSingleCache = async (cacheName: string) => {
+    if (busy) {
+      return;
+    }
+    const confirmed = window.confirm(
+      "Delete offline cache \"" +
+        cacheName +
+        "\"? Cached lessons stored in this cache will need to be downloaded again.",
+    );
+    if (!confirmed) {
+      return;
+    }
+    setBusy(true);
+    try {
+      await clearOfflineCache(cacheName);
+      const didRefresh = await refresh();
+      setPersistMessage(
+        didRefresh
+          ? "Offline cache deleted: " + cacheName + "."
+          : "Offline cache " +
+              cacheName +
+              " was deleted, but cache details could not be refreshed.",
+      );
+    } catch {
+      setPersistMessage("Offline cache " + cacheName + " could not be deleted.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const clear = async () => {
     if (cacheInfo.count === 0) {
       setPersistMessage("There are no offline caches to clear.");
@@ -230,9 +260,31 @@ export default function OfflineManager() {
             : "No offline caches found yet. Open a lesson while online to cache it."}
         </p>
         {cacheInfo.names.length > 0 ? (
-          <p className="mt-1 break-all text-[10px] text-slate-400">
-            {cacheInfo.names.join(", ")}
-          </p>
+          <div className="mt-2">
+            <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
+              Active caches
+            </p>
+            <ul className="mt-1 flex flex-wrap gap-1.5">
+              {cacheInfo.names.map((cacheName) => (
+                <li
+                  key={cacheName}
+                  className="inline-flex max-w-full items-center gap-1 rounded-full border border-slate-200 bg-white/80 py-1 pl-2.5 pr-1 text-[10px] text-slate-500"
+                >
+                  <span className="break-all">{cacheName}</span>
+                  <button
+                    type="button"
+                    onClick={() => void clearSingleCache(cacheName)}
+                    disabled={busy}
+                    aria-label={`Delete offline cache ${cacheName}`}
+                    title={`Delete ${cacheName}`}
+                    className="rounded-full p-0.5 text-slate-400 transition hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <X aria-hidden="true" className="h-3 w-3" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : null}
         {lastRefreshed ? (
           <p className="mt-1 text-[10px] text-slate-400">
