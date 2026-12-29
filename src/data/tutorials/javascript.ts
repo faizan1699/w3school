@@ -480,5 +480,131 @@ console.log(cart.total().toFixed(2));`,
         }
       }
     ]
+  }),
+  createChapter({
+    id: "javascript-iterators-generators",
+    title: "JavaScript Iterators & Generators",
+    section: "JS Tutorial",
+    summary: "Implement the iteration protocol with custom iterables, build lazy generator pipelines, and stream asynchronous data with async generators.",
+    sections: [
+      {
+        heading: "The iterator protocol and custom iterables",
+        description: [
+          "for...of asks an object for an iterator by calling its Symbol.iterator method. The iterator returns objects with value and done properties each time next is called.",
+          "Making an object iterable lets it work with spread syntax, for...of, and Array.from. Return an object whose Symbol.iterator method creates fresh iterator state for each loop."
+        ],
+        code: `const lessonRange = {
+  from: 1,
+  to: 3,
+  [Symbol.iterator]() {
+    let current = this.from;
+    const last = this.to;
+    return {
+      next() {
+        return current <= last
+          ? { value: current++, done: false }
+          : { value: undefined, done: true };
+      }
+    };
+  }
+};
+
+console.log([...lessonRange]);
+for (const number of lessonRange) {
+  console.log("Lesson " + number);
+}`,
+        output: "[ 1, 2, 3 ]\nLesson 1\nLesson 2\nLesson 3",
+        notes: [
+          "A done value of true ends iteration; the final result does not need a value.",
+          "Each call to Symbol.iterator should create a new iterator so repeated loops start from the beginning."
+        ],
+        exercise: {
+          question: "Which well-known symbol method returns an object's iterator?",
+          codeSnippet: "const iterable = { [Symbol.___]() { return iterator; } };",
+          correctAnswer: "iterator",
+          hint: "It is the protocol method called by for...of."
+        }
+      },
+      {
+        heading: "Generator functions and lazy sequences",
+        description: [
+          "A generator function declared with function* pauses at each yield and resumes when the consumer requests the next value, making it easy to model lazy or infinite sequences.",
+          "Use yield* to delegate to another iterable. Callers can stop a generator early with break or return, which runs any finally cleanup inside the generator."
+        ],
+        code: `function* take(iterable, limit) {
+  if (limit <= 0) return;
+  let count = 0;
+  for (const value of iterable) {
+    yield value;
+    count += 1;
+    if (count >= limit) return;
+  }
+}
+
+function* lessonIds() {
+  let id = 1;
+  while (true) {
+    yield "lesson-" + id++;
+  }
+}
+
+console.log([...take(lessonIds(), 3)]);`,
+        output: "[ 'lesson-1', 'lesson-2', 'lesson-3' ]",
+        notes: [
+          "Generator functions return a generator object without executing their body until the first next call.",
+          "Because lessonIds is infinite, combine it with take or break instead of spreading it directly."
+        ],
+        exercise: {
+          question: "Which keyword pauses a generator and emits a value to the consumer?",
+          codeSnippet: "function* ids() { ___ \"lesson-1\"; }",
+          correctAnswer: "yield",
+          hint: "It hands one value back to the caller while preserving generator state."
+        }
+      },
+      {
+        heading: "Async generators and streaming",
+        description: [
+          "Async generators combine async function* with await and yield, letting you process paginated APIs or streams one item at a time.",
+          "for await...of waits for each yielded value. Wrap the loop in try/catch so failures from the producer are handled where the data is consumed."
+        ],
+        code: `async function fetchPage(page) {
+  return {
+    items: ["Lesson " + page],
+    hasMore: page < 2
+  };
+}
+
+async function* loadLessons() {
+  let page = 1;
+  while (true) {
+    const result = await fetchPage(page);
+    for (const item of result.items) {
+      yield item;
+    }
+    if (!result.hasMore) break;
+    page += 1;
+  }
+}
+
+async function main() {
+  for await (const title of loadLessons()) {
+    console.log(title);
+  }
+}
+
+main();`,
+        output: "Lesson 1\nLesson 2",
+        notes: [
+          "Async generators help with backpressure: the next page is requested only after the consumer asks for more values.",
+          "Async iteration cannot be spread directly; use for await...of or collect values into an array explicitly."
+        ],
+        exercise: {
+          question: "Which keyword goes between for and the opening parenthesis to consume an async generator?",
+          codeSnippet: "for ___ (const item of loadLessons()) { console.log(item); }",
+          correctAnswer: "await",
+          hint: "It waits for each promised value before continuing."
+        }
+      }
+    ]
   })
 ];
