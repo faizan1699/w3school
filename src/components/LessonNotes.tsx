@@ -1,15 +1,192 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { CalendarPlus, Clock, Copy, Download, FileText, Trash2, Upload } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CalendarPlus, Clock, Copy, Download, Eye, EyeOff, FileText, Trash2, Upload } from "lucide-react";
 
 const NOTE_LIMIT = 5000;
+
+function renderInlineMarkdown(text: string): ReactNode[] {
+  const pattern =
+    /(\*\*[^*\n]+\*\*|`[^`\n]+`|\*[^*\n]+\*|\[[^\]]+\]\((https?:\/\/[^)\s]+)\))/g;
+  const nodes: ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let key = 0;
+
+  while ((match = pattern.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(text.slice(lastIndex, match.index));
+    }
+    const token = match[0];
+    if (token.startsWith("**") && token.endsWith("**")) {
+      nodes.push(
+        <strong key={`bold-${key++}`} className="font-bold text-slate-900">
+          {token.slice(2, -2)}
+        </strong>,
+      );
+    } else if (token.startsWith("`") && token.endsWith("`")) {
+      nodes.push(
+        <code
+          key={`code-${key++}`}
+          className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[0.85em] text-emerald-800"
+        >
+          {token.slice(1, -1)}
+        </code>,
+      );
+    } else if (token.startsWith("*") && token.endsWith("*")) {
+      nodes.push(<em key={`italic-${key++}`}>{token.slice(1, -1)}</em>);
+    } else if (token.startsWith("[")) {
+      const link = /^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/.exec(token);
+      if (link) {
+        nodes.push(
+          <a
+            key={`link-${key++}`}
+            href={link[2]}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-emerald-700 underline decoration-emerald-300 underline-offset-2 hover:text-emerald-800"
+          >
+            {link[1]}
+          </a>,
+        );
+      } else {
+        nodes.push(token);
+      }
+    } else {
+      nodes.push(token);
+    }
+    lastIndex = pattern.lastIndex;
+  }
+
+  if (lastIndex < text.length) {
+    nodes.push(text.slice(lastIndex));
+  }
+  return nodes;
+}
+
+function renderMarkdownPreview(markdown: string): ReactNode[] {
+  const lines = markdown.replace(/\r\n/g, "\n").split("\n");
+  const blocks: ReactNode[] = [];
+  let listItems: string[] = [];
+  let listType: "ul" | "ol" | null = null;
+  let key = 0;
+
+  const flushList = () => {
+    if (!listType || listItems.length === 0) {
+      listItems = [];
+      listType = null;
+      return;
+    }
+    const items = listItems.map((item, itemIndex) => (
+      <li key={itemIndex}>{renderInlineMarkdown(item)}</li>
+    ));
+    blocks.push(
+      listType === "ul" ? (
+        <ul key={`list-${key++}`} className="list-disc space-y-1 pl-5">
+          {items}
+        </ul>
+      ) : (
+        <ol key={`list-${key++}`} className="list-decimal space-y-1 pl-5">
+          {items}
+        </ol>
+      ),
+    );
+    listItems = [];
+    listType = null;
+  };
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) {
+      flushList();
+      continue;
+    }
+    const heading = /^(#{1,3})\s+(.+)$/.exec(trimmed);
+    if (heading) {
+      flushList();
+      const headingLevel = heading[1].length;
+      const headingContent = renderInlineMarkdown(heading[2]);
+      if (headingLevel === 1) {
+        blocks.push(
+          <h3
+            key={`heading-${key++}`}
+            className="mt-3 text-base font-black text-slate-900 first:mt-0"
+          >
+            {headingContent}
+          </h3>,
+        );
+      } else if (headingLevel === 2) {
+        blocks.push(
+          <h4
+            key={`heading-${key++}`}
+            className="mt-3 text-sm font-black text-slate-900 first:mt-0"
+          >
+            {headingContent}
+          </h4>,
+        );
+      } else {
+        blocks.push(
+          <h5
+            key={`heading-${key++}`}
+            className="mt-3 text-xs font-black uppercase tracking-wide text-slate-700 first:mt-0"
+          >
+            {headingContent}
+          </h5>,
+        );
+      }
+      continue;
+    }
+    const unordered = /^[-*+]\s+(.+)$/.exec(trimmed);
+    if (unordered) {
+      if (listType && listType !== "ul") {
+        flushList();
+      }
+      listType = "ul";
+      listItems.push(unordered[1]);
+      continue;
+    }
+    const ordered = /^\d+[.)]\s+(.+)$/.exec(trimmed);
+    if (ordered) {
+      if (listType && listType !== "ol") {
+        flushList();
+      }
+      listType = "ol";
+      listItems.push(ordered[1]);
+      continue;
+    }
+    flushList();
+    const quote = /^>\s?(.*)$/.exec(trimmed);
+    if (quote) {
+      blocks.push(
+        <blockquote
+          key={`quote-${key++}`}
+          className="border-l-4 border-emerald-300 pl-3 text-sm italic leading-6 text-slate-600"
+        >
+          {renderInlineMarkdown(quote[1])}
+        </blockquote>,
+      );
+      continue;
+    }
+    blocks.push(
+      <p
+        key={`paragraph-${key++}`}
+        className="text-sm leading-6 text-slate-700"
+      >
+        {renderInlineMarkdown(trimmed)}
+      </p>,
+    );
+  }
+
+  flushList();
+  return blocks;
+}
 
 export default function LessonNotes({ storageKey }: { storageKey: string }) {
   const [note, setNote] = useState("");
   const [hasLoaded, setHasLoaded] = useState(false);
   const [canSave, setCanSave] = useState(false);
   const [saveStatus, setSaveStatus] = useState("Loading your notes...");
+  const [showPreview, setShowPreview] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const nearLimit = note.length >= NOTE_LIMIT * 0.9;
   const wordCount = note.trim() ? note.trim().split(/\s+/).length : 0;
@@ -232,6 +409,20 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
         </button>
         <button
           type="button"
+          onClick={() => setShowPreview((current) => !current)}
+          disabled={!hasLoaded}
+          aria-pressed={showPreview}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {showPreview ? (
+            <EyeOff aria-hidden="true" className="h-3.5 w-3.5" />
+          ) : (
+            <Eye aria-hidden="true" className="h-3.5 w-3.5" />
+          )}
+          {showPreview ? "Hide preview" : "Preview Markdown"}
+        </button>
+        <button
+          type="button"
           onClick={downloadNotes}
           disabled={!hasLoaded || !note.trim()}
           className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
@@ -324,6 +515,30 @@ export default function LessonNotes({ storageKey }: { storageKey: string }) {
         {wordCount} word{wordCount === 1 ? "" : "s"} - {note.length}/{NOTE_LIMIT}
         {nearLimit ? " - approaching the limit" : ""}
       </p>
+      {showPreview ? (
+        <div className="mt-3 rounded-3xl border border-emerald-100 bg-white/85 p-4 shadow-inner">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-emerald-700">
+              Markdown preview
+            </p>
+            <p className="text-[10px] text-slate-400">
+              Supports headings, lists, bold, italic, code, and links
+            </p>
+          </div>
+          {note.trim() ? (
+            <div
+              aria-label="Rendered Markdown preview"
+              className="mt-2 space-y-2"
+            >
+              {renderMarkdownPreview(note)}
+            </div>
+          ) : (
+            <p className="mt-2 text-sm text-slate-500">
+              Write a note above to preview it here.
+            </p>
+          )}
+        </div>
+      ) : null}
     </section>
   );
 }
