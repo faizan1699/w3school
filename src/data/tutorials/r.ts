@@ -405,5 +405,123 @@ cat("Hours until release:", as.numeric(difftime(release, created_at, units = "ho
         }
       }
     ]
+  }),
+  createChapter({
+    id: "r-purrr-functional",
+    title: "R Functional Iteration with purrr",
+    section: "R Tutorial",
+    summary: "Replace repetitive loops with purrr's map functions, predicate helpers, and safe error-handling wrappers.",
+    sections: [
+      {
+        heading: "Mapping over lists and vectors",
+        description: [
+          "purrr::map applies a function to every element of a vector or list and always returns a list, guaranteeing a consistent output shape.",
+          "Typed variants such as map_dbl, map_chr, and map_int return atomic vectors and fail early if any result has the wrong type. map_dfr row-binds resulting data frames."
+        ],
+        code: `library(purrr)
+library(dplyr)
+
+lessons <- list(
+  list(title = "Intro", minutes = 8, level = "beginner"),
+  list(title = "Loops", minutes = 12, level = "beginner"),
+  list(title = "Lists", minutes = 15, level = "intermediate")
+)
+
+titles <- map_chr(lessons, "title")
+minutes <- map_dbl(lessons, "minutes")
+
+writeLines(paste0("Lessons: ", paste(titles, collapse = ", ")))
+writeLines(paste0("Total minutes: ", sum(minutes)))
+
+summary_df <- map_dfr(lessons, as.data.frame)
+print(summary_df$title)`,
+        output: "Lessons: Intro, Loops, Lists\nTotal minutes: 35\n[1] \"Intro\" \"Loops\" \"Lists\"",
+        notes: [
+          "map with a string such as \"title\" extracts that named element from each list, a concise alternative to writing function(x) x$title.",
+          "Use map_* variants when downstream code needs a specific type; the typed variants catch accidental NULL results immediately."
+        ],
+        exercise: {
+          question: "Which purrr function always returns a list of results?",
+          codeSnippet: "results <- ___(lessons, \"title\")",
+          correctAnswer: "map",
+          hint: "It is the base function with no type suffix."
+        }
+      },
+      {
+        heading: "Predicates and list filtering",
+        description: [
+          "keep and discard filter elements by a predicate; some, every, and none test whether any, all, or no elements match.",
+          "detect returns the first matching element or a default, detect_index returns its position, and reduce repeatedly combines values into one result."
+        ],
+        code: `library(purrr)
+
+lessons <- list(
+  list(title = "Intro", minutes = 8),
+  list(title = "Loops", minutes = 12),
+  list(title = "Lists", minutes = 15)
+)
+
+long <- keep(lessons, function(lesson) lesson$minutes >= 12)
+writeLines(paste0("Long lessons: ", length(long)))
+writeLines(paste0(
+  "Any over 20 minutes: ",
+  some(lessons, function(lesson) lesson$minutes > 20)
+))
+
+total <- reduce(
+  lessons,
+  function(acc, lesson) acc + lesson$minutes,
+  .init = 0
+)
+writeLines(paste0("Total minutes: ", total))`,
+        output: "Long lessons: 2\nAny over 20 minutes: FALSE\nTotal minutes: 35",
+        notes: [
+          "map_lgl is the type-safe way to return logical results from each element when you need a logical vector rather than some.",
+          "Use walk instead of map when a function is called only for side effects such as printing or saving files."
+        ],
+        exercise: {
+          question: "Which purrr function returns the first list element that satisfies a predicate?",
+          codeSnippet: "first_long <- ___(lessons, function(x) x$minutes >= 12)",
+          correctAnswer: "detect",
+          hint: "It means to find or discover the first match."
+        }
+      },
+      {
+        heading: "Safe iteration with possibly and safely",
+        description: [
+          "Real functions fail: files may be missing, URLs may time out, and parsing may fail. possibly wraps a function with a fallback value, while safely returns a list containing result and error.",
+          "map combined with possibly keeps a batch job moving while you inspect fallbacks. transpose and compact help separate successful results from failures."
+        ],
+        code: `library(purrr)
+
+parse_score <- function(text) {
+  value <- as.numeric(text)
+  if (is.na(value)) stop("not a number")
+  value
+}
+
+optional_score <- possibly(parse_score, otherwise = NA_real_)
+inputs <- c("10", "20", "N/A", "30")
+scores <- map_dbl(inputs, optional_score)
+
+writeLines(paste0("Parsed scores: ", paste(scores, collapse = ", ")))
+writeLines(paste0("Failures: ", sum(is.na(scores))))
+
+safe_parse <- safely(parse_score)
+first_try <- safe_parse("15")
+writeLines(paste0("Parsed OK: ", is.null(first_try$error)))`,
+        output: "Parsed scores: 10, 20, NA, 30\nFailures: 1\nParsed OK: TRUE",
+        notes: [
+          "possibly is best when you only need a default value; safely is better when you want to log or inspect the original error message.",
+          "Avoid silently hiding failures in production: track fallback counts or write failures to a report so bad input stays visible."
+        ],
+        exercise: {
+          question: "Which purrr wrapper returns a list with result and error fields instead of throwing?",
+          codeSnippet: "safe_parse <- ___(parse_score)",
+          correctAnswer: "safely",
+          hint: "It is the adverb form of safe with an ly ending."
+        }
+      }
+    ]
   })
 ];
