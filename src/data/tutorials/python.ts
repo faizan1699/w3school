@@ -676,5 +676,103 @@ dev = ["pytest>=8", "ruff>=0.5"]`,
         }
       }
     ]
+  }),
+  createChapter({
+    id: "python-type-hints-dataclasses",
+    title: "Python Type Hints & Dataclasses",
+    section: "Python Tutorial",
+    summary: "Document function contracts with type hints, model records with dataclasses, and add precise types for dictionaries and literals.",
+    sections: [
+      {
+        heading: "Annotating functions and collections",
+        description: [
+          "Type hints describe expected argument and return types. Python does not enforce them at runtime, but editors, linters, and tools such as mypy or pyright use them for static checking.",
+          "Modern Python uses built-in generic types such as list[str], dict[str, float], and the union operator str | None instead of older typing.List and Optional names."
+        ],
+        code: `def average_score(scores: list[float]) -> float:
+    if not scores:
+        return 0.0
+    return sum(scores) / len(scores)
+
+def find_lesson(titles: dict[str, int], slug: str) -> int | None:
+    return titles.get(slug)
+
+scores = [88.0, 92.5, 79.5]
+print(f"Average: {average_score(scores):.1f}")
+print(find_lesson({"python-intro": 5}, "python-intro"))
+print(find_lesson({}, "missing"))`,
+        output: "Average: 86.7\n5\nNone",
+        notes: [
+          "Return type annotations do not validate input; a caller can still pass the wrong type at runtime.",
+          "Prefer an explicit None return with | None over magic sentinel values, and handle missing dictionary keys deliberately."
+        ],
+        exercise: {
+          question: "Which operator joins a type with None in a modern Python union hint?",
+          codeSnippet: "def find_lesson(...) -> int ___ None:",
+          correctAnswer: "|",
+          hint: "It is the vertical bar used for union types."
+        }
+      },
+      {
+        heading: "Modeling records with dataclasses",
+        description: [
+          "@dataclass generates __init__, __repr__, and equality methods from annotated fields, removing boilerplate for data-carrying classes.",
+          "Mutable defaults must use field(default_factory=list). Use frozen=True for immutable value objects and slots=True to reduce memory overhead."
+        ],
+        code: `from dataclasses import dataclass, field
+
+@dataclass
+class Lesson:
+    slug: str
+    title: str
+    minutes: int = 10
+    tags: list[str] = field(default_factory=list)
+
+lesson = Lesson("python-hints", "Python Type Hints")
+lesson.tags.append("typing")
+print(lesson)
+print(lesson == Lesson("python-hints", "Python Type Hints", tags=["typing"]))`,
+        output: "Lesson(slug='python-hints', title='Python Type Hints', minutes=10, tags=['typing'])\nTrue",
+        notes: [
+          "Use frozen=True when instances should be hashable or shared safely without accidental mutation.",
+          "dataclasses.asdict converts nested values for JSON, while replace creates a modified copy without mutating the original."
+        ],
+        exercise: {
+          question: "Which helper creates a fresh list default for each dataclass instance?",
+          codeSnippet: "tags: list[str] = field(default_factory=___)",
+          correctAnswer: "list",
+          hint: "It is the built-in list type constructor."
+        }
+      },
+      {
+        heading: "Typed dictionaries, literals, and runtime checking",
+        description: [
+          "TypedDict describes dictionary keys when data comes from JSON, while Literal restricts a field to specific string or numeric constants.",
+          "isinstance and manual validation still matter at trust boundaries such as APIs and files. Use typing.get_type_hints or a validation library when runtime checks are required."
+        ],
+        code: `from typing import Literal, TypedDict
+
+class LessonRecord(TypedDict):
+    slug: str
+    level: Literal["beginner", "intermediate", "advanced"]
+
+def describe(record: LessonRecord) -> str:
+    return f"{record['slug']} ({record['level']})"
+
+record: LessonRecord = {"slug": "python-hints", "level": "beginner"}
+print(describe(record))`,
+        output: "python-hints (beginner)",
+        notes: [
+          "TypedDict checks key names and value types statically, but ordinary dictionary operations still work at runtime.",
+          "Validate parsed JSON before storing it in typed objects; hints alone never sanitize untrusted input."
+        ],
+        exercise: {
+          question: "Which typing construct restricts a value to a fixed set of literals?",
+          codeSnippet: "level: ___[\"beginner\", \"advanced\"]",
+          correctAnswer: "Literal",
+          hint: "Its name is the word for a fixed value."
+        }
+      }
+    ]
   })
 ];
