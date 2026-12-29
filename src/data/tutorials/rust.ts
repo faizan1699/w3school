@@ -558,5 +558,129 @@ fn main() {
         }
       }
     ]
+  }),
+  createChapter({
+    id: "rust-smart-pointers-interior-mutability",
+    title: "Rust Smart Pointers & Interior Mutability",
+    section: "Rust Tutorial",
+    summary: "Use Box, Rc, RefCell, Arc, and Mutex to model recursive data, shared ownership, and safe mutation in single-threaded and multithreaded programs.",
+    sections: [
+      {
+        heading: "Box for heap allocation and recursive types",
+        description: [
+          "Box<T> stores a value on the heap while keeping a fixed-size pointer on the stack. Use it for recursive types, large values moved out of stack frames, and trait objects such as Box<dyn Trait>.",
+          "A recursive enum without indirection has infinite size. Boxing the recursive child breaks the cycle and gives the compiler a known size for every variant."
+        ],
+        code: `#[derive(Debug)]
+enum LessonPath {
+    End,
+    Step(String, Box<LessonPath>),
+}
+
+fn main() {
+    let path = LessonPath::Step(
+        "Rust".to_string(),
+        Box::new(LessonPath::Step(
+            "Smart pointers".to_string(),
+            Box::new(LessonPath::End),
+        )),
+    );
+
+    println!("{path:?}");
+}`,
+        output: "Step(\"Rust\", Step(\"Smart pointers\", End))",
+        notes: [
+          "Box owns its value uniquely and frees it when dropped; it adds indirection but does not enable sharing.",
+          "Use Box<dyn Error> for concise error returns in applications or small libraries when a custom error enum is unnecessary."
+        ],
+        exercise: {
+          question: "Which smart pointer provides heap allocation and fixed-size indirection for recursive types?",
+          codeSnippet: "enum List { Cons(i32, __<List>), Nil }",
+          correctAnswer: "Box",
+          hint: "It is the simplest owning smart pointer."
+        }
+      },
+      {
+        heading: "Shared ownership with Rc and RefCell",
+        description: [
+          "Rc<T> keeps a reference count and allows multiple owners in a single thread. Cloning an Rc increments the count, and the value is dropped when the last clone goes away.",
+          "Rc only allows shared immutable access. Combine it with RefCell<T> to borrow mutably at runtime; borrow and borrow_mut enforce the same borrowing rules dynamically and panic if misused."
+        ],
+        code: `use std::cell::RefCell;
+use std::rc::Rc;
+
+#[derive(Debug)]
+struct Lesson {
+    title: String,
+    completed: bool,
+}
+
+fn main() {
+    let lesson = Rc::new(RefCell::new(Lesson {
+        title: "Smart pointers".to_string(),
+        completed: false,
+    }));
+    let shared = Rc::clone(&lesson);
+
+    shared.borrow_mut().completed = true;
+    println!(
+        "{} ({} owners, completed: {})",
+        lesson.borrow().title,
+        Rc::strong_count(&lesson),
+        lesson.borrow().completed
+    );
+}`,
+        output: "Smart pointers (2 owners, completed: true)",
+        notes: [
+          "RefCell moves borrow checking to runtime; avoid holding a borrow across code that might borrow again or panic can occur.",
+          "Rc and RefCell are not thread-safe. For multiple threads, use Arc and Mutex or RwLock instead."
+        ],
+        exercise: {
+          question: "Which type allows runtime-checked mutable borrowing through a shared Rc?",
+          codeSnippet: "let lesson = Rc::new(__::new(Lesson { ... }));",
+          correctAnswer: "RefCell",
+          hint: "It is the interior-mutability cell in std::cell."
+        }
+      },
+      {
+        heading: "Thread-safe shared state with Arc and Mutex",
+        description: [
+          "Arc<T> is an atomically reference-counted pointer that can be cloned across threads. Wrap mutable shared data in Mutex<T> so only one thread can access it at a time.",
+          "Locking returns a guard. Keep the guard scoped to the smallest unit of work and handle poisoning explicitly or with unwrap in examples. Prefer channels when threads only need to send messages."
+        ],
+        code: `use std::sync::{Arc, Mutex};
+use std::thread;
+
+fn main() {
+    let completed = Arc::new(Mutex::new(0));
+    let mut handles = Vec::new();
+
+    for _ in 0..4 {
+        let counter = Arc::clone(&completed);
+        handles.push(thread::spawn(move || {
+            let mut guard = counter.lock().expect("counter lock poisoned");
+            *guard += 1;
+        }));
+    }
+
+    for handle in handles {
+        handle.join().expect("worker thread panicked");
+    }
+
+    println!("completed lessons: {}", *completed.lock().unwrap());
+}`,
+        output: "completed lessons: 4",
+        notes: [
+          "Mutex poisoning occurs when a thread panics while holding the lock; choose a strategy for recovering from or propagating that failure.",
+          "Arc provides shared ownership only; combine it with Mutex, RwLock, or atomics when the shared value also needs mutation."
+        ],
+        exercise: {
+          question: "Which atomic reference-counted pointer can be shared safely across threads?",
+          codeSnippet: "let completed = __::new(Mutex::new(0));",
+          correctAnswer: "Arc",
+          hint: "It is the thread-safe sibling of Rc."
+        }
+      }
+    ]
   })
 ];
