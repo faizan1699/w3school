@@ -90,7 +90,7 @@ export const CORE_LANGUAGES: LanguageInfo[] = [
     status: "completed",
     badge: "Full Guide Live",
     defaultChapter: "ts-intro",
-    chaptersCount: 8,
+    chaptersCount: 9,
   },
   {
     id: "cpp",
@@ -116,7 +116,7 @@ export const CORE_LANGUAGES: LanguageInfo[] = [
     status: "completed",
     badge: "Full Guide Live",
     defaultChapter: "java-intro",
-    chaptersCount: 9,
+    chaptersCount: 10,
   },
   {
     id: "go",
@@ -129,7 +129,7 @@ export const CORE_LANGUAGES: LanguageInfo[] = [
     status: "completed",
     badge: "Guide Live",
     defaultChapter: "go-intro",
-    chaptersCount: 10,
+    chaptersCount: 11,
   },
   {
     id: "rust",
@@ -181,7 +181,7 @@ export const CORE_LANGUAGES: LanguageInfo[] = [
     status: "completed",
     badge: "Guide Live",
     defaultChapter: "php-intro",
-    chaptersCount: 9,
+    chaptersCount: 10,
   },
   {
     id: "ruby",
@@ -207,7 +207,7 @@ export const CORE_LANGUAGES: LanguageInfo[] = [
     status: "completed",
     badge: "Guide Live",
     defaultChapter: "kotlin-intro",
-    chaptersCount: 9,
+    chaptersCount: 10,
   },
   {
     id: "swift",

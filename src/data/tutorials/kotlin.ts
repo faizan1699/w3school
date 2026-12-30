@@ -491,5 +491,155 @@ fun main() {
         }
       }
     ]
+  }),
+  createChapter({
+    id: "kotlin-jetpack-compose",
+    title: "Kotlin Jetpack Compose Basics",
+    section: "Kotlin Tutorial",
+    summary: "Build Android user interfaces declaratively with composable functions, state, lists, and ViewModels in Jetpack Compose.",
+    sections: [
+      {
+        heading: "Composable functions and previews",
+        description: [
+          "Jetpack Compose describes UI as Kotlin functions. A function annotated with @Composable emits UI elements and can call other composable functions.",
+          "The @Preview annotation lets Android Studio render a composable in the design view without launching an emulator or the full application."
+        ],
+        code: `import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
+
+@Composable
+fun Greeting(name: String) {
+    Text("Hello, " + name + "!")
+}
+
+@Preview(showBackground = true)
+@Composable
+fun GreetingPreview() {
+    Greeting("Compose")
+}`,
+        output: "The preview renders Hello, Compose! in Android Studio.",
+        notes: [
+          "Composables should be small and receive data through parameters so previews and tests can supply different inputs.",
+          "A composable can be called only from another composable, not from ordinary Kotlin functions."
+        ],
+        exercise: {
+          question: "Which annotation marks a Kotlin function as a Compose UI component?",
+          codeSnippet: "@___\nfun Greeting(name: String) { Text(\"Hello, \" + name) }",
+          correctAnswer: "Composable",
+          hint: "The annotation shares its name with the word composable."
+        }
+      },
+      {
+        heading: "State with remember and mutableStateOf",
+        description: [
+          "Compose redraws only the parts of the UI that read changed state. remember keeps a value across recompositions, and mutableStateOf creates an observable value.",
+          "When the state changes, any composable that reads it is scheduled to recompose. Using the by delegate keeps the syntax similar to a regular variable."
+        ],
+        code: `import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+
+@Composable
+fun Counter() {
+    var count by remember { mutableStateOf(0) }
+
+    Button(onClick = { count += 1 }) {
+        Text("Clicks: " + count)
+    }
+}`,
+        output: "Each tap recomposes the Button: Clicks: 1, then Clicks: 2, and so on.",
+        notes: [
+          "remember survives recomposition but not activity recreation. Use rememberSaveable when the value must survive configuration changes.",
+          "Never mutate state directly during composition; update it from event callbacks or side effects."
+        ],
+        exercise: {
+          question: "Which function creates an observable state holder inside a composable?",
+          codeSnippet: "var count by remember { ___(0) }",
+          correctAnswer: "mutableStateOf",
+          hint: "The name starts with mutable and ends with Of."
+        }
+      },
+      {
+        heading: "Building lists with LazyColumn",
+        description: [
+          "A Column composes every child at once, which becomes expensive for long lists. LazyColumn composes only the items currently visible on screen.",
+          "Stable keys help Compose match items after insertions, removals, or reordering. Put keys on the item call so the list can preserve scroll position and state."
+        ],
+        code: `import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+
+data class Lesson(val id: Int, val title: String)
+
+@Composable
+fun LessonList(lessons: List<Lesson>) {
+    LazyColumn {
+        items(lessons, key = { lesson -> lesson.id }) { lesson ->
+            ListItem(headlineContent = { Text(lesson.title) })
+        }
+    }
+}`,
+        output: "The list composes visible rows as the user scrolls and reuses stable keys.",
+        notes: [
+          "Provide stable keys whenever the list changes order or content; avoid index keys when items can be inserted or removed.",
+          "Keep item content lightweight because scrolling composes and disposes rows continuously."
+        ],
+        exercise: {
+          question: "Which composable only composes the list items that are visible?",
+          codeSnippet: "___ { items(lessons, key = { it.id }) { lesson -> Text(lesson.title) } }",
+          correctAnswer: "LazyColumn",
+          hint: "Its name starts with Lazy and represents a vertical list."
+        }
+      },
+      {
+        heading: "Holding UI state in a ViewModel",
+        description: [
+          "A ViewModel holds UI state and business logic outside the composable tree. It survives recomposition and configuration changes more reliably than local remember state.",
+          "Expose read-only state from the ViewModel and update it through methods. The screen collects or reads that state and renders the current values."
+        ],
+        code: `import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+
+class CounterViewModel : ViewModel() {
+    var count by mutableStateOf(0)
+        private set
+
+    fun increment() {
+        count += 1
+    }
+}
+
+@Composable
+fun CounterScreen(viewModel: CounterViewModel = viewModel()) {
+    Button(onClick = viewModel::increment) {
+        Text("Count: " + viewModel.count)
+    }
+}`,
+        output: "The screen displays Count: 0 and increments it on every tap.",
+        notes: [
+          "Keep ViewModels free of Activity or View references and expose immutable state to the UI.",
+          "For long-running data streams, collect Flows with collectAsStateWithLifecycle so collection stops when the screen is not visible."
+        ],
+        exercise: {
+          question: "Which Compose function obtains a ViewModel scoped to the current screen?",
+          codeSnippet: "fun CounterScreen(viewModel: CounterViewModel = ___) { }",
+          correctAnswer: "viewModel",
+          hint: "The function name matches the type it provides."
+        }
+      }
+    ]
   })
 ];
