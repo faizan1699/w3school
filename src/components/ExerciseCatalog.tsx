@@ -22,7 +22,7 @@ export default function ExerciseCatalog({ languages }: { languages: ExercisePath
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState("all");
   const [category, setCategory] = useState("all");
-  const [sortBy, setSortBy] = useState<"name" | "level">("name");
+  const [sortBy, setSortBy] = useState<"name" | "level" | "lessons">("name");
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const [copiedAllLinks, setCopiedAllLinks] = useState(false);
   const normalizedQuery = query.trim().toLowerCase();
@@ -61,12 +61,21 @@ export default function ExerciseCatalog({ languages }: { languages: ExercisePath
   );
   const sorted = useMemo(
     () =>
-      [...filtered].sort((left, right) =>
-        sortBy === "level"
-          ? (left.level ?? "").localeCompare(right.level ?? "") ||
+      [...filtered].sort((left, right) => {
+        if (sortBy === "lessons") {
+          return (
+            right.chapterCount - left.chapterCount ||
             left.name.localeCompare(right.name)
-          : left.name.localeCompare(right.name),
-      ),
+          );
+        }
+        if (sortBy === "level") {
+          return (
+            (left.level ?? "").localeCompare(right.level ?? "") ||
+            left.name.localeCompare(right.name)
+          );
+        }
+        return left.name.localeCompare(right.name);
+      }),
     [filtered, sortBy],
   );
   const hasFilters =
@@ -162,11 +171,12 @@ export default function ExerciseCatalog({ languages }: { languages: ExercisePath
           <span className="sr-only">Sort quizzes</span>
           <select
             value={sortBy}
-            onChange={(event) => setSortBy(event.target.value as "name" | "level")}
+            onChange={(event) => setSortBy(event.target.value as "name" | "level" | "lessons")}
             className="rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
           >
             <option value="name">Name A-Z</option>
             <option value="level">Level</option>
+            <option value="lessons">Most lessons</option>
           </select>
         </label>
         <button
