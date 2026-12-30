@@ -611,5 +611,135 @@ func main() {
         }
       }
     ]
+  }),
+  createChapter({
+    id: "go-benchmark-fuzz",
+    title: "Go Benchmarking, Profiling & Fuzzing",
+    section: "Go Tutorial",
+    summary: "Measure Go performance with benchmarks, diagnose hot paths with pprof, fuzz edge cases, and track test coverage.",
+    sections: [
+      {
+        heading: "Writing benchmarks with testing.B",
+        description: [
+          "A benchmark looks like a test but receives *testing.B. The testing package calls it repeatedly with a growing b.N until it can measure a stable per-operation cost.",
+          "Place benchmarks in _test.go files. Run them with -bench and add -benchmem to report heap allocations alongside time, which often reveals hidden costs."
+        ],
+        code: `package lessons
+
+import (
+	"strings"
+	"testing"
+)
+
+func Normalize(value string) string {
+	return strings.ToLower(strings.TrimSpace(value))
+}
+
+func BenchmarkNormalize(b *testing.B) {
+	for index := 0; index < b.N; index++ {
+		Normalize("  Go Benchmark  ")
+	}
+}`,
+        output: "BenchmarkNormalize-8    48293176    24.8 ns/op    0 B/op    0 allocs/op",
+        notes: [
+          "If a benchmark does expensive setup before the loop, call b.ResetTimer so setup time is not included in the result.",
+          "Run benchmarks several times with -count=5 and compare numbers from the same machine and Go version."
+        ],
+        exercise: {
+          question: "Which field tells a benchmark how many iterations to run?",
+          codeSnippet: "for index := 0; index < b.___; index++ { Normalize(\"  Go  \") }",
+          correctAnswer: "N",
+          hint: "It is the single capital letter used as the loop limit."
+        }
+      },
+      {
+        heading: "Profiling CPU and memory",
+        description: [
+          "Benchmarks show whether code is fast; profiles show where time is spent. The -cpuprofile and -memprofile flags write pprof-compatible files while tests run.",
+          "Inspect a CPU profile with go tool pprof, either in the interactive prompt or through its browser interface. The top command ranks functions by samples."
+        ],
+        code: `# Run only the benchmark and capture profiles
+go test -bench=BenchmarkNormalize -benchtime=2s -cpuprofile=cpu.out -memprofile=mem.out
+
+# Inspect the hottest functions interactively
+go tool pprof cpu.out
+# (pprof) top`,
+        output: "Showing nodes accounting for 1.20s, 92.31% of 1.30s total\n      flat  flat%   sum%        cum   cum%\n     1.20s 92.31% 92.31%      1.20s 92.31%  lessons.Normalize",
+        notes: [
+          "Profile a representative workload; optimizing a microbenchmark that does not match production can waste effort.",
+          "Use go tool pprof -http=:8080 cpu.out to explore call graphs and source lines in a browser."
+        ],
+        exercise: {
+          question: "Which go test flag writes a CPU profile for pprof?",
+          codeSnippet: "go test -bench=. ___=cpu.out",
+          correctAnswer: "-cpuprofile",
+          hint: "The flag combines cpu with profile."
+        }
+      },
+      {
+        heading: "Fuzz testing edge cases",
+        description: [
+          "Fuzz tests generate many inputs to find crashes and invariant violations that hand-written cases miss. Seed the corpus with f.Add so basic cases always run first.",
+          "A fuzz target receives generated values and reports failures with t.Fatalf. Run normal tests to replay seeds and saved failures, or add -fuzz and -fuzztime for exploratory fuzzing."
+        ],
+        code: `package lessons
+
+import (
+	"strings"
+	"testing"
+)
+
+func FuzzNormalize(f *testing.F) {
+	f.Add("  Go  ")
+	f.Add("")
+
+	f.Fuzz(func(t *testing.T, value string) {
+		normalized := Normalize(value)
+		if normalized != Normalize(normalized) {
+			t.Fatalf("Normalize is not idempotent for %q", value)
+		}
+		if strings.TrimSpace(normalized) != normalized {
+			t.Fatalf("Normalize left surrounding whitespace in %q", normalized)
+		}
+	})
+}`,
+        output: "ok lessons 0.012s",
+        notes: [
+          "Run go test -fuzz=FuzzNormalize -fuzztime=10s for a bounded fuzzing session in CI or during development.",
+          "When a fuzz input fails, Go saves a reproducible case under testdata/fuzz so future go test runs replay it."
+        ],
+        exercise: {
+          question: "Which testing parameter type does a Go fuzz target receive?",
+          codeSnippet: "func FuzzNormalize(f *testing.___) { f.Fuzz(...) }",
+          correctAnswer: "F",
+          hint: "It is the single capital letter analogous to T in unit tests."
+        }
+      },
+      {
+        heading: "Coverage and continuous checks",
+        description: [
+          "Coverage profiles show which statements ran during tests. Write a coverage.out file with go test -coverprofile, then inspect it by function or render it as HTML.",
+          "Coverage is a map of untested branches, not proof of correctness. Combine unit tests, race detection, fuzz smoke runs, and benchmarks in continuous integration."
+        ],
+        code: `go test ./... -coverprofile=coverage.out
+go tool cover -func=coverage.out
+go tool cover -html=coverage.out
+
+# Expected function summary
+lessons/normalize.go:6:  Normalize   100.0%
+total:                   (statements) 87.5%`,
+        output: "The function summary prints Normalize at 100.0% and the module total at 87.5% of statements.",
+        notes: [
+          "Use go test -race in CI for packages with concurrency so data races fail the build instead of leaking into production.",
+          "Keep fuzz runs short on pull requests and schedule longer fuzzing jobs on a nightly branch or dedicated environment."
+        ],
+        exercise: {
+          question: "Which go tool cover flag prints coverage summarized by function?",
+          codeSnippet: "go tool cover ___=coverage.out",
+          correctAnswer: "-func",
+          hint: "The short flag name stands for function."
+        }
+      }
+    ]
   })
 ];
