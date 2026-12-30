@@ -81,6 +81,7 @@ export default function ReportsPage() {
   const [dateRange, setDateRange] = useState<"all" | "7" | "30" | "90">("all");
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "highest" | "lowest">("newest");
   const [bestOnly, setBestOnly] = useState(false);
+  const [showAllAttempts, setShowAllAttempts] = useState(false);
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [copiedFilteredSummary, setCopiedFilteredSummary] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
@@ -166,6 +167,9 @@ export default function ReportsPage() {
       Date.parse(right.attemptedAt) - Date.parse(left.attemptedAt);
     return sortBy === "oldest" ? -difference : difference;
   });
+  const visibleAttempts = showAllAttempts
+    ? sortedAttempts
+    : sortedAttempts.slice(0, 10);
 
   useEffect(() => {
     let isCurrent = true;
@@ -686,8 +690,20 @@ export default function ReportsPage() {
                   </button>
                 ) : null}
                 <span className="ml-auto text-xs font-semibold text-slate-500" aria-live="polite">
-                  Showing {Math.min(scopedAttempts.length, 10)} of {scopedAttempts.length} matching
+                  Showing {visibleAttempts.length} of {scopedAttempts.length} matching
                 </span>
+                {sortedAttempts.length > 10 ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllAttempts((current) => !current)}
+                    aria-expanded={showAllAttempts}
+                    className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700"
+                  >
+                    {showAllAttempts
+                      ? "Show latest 10"
+                      : `Show all ${sortedAttempts.length}`}
+                  </button>
+                ) : null}
               </div>
             ) : null}
 
@@ -701,7 +717,7 @@ export default function ReportsPage() {
               </p>
             ) : attempts.length > 0 ? (
               <ul className="mt-5 divide-y divide-slate-100">
-                {sortedAttempts.slice(0, 10).map((attempt) => {
+                {visibleAttempts.map((attempt) => {
                   const language = AVAILABLE_LANGUAGES.find(
                     (item) => item.slug === attempt.language,
                   );
