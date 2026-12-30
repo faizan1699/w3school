@@ -453,5 +453,164 @@ public class AsyncLesson {
         }
       }
     ]
+  }),
+  createChapter({
+    id: "java-jdbc-database",
+    title: "Java JDBC & Database Access",
+    section: "Java Tutorial",
+    summary: "Connect Java applications to relational databases with JDBC, prepared statements, result sets, and transactions.",
+    sections: [
+      {
+        heading: "Connecting with DriverManager",
+        description: [
+          "JDBC is the standard Java API for relational databases. A JDBC driver translates Java calls into the protocol of a specific database, such as PostgreSQL, MySQL, or SQLite.",
+          "DriverManager.getConnection opens a Connection using a JDBC URL. Modern drivers register themselves automatically, so the URL usually identifies the database and credentials."
+        ],
+        code: `import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
+public class JdbcConnection {
+    public static void main(String[] args) throws SQLException {
+        String url = "jdbc:sqlite:lessons.db";
+
+        try (Connection connection = DriverManager.getConnection(url)) {
+            System.out.println("Connected: " + !connection.isClosed());
+        }
+    }
+}`,
+        output: "Connected: true",
+        notes: [
+          "Use try-with-resources so the connection closes even when a query throws an exception.",
+          "Production applications usually configure a pooled DataSource instead of opening a connection for every request."
+        ],
+        exercise: {
+          question: "Which JDBC class opens a connection from a database URL?",
+          codeSnippet: "Connection connection = ___.getConnection(url);",
+          correctAnswer: "DriverManager",
+          hint: "It manages registered JDBC drivers and opens connections."
+        }
+      },
+      {
+        heading: "Parameterized queries with PreparedStatement",
+        description: [
+          "A PreparedStatement sends SQL with placeholders and binds values separately. This prevents SQL injection because user input is never treated as SQL syntax.",
+          "Use setString, setInt, and other typed setters with indexes starting at 1. executeUpdate returns the number of rows changed by an INSERT, UPDATE, or DELETE statement."
+        ],
+        code: `import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+
+public class InsertLesson {
+    public static void main(String[] args) throws SQLException {
+        String sql = "INSERT INTO lessons (title, minutes) VALUES (?, ?)";
+
+        try (Connection connection = DriverManager.getConnection("jdbc:sqlite:lessons.db");
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, "JDBC Basics");
+            statement.setInt(2, 25);
+            System.out.println("Inserted rows: " + statement.executeUpdate());
+        }
+    }
+}`,
+        output: "Inserted rows: 1",
+        notes: [
+          "PreparedStatement parameter indexes are one-based, so the first placeholder is index 1.",
+          "Never build SQL by joining user input into the query string, even when the value looks harmless."
+        ],
+        exercise: {
+          question: "Which placeholder marks a bound parameter in a PreparedStatement?",
+          codeSnippet: "INSERT INTO lessons (title) VALUES (___)",
+          correctAnswer: "?",
+          hint: "It is a single question mark."
+        }
+      },
+      {
+        heading: "Reading rows with ResultSet",
+        description: [
+          "executeQuery returns a ResultSet positioned before the first row. Calling next advances to the next row and returns false when no rows remain.",
+          "Read columns by label or by one-based index. Labels are easier to read and continue working when the selected columns change order."
+        ],
+        code: `import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+public class ReadLessons {
+    public static void main(String[] args) throws SQLException {
+        String sql = "SELECT id, title FROM lessons ORDER BY id";
+
+        try (Connection connection = DriverManager.getConnection("jdbc:sqlite:lessons.db");
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet rows = statement.executeQuery()) {
+            while (rows.next()) {
+                System.out.println(rows.getLong("id") + ": " + rows.getString("title"));
+            }
+        }
+    }
+}`,
+        output: "1: JDBC Basics\n2: ResultSet Rows",
+        notes: [
+          "Close the ResultSet through try-with-resources; putting it last closes it before the statement and connection.",
+          "Read values inside the while loop because the current row becomes invalid after the next call advances."
+        ],
+        exercise: {
+          question: "Which ResultSet method advances to the next row?",
+          codeSnippet: "while (rows.___()) { System.out.println(rows.getString(\"title\")); }",
+          correctAnswer: "next",
+          hint: "It matches the word for moving to the following item."
+        }
+      },
+      {
+        heading: "Transactions and batch updates",
+        description: [
+          "By default every statement commits immediately. Calling setAutoCommit(false) starts a transaction so several statements either all succeed or all roll back.",
+          "addBatch queues parameter sets and executeBatch sends them together, reducing network round trips. Wrap the batch in a try/catch that rolls back on failure."
+        ],
+        code: `import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+
+public class BatchEnrollment {
+    public static void main(String[] args) throws SQLException {
+        try (Connection connection = DriverManager.getConnection("jdbc:sqlite:lessons.db")) {
+            connection.setAutoCommit(false);
+            String sql = "INSERT INTO enrollments (learner, course) VALUES (?, ?)";
+
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                statement.setString(1, "Ada");
+                statement.setString(2, "Java");
+                statement.addBatch();
+
+                statement.setString(1, "Lin");
+                statement.setString(2, "SQL");
+                statement.addBatch();
+
+                int[] updated = statement.executeBatch();
+                connection.commit();
+                System.out.println("Rows inserted: " + updated.length);
+            } catch (SQLException error) {
+                connection.rollback();
+                throw error;
+            }
+        }
+    }
+}`,
+        output: "Rows inserted: 2",
+        notes: [
+          "Always roll back in the catch block and rethrow so the caller knows the transaction did not complete.",
+          "Keep transactions short and avoid calling remote services while a transaction is open."
+        ],
+        exercise: {
+          question: "Which Connection method makes all pending changes permanent?",
+          codeSnippet: "connection.___();",
+          correctAnswer: "commit",
+          hint: "It is the opposite of rollback."
+        }
+      }
+    ]
   })
 ];
