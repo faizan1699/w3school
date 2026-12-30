@@ -317,5 +317,148 @@ window.analytics?.track("lesson_opened", { language: "typescript" });`,
         }
       }
     ]
+  }),
+  createChapter({
+    id: "ts-zod-validation",
+    title: "TypeScript Runtime Validation with Zod",
+    section: "TypeScript Tutorial",
+    summary: "Validate untrusted input at runtime with Zod schemas and infer TypeScript types from them.",
+    sections: [
+      {
+        heading: "Defining your first schema",
+        description: [
+          "TypeScript types disappear at runtime, so data from requests, forms, and local storage still needs runtime checks. Zod describes both a validator and a static type in one declaration.",
+          "z.object builds a schema from field validators, while z.infer extracts the TypeScript type from that schema so the validator and the compiler stay aligned."
+        ],
+        code: `import { z } from "zod";
+
+const LearnerSchema = z.object({
+  name: z.string().min(1),
+  age: z.number().int().positive(),
+});
+
+type Learner = z.infer<typeof LearnerSchema>;
+
+const result = LearnerSchema.safeParse({ name: "Ada", age: 31 });
+
+if (result.success) {
+  const learner: Learner = result.data;
+  console.log("Valid learner: " + learner.name);
+} else {
+  console.log(result.error.issues);
+}`,
+        output: "Valid learner: Ada",
+        notes: [
+          "safeParse returns a discriminated union with success, data, and error, so TypeScript narrows the result without a try/catch block.",
+          "Keep schemas close to the API or form boundary and reuse exported schemas instead of repeating validation rules."
+        ],
+        exercise: {
+          question: "Which schema method validates input and returns a success flag instead of throwing?",
+          codeSnippet: "const result = LearnerSchema.___({ name: \"Ada\", age: 31 });",
+          correctAnswer: "safeParse",
+          hint: "The safe version returns a result object rather than throwing an exception."
+        }
+      },
+      {
+        heading: "Optional fields, defaults, and coercion",
+        description: [
+          "Optional fields accept undefined and stay optional in the inferred type. Defaults fill in a value when a field is missing, which is useful for checkboxes and flags.",
+          "Form data and query strings arrive as text, so z.coerce converts values such as age or page numbers before the normal validators run."
+        ],
+        code: `import { z } from "zod";
+
+const SignupSchema = z.object({
+  email: z.string().email(),
+  newsletter: z.boolean().default(false),
+  website: z.string().url().optional(),
+});
+
+const signup = SignupSchema.parse({ email: "ada@example.com" });
+
+console.log(signup.newsletter);
+console.log(signup.website ?? "No website");`,
+        output: "false\nNo website",
+        notes: [
+          "A default applies when the input is undefined, while an optional field may be omitted without adding a value.",
+          "Use z.coerce.number() for URL or form values, and still combine it with checks such as .int() and .positive()."
+        ],
+        exercise: {
+          question: "Which schema method supplies a fallback value when a field is missing?",
+          codeSnippet: "newsletter: z.boolean().___(false),",
+          correctAnswer: "default",
+          hint: "It matches the word for a value that applies when nothing is provided."
+        }
+      },
+      {
+        heading: "Formatting validation errors",
+        description: [
+          "When a schema fails, error.flatten() groups issues into fieldErrors by field name and formErrors for object-level problems. That shape maps cleanly to form validation messages.",
+          "Pass custom messages to individual validators so learners see actionable guidance such as what to fix instead of a low-level schema description."
+        ],
+        code: `import { z } from "zod";
+
+const SignupSchema = z.object({
+  email: z.string().email("Enter a valid email"),
+  username: z.string().min(3, "Username needs at least 3 characters"),
+});
+
+const result = SignupSchema.safeParse({
+  email: "learner@",
+  username: "al",
+});
+
+if (!result.success) {
+  const { fieldErrors } = result.error.flatten();
+  console.log(JSON.stringify(fieldErrors));
+}`,
+        output: "{\"email\":[\"Enter a valid email\"],\"username\":[\"Username needs at least 3 characters\"]}",
+        notes: [
+          "Check result.success before reading result.data and result.error so TypeScript can narrow the union.",
+          "For nested objects, inspect the tree of issues or mirror the schema structure when mapping errors into a form."
+        ],
+        exercise: {
+          question: "Which property from error.flatten() groups messages by field name?",
+          codeSnippet: "const { ___ } = result.error.flatten();",
+          correctAnswer: "fieldErrors",
+          hint: "The name combines field with Errors."
+        }
+      },
+      {
+        heading: "Transforming and validating API payloads",
+        description: [
+          "A schema can clean up data with transform after validation succeeds. This is ideal at API boundaries where the wire format differs from the shape the UI wants to use.",
+          "Transforms run after all field validators pass, so the callback can safely trim strings, convert identifiers, and add defaults without defensive checks."
+        ],
+        code: `import { z } from "zod";
+
+const ApiLessonSchema = z.object({
+  id: z.number(),
+  title: z.string().min(1),
+  published: z.boolean().default(true),
+}).transform((row) => ({
+  id: String(row.id),
+  title: row.title.trim(),
+  published: row.published,
+}));
+
+const lesson = ApiLessonSchema.parse({
+  id: 42,
+  title: "  Zod validation  ",
+});
+
+console.log(JSON.stringify(lesson));`,
+        output: "{\"id\":\"42\",\"title\":\"Zod validation\",\"published\":true}",
+        notes: [
+          "z.input describes the value accepted by the schema, while z.output describes the transformed value returned by parse.",
+          "Parse once at the boundary and pass the typed result through the rest of the application instead of validating the same object repeatedly."
+        ],
+        exercise: {
+          question: "Which helper infers a TypeScript type from a Zod schema?",
+          codeSnippet: "type Lesson = ___<typeof LessonSchema>;",
+          correctAnswer: "z.infer",
+          hint: "It starts with z. and means to infer a type."
+        }
+      }
+    ]
   })
 ];
