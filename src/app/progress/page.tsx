@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, useMemo } from "react";
-import { ArrowRight, CheckCircle2, Circle, Copy, Download, FileSpreadsheet, Flame, Printer, Search, Trash2, Trophy, Upload, X } from "lucide-react";
+import { ArrowRight, ArrowUpDown, CheckCircle2, Circle, Copy, Download, FileSpreadsheet, Flame, Printer, Search, Trash2, Trophy, Upload, X } from "lucide-react";
 import { AVAILABLE_LANGUAGES } from "@/data/languages";
 import { LEARNING_CATEGORY_LABELS } from "@/data/student-resources";
 import { TUTORIALS_BY_LANGUAGE } from "@/data/tutorials";
@@ -16,6 +16,11 @@ import { clearLearningProgress, exportLearningData, importLearningData } from "@
 import { getNextLesson } from "@/lib/next-lesson";
 
 type LanguageProgressFilter = "all" | "completed" | "in-progress" | "not-started";
+type LanguageProgressSort =
+  | "default"
+  | "name"
+  | "most-progress"
+  | "least-progress";
 
 export default function ProgressPage() {
   const {
@@ -157,6 +162,8 @@ export default function ProgressPage() {
   const [languageQuery, setLanguageQuery] = useState("");
   const [languageStatus, setLanguageStatus] =
     useState<LanguageProgressFilter>("all");
+  const [languageSort, setLanguageSort] =
+    useState<LanguageProgressSort>("default");
 
   const languageCards = useMemo(
     () =>
@@ -202,8 +209,51 @@ export default function ProgressPage() {
         .includes(normalizedLanguageQuery);
     return matchesStatus && matchesQuery;
   });
+  const sortedLanguageCards = [...filteredLanguageCards].sort(
+    (left, right) => {
+      if (languageSort === "default") {
+        return 0;
+      }
+      if (languageSort === "name") {
+        return left.language.name.localeCompare(right.language.name);
+      }
+      const leftPercent =
+        left.chapters.length > 0
+          ? left.completed / left.chapters.length
+          : 0;
+      const rightPercent =
+        right.chapters.length > 0
+          ? right.completed / right.chapters.length
+          : 0;
+      const byPercent =
+        languageSort === "most-progress"
+          ? rightPercent - leftPercent
+          : leftPercent - rightPercent;
+      if (byPercent !== 0) {
+        return byPercent;
+      }
+      const byCompleted =
+        languageSort === "most-progress"
+          ? right.completed - left.completed
+          : left.completed - right.completed;
+      return (
+        byCompleted || left.language.name.localeCompare(right.language.name)
+      );
+    },
+  );
   const hasLanguageFilters =
-    normalizedLanguageQuery.length > 0 || languageStatus !== "all";
+    normalizedLanguageQuery.length > 0 ||
+    languageStatus !== "all" ||
+    languageSort !== "default";
+  const languageSortOptions: {
+    value: LanguageProgressSort;
+    label: string;
+  }[] = [
+    { value: "default", label: "Default order" },
+    { value: "name", label: "Name A-Z" },
+    { value: "most-progress", label: "Most progress" },
+    { value: "least-progress", label: "Least progress" },
+  ];
   const languageFilterOptions: {
     value: LanguageProgressFilter;
     label: string;
@@ -793,35 +843,55 @@ export default function ProgressPage() {
               </button>
             ) : null}
           </label>
-          <div
-            className="flex flex-wrap gap-1.5"
-            role="group"
-            aria-label="Filter languages by progress status"
-          >
-            {languageFilterOptions.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                aria-pressed={languageStatus === option.value}
-                onClick={() => setLanguageStatus(option.value)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
-                  languageStatus === option.value
-                    ? "bg-emerald-600 text-white shadow-sm"
-                    : "border border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700"
-                }`}
-              >
-                {option.label}
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
+          <div className="flex flex-wrap items-center gap-2">
+            <div
+              className="flex flex-wrap gap-1.5"
+              role="group"
+              aria-label="Filter languages by progress status"
+            >
+              {languageFilterOptions.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={languageStatus === option.value}
+                  onClick={() => setLanguageStatus(option.value)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
                     languageStatus === option.value
-                      ? "bg-white/20 text-white"
-                      : "bg-slate-100 text-slate-500"
+                      ? "bg-emerald-600 text-white shadow-sm"
+                      : "border border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700"
                   }`}
                 >
-                  {option.count}
-                </span>
-              </button>
-            ))}
+                  {option.label}
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
+                      languageStatus === option.value
+                        ? "bg-white/20 text-white"
+                        : "bg-slate-100 text-slate-500"
+                    }`}
+                  >
+                    {option.count}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+              <ArrowUpDown aria-hidden="true" className="h-3.5 w-3.5" />
+              <span className="sr-only">Sort languages by progress</span>
+              <select
+                value={languageSort}
+                onChange={(event) =>
+                  setLanguageSort(event.target.value as LanguageProgressSort)
+                }
+                aria-label="Sort language progress"
+                className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+              >
+                {languageSortOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
         </div>
         {hasLanguageFilters ? (
@@ -831,6 +901,7 @@ export default function ProgressPage() {
               onClick={() => {
                 setLanguageQuery("");
                 setLanguageStatus("all");
+                setLanguageSort("default");
               }}
               className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-bold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
             >
@@ -843,7 +914,7 @@ export default function ProgressPage() {
 
       {filteredLanguageCards.length > 0 ? (
         <div className="grid gap-5 md:grid-cols-2">
-          {filteredLanguageCards.map(
+          {sortedLanguageCards.map(
             ({ language, chapters, completed: languageCompleted }) => {
               return (
                 <section
@@ -920,6 +991,7 @@ export default function ProgressPage() {
             onClick={() => {
               setLanguageQuery("");
               setLanguageStatus("all");
+              setLanguageSort("default");
             }}
             className="mt-3 inline-flex items-center gap-1.5 rounded-2xl border border-amber-200 bg-white px-3 py-1.5 text-xs font-bold text-amber-900 transition hover:border-amber-300"
           >
