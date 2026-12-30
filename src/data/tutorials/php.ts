@@ -506,5 +506,145 @@ echo (new ScoreReport())->render() . PHP_EOL;`,
         }
       }
     ]
+  }),
+  createChapter({
+    id: "php-errors-logging",
+    title: "PHP Error Handling, Exceptions & Logging",
+    section: "PHP Tutorial",
+    summary: "Configure PHP error reporting, catch exceptions safely, chain custom exceptions, and write structured logs.",
+    sections: [
+      {
+        heading: "Configuring error reporting and logging",
+        description: [
+          "PHP reports warnings, notices, and fatal errors through directives that can differ between development and production. Show errors on screen while developing, but log them instead of displaying them in production.",
+          "error_reporting controls which levels are reported, log_errors enables the error log, and error_log selects where messages are written. Keep log files outside the public web root."
+        ],
+        code: `<?php
+error_reporting(E_ALL);
+ini_set("display_errors", "1"); // development only
+ini_set("log_errors", "1");
+ini_set("error_log", __DIR__ . "/php-errors.log");
+
+trigger_error("Example warning", E_USER_WARNING);
+echo "Script continues after a warning.";`,
+        output: "Script continues after a warning.",
+        notes: [
+          "Set display_errors to 0 in production so file paths and stack details are never shown to visitors.",
+          "Avoid suppressing errors with @ as a shortcut; handle the condition explicitly or convert warnings into exceptions."
+        ],
+        exercise: {
+          question: "Which PHP directive enables writing errors to the configured log?",
+          codeSnippet: "ini_set(\"___\", \"1\");",
+          correctAnswer: "log_errors",
+          hint: "The directive name combines log with errors."
+        }
+      },
+      {
+        heading: "Catching exceptions with try, catch, and finally",
+        description: [
+          "Throw an exception when a function cannot complete its contract. PHP creates an exception object that carries a message, code, file, line, and stack trace.",
+          "The try block contains risky code. A matching catch block handles a specific exception type, and finally always runs whether an exception occurred or not."
+        ],
+        code: `<?php
+function divide(int $total, int $parts): float {
+    if ($parts === 0) {
+        throw new InvalidArgumentException("Parts must be greater than zero.");
+    }
+    return $total / $parts;
+}
+
+try {
+    echo divide(10, 0);
+} catch (InvalidArgumentException $error) {
+    echo "Error: " . $error->getMessage();
+} finally {
+    echo PHP_EOL . "Calculation finished.";
+}`,
+        output: "Error: Parts must be greater than zero.\nCalculation finished.",
+        notes: [
+          "Catch specific exception classes first and reserve Throwable for top-level logging or cleanup.",
+          "Use finally for work that must happen on every path, such as closing a file handle or releasing a lock."
+        ],
+        exercise: {
+          question: "Which block always executes whether or not an exception is thrown?",
+          codeSnippet: "try { run(); } catch (Exception $error) { handle($error); } ___ { cleanup(); }",
+          correctAnswer: "finally",
+          hint: "It means the cleanup block runs after try and catch."
+        }
+      },
+      {
+        heading: "Custom exceptions and exception chaining",
+        description: [
+          "Define a custom exception class for a domain failure so callers can catch it separately from unrelated errors. Extend RuntimeException when the failure should remain unchecked.",
+          "When you wrap a lower-level error, pass the original as the third argument to the exception constructor. The previous exception is preserved and can be read with getPrevious()."
+        ],
+        code: `<?php
+class PaymentException extends RuntimeException {}
+
+function charge(int $amount): void {
+    try {
+        if ($amount <= 0) {
+            throw new InvalidArgumentException("Amount must be positive.");
+        }
+    } catch (InvalidArgumentException $error) {
+        throw new PaymentException("Payment could not be processed.", 0, $error);
+    }
+}
+
+try {
+    charge(0);
+} catch (PaymentException $error) {
+    echo $error->getMessage() . PHP_EOL;
+    echo "Caused by: " . $error->getPrevious()?->getMessage();
+}`,
+        output: "Payment could not be processed.\nCaused by: Amount must be positive.",
+        notes: [
+          "Give custom exceptions a clear class name so catch blocks read like domain events.",
+          "Never hide the original exception when wrapping; chaining keeps the debugging trail intact."
+        ],
+        exercise: {
+          question: "Which method returns the wrapped exception passed to an exception constructor?",
+          codeSnippet: "$original = $error->___();",
+          correctAnswer: "getPrevious",
+          hint: "The name starts with get and refers to the earlier exception."
+        }
+      },
+      {
+        heading: "Structured logging for production errors",
+        description: [
+          "Log messages should be easy for both humans and log tools to read. JSON entries with a timestamp, level, message, and context let a log aggregator filter and group failures.",
+          "The error_log function accepts a destination type. Passing 3 as the second argument appends the message to the file path supplied as the third argument."
+        ],
+        code: `<?php
+function logEvent(string $level, string $message, array $context = []): void {
+    $entry = [
+        "time" => date(DATE_ATOM),
+        "level" => $level,
+        "message" => $message,
+        "context" => $context,
+    ];
+    error_log(json_encode($entry, JSON_UNESCAPED_SLASHES) . PHP_EOL, 3, __DIR__ . "/app.log");
+}
+
+try {
+    throw new RuntimeException("Database unavailable");
+} catch (Throwable $error) {
+    logEvent("error", "Request failed", ["exception" => $error->getMessage()]);
+    http_response_code(500);
+    echo "Something went wrong. Please try again.";
+}`,
+        output: "Something went wrong. Please try again.",
+        notes: [
+          "Keep sensitive values such as passwords, tokens, and full personal data out of log context.",
+          "A custom error handler registered with set_error_handler can convert warnings and notices into ErrorException objects that flow through the same exception handling."
+        ],
+        exercise: {
+          question: "Which error_log destination type appends a message to a file path?",
+          codeSnippet: "error_log($line, ___ , __DIR__ . \"/app.log\");",
+          correctAnswer: "3",
+          hint: "It is the single digit that means append to a file."
+        }
+      }
+    ]
   })
 ];
