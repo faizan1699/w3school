@@ -8,8 +8,10 @@ import {
   Copy,
   Flame,
   Lock,
+  Search,
   Target,
   Trophy,
+  X,
 } from "lucide-react";
 import type { Achievement, AchievementIcon } from "@/lib/achievements";
 
@@ -33,6 +35,8 @@ export default function AchievementsSection({
   const [copied, setCopied] = useState(false);
   const [filter, setFilter] = useState<AchievementFilter>("all");
   const [sortBy, setSortBy] = useState<AchievementSort>("default");
+  const [query, setQuery] = useState("");
+  const normalizedQuery = query.trim().toLowerCase();
   const filterOptions: {
     value: AchievementFilter;
     label: string;
@@ -43,13 +47,20 @@ export default function AchievementsSection({
     { value: "in-progress", label: "In progress", count: inProgressCount },
   ];
   const visibleAchievements = achievements
-    .filter((item) =>
-      filter === "all"
-        ? true
-        : filter === "unlocked"
-          ? item.unlocked
-          : !item.unlocked,
-    )
+    .filter((item) => {
+      const matchesFilter =
+        filter === "all"
+          ? true
+          : filter === "unlocked"
+            ? item.unlocked
+            : !item.unlocked;
+      const matchesQuery =
+        normalizedQuery.length === 0 ||
+        `${item.title} ${item.description}`
+          .toLowerCase()
+          .includes(normalizedQuery);
+      return matchesFilter && matchesQuery;
+    })
     .sort((left, right) => {
       if (sortBy === "default") {
         return 0;
@@ -127,7 +138,34 @@ export default function AchievementsSection({
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-4">
+        <label className="relative block max-w-md">
+          <span className="sr-only">Search achievements</span>
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search achievements by title or description..."
+            className="w-full rounded-full border border-slate-200 bg-white py-2 pl-10 pr-9 text-sm text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-amber-300 focus:ring-2 focus:ring-amber-100"
+          />
+          {query ? (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label="Clear achievement search"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            >
+              <X aria-hidden="true" className="h-3.5 w-3.5" />
+            </button>
+          ) : null}
+        </label>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <div
           className="flex flex-wrap gap-2"
           role="group"
@@ -176,7 +214,9 @@ export default function AchievementsSection({
 
       {visibleAchievements.length === 0 ? (
         <p className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center text-sm text-slate-600">
-          No achievements match this view yet.
+          {normalizedQuery.length > 0
+            ? "No achievements match your search. Try another keyword or clear the search."
+            : "No achievements match this view yet."}
         </p>
       ) : (
         <ul className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
