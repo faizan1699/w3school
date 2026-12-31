@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Chapter } from "@/types/tutorial";
@@ -15,6 +15,7 @@ interface SidebarProps {
 export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
   const pathname = usePathname();
   const { bookmarkedChapters, completedChapters } = useLearningState();
+  const collapsedStorageKey = `w3school.sidebar-collapsed.${languageSlug}`;
   const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [showCompletedOnly, setShowCompletedOnly] = useState(false);
   const [showRemainingOnly, setShowRemainingOnly] = useState(false);
@@ -22,6 +23,48 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
     new Set(),
   );
   const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(collapsedStorageKey);
+      if (!stored) {
+        setCollapsedSections(new Set());
+        return;
+      }
+      const parsed: unknown = JSON.parse(stored);
+      if (!Array.isArray(parsed)) {
+        setCollapsedSections(new Set());
+        return;
+      }
+      const validSectionTitles = new Set(
+        parsed
+          .filter((item): item is string => typeof item === "string")
+          .filter((title) =>
+            chapters.some((chapter) => chapter.section === title),
+          ),
+      );
+      setCollapsedSections(validSectionTitles);
+    } catch (error) {
+      console.error("Could not load collapsed sidebar sections.", error);
+      setCollapsedSections(new Set());
+    }
+  }, [chapters, collapsedStorageKey]);
+
+  function updateCollapsedSections(next: Set<string>) {
+    setCollapsedSections(next);
+    try {
+      if (next.size === 0) {
+        localStorage.removeItem(collapsedStorageKey);
+      } else {
+        localStorage.setItem(
+          collapsedStorageKey,
+          JSON.stringify(Array.from(next)),
+        );
+      }
+    } catch (error) {
+      console.error("Could not save collapsed sidebar sections.", error);
+    }
+  }
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const hasFilters =
     showSavedOnly ||
@@ -90,15 +133,13 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
   );
 
   function toggleSection(sectionTitle: string) {
-    setCollapsedSections((current) => {
-      const next = new Set(current);
-      if (next.has(sectionTitle)) {
-        next.delete(sectionTitle);
-      } else {
-        next.add(sectionTitle);
-      }
-      return next;
-    });
+    const next = new Set(collapsedSections);
+    if (next.has(sectionTitle)) {
+      next.delete(sectionTitle);
+    } else {
+      next.add(sectionTitle);
+    }
+    updateCollapsedSections(next);
   }
 
   return (
@@ -240,8 +281,9 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setCollapsedSections(new Set(sectionTitles))}
+              onClick={() => updateCollapsedSections(new Set(sectionTitles))}
               disabled={allSectionsCollapsed}
+              title="Collapse all sections and remember this layout"
               className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl border border-white/70 bg-white/70 px-2 py-1.5 text-[11px] font-bold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-default disabled:opacity-50"
             >
               <ChevronRight aria-hidden="true" className="h-3 w-3" />
@@ -249,8 +291,9 @@ export default function Sidebar({ languageSlug, chapters }: SidebarProps) {
             </button>
             <button
               type="button"
-              onClick={() => setCollapsedSections(new Set())}
+              onClick={() => updateCollapsedSections(new Set())}
               disabled={!hasCollapsedSections}
+              title="Expand all sections and remember this layout"
               className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl border border-white/70 bg-white/70 px-2 py-1.5 text-[11px] font-bold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-default disabled:opacity-50"
             >
               <ChevronDown aria-hidden="true" className="h-3 w-3" />
