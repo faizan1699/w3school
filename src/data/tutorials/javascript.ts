@@ -606,5 +606,164 @@ main();`,
         }
       }
     ]
+  }),
+  createChapter({
+    id: "javascript-web-workers",
+    title: "JavaScript Web Workers & Background Tasks",
+    section: "JavaScript Tutorial",
+    summary: "Run JavaScript off the main thread with Web Workers, message passing, transferable buffers, and structured task cleanup.",
+    sections: [
+      {
+        heading: "Running code in a Web Worker",
+        description: [
+          "JavaScript normally runs on a single main thread that also handles rendering and user input. Long calculations there freeze the page, so heavy work can move to a Web Worker.",
+          "A worker runs in its own global scope without access to the DOM. The main thread and worker communicate by sending messages with postMessage and listening for message events."
+        ],
+        code: `// worker.js
+self.onmessage = (event) => {
+  const { numbers } = event.data;
+  const total = numbers.reduce((sum, value) => sum + value, 0);
+  self.postMessage({ total });
+};
+
+// main.js
+const worker = new Worker("worker.js");
+
+worker.onmessage = (event) => {
+  console.log("Total:", event.data.total);
+};
+
+worker.postMessage({ numbers: [10, 20, 30] });`,
+        output: "Total: 60",
+        notes: [
+          "Messages are copied with the structured clone algorithm, so functions and DOM nodes cannot be posted.",
+          "The main thread stays responsive while the worker computes, which keeps animations and button clicks smooth."
+        ],
+        exercise: {
+          question: "Which worker method sends data from the main thread to the worker?",
+          codeSnippet: "worker.___({ numbers: [10, 20, 30] });",
+          correctAnswer: "postMessage",
+          hint: "It sends a message to the other side of the worker channel."
+        }
+      },
+      {
+        heading: "Inline workers with Blob URLs",
+        description: [
+          "A worker script usually lives in its own file, but small workers can be created from an in-memory Blob. URL.createObjectURL turns the Blob into a temporary URL that Worker can load.",
+          "Revoke the object URL after creating the worker to release the temporary reference. The worker keeps running until terminated, even though the Blob URL is no longer needed."
+        ],
+        code: `const workerSource =
+  "self.onmessage = (event) => self.postMessage(event.data * 2);";
+const blob = new Blob([workerSource], { type: "text/javascript" });
+const workerUrl = URL.createObjectURL(blob);
+const worker = new Worker(workerUrl);
+URL.revokeObjectURL(workerUrl);
+
+worker.onmessage = (event) => {
+  console.log("Double:", event.data);
+};
+
+worker.postMessage(21);`,
+        output: "Double: 42",
+        notes: [
+          "Use new Worker(url, { type: \"module\" }) when the worker script relies on ES module imports.",
+          "Relative imports inside a Blob worker cannot resolve paths the same way as a file-based worker, so keep Blob workers self-contained."
+        ],
+        exercise: {
+          question: "Which URL method creates a temporary URL for a Blob?",
+          codeSnippet: "const workerUrl = URL.___(blob);",
+          correctAnswer: "createObjectURL",
+          hint: "The name starts with create and ends with URL."
+        }
+      },
+      {
+        heading: "Transferring buffers without copying",
+        description: [
+          "Copying a large ArrayBuffer between threads costs memory and time. Add the buffer to the transfer list in postMessage to move ownership to the worker without cloning the bytes.",
+          "After a transfer, the sender's ArrayBuffer becomes detached and its byteLength is 0. The worker now owns the data and can read it through a typed array."
+        ],
+        code: `// sum-worker.js
+self.onmessage = (event) => {
+  const numbers = new Int32Array(event.data);
+  self.postMessage(numbers[0] + numbers[1]);
+};
+
+// main.js
+const worker = new Worker("sum-worker.js");
+const buffer = new ArrayBuffer(8);
+const view = new Int32Array(buffer);
+view[0] = 15;
+view[1] = 27;
+
+worker.onmessage = (event) => console.log("Sum:", event.data);
+worker.postMessage(buffer, [buffer]);
+console.log("Buffer detached:", buffer.byteLength === 0);`,
+        output: "Buffer detached: true\nSum: 42",
+        notes: [
+          "Transfer only objects that the current thread no longer needs; any access to a detached buffer throws an error.",
+          "MessagePort, OffscreenCanvas, and stream objects are also transferable, making them useful for advanced worker pipelines."
+        ],
+        exercise: {
+          question: "Which ArrayBuffer property becomes 0 after its buffer is transferred?",
+          codeSnippet: "console.log(buffer.___ === 0);",
+          correctAnswer: "byteLength",
+          hint: "It reports the size of the buffer in bytes."
+        }
+      },
+      {
+        heading: "Coordinating tasks, errors, and cleanup",
+        description: [
+          "Real worker APIs often run multiple tasks concurrently. Attach an id to each request and keep a pending map so the main thread can resolve the matching promise when a response arrives.",
+          "Workers also need error handling and cleanup. Listen for the error event, reject pending work when a worker fails, and call terminate when the worker is no longer needed."
+        ],
+        code: `// worker.js
+self.onmessage = (event) => {
+  const { id, value } = event.data;
+  self.postMessage({ id, result: value * value });
+};
+
+// main.js
+const worker = new Worker("worker.js");
+const pending = new Map();
+let nextId = 0;
+
+function runTask(value) {
+  return new Promise((resolve, reject) => {
+    const id = nextId++;
+    pending.set(id, { resolve, reject });
+    worker.postMessage({ id, value });
+  });
+}
+
+worker.onmessage = (event) => {
+  const { id, result } = event.data;
+  const task = pending.get(id);
+  if (!task) return;
+  pending.delete(id);
+  task.resolve(result);
+};
+
+worker.onerror = (event) => {
+  console.error("Worker error:", event.message);
+  for (const task of pending.values()) {
+    task.reject(new Error("Worker failed"));
+  }
+  pending.clear();
+};
+
+runTask(4).then((result) => console.log("Processed:", result));`,
+        output: "Processed: 16",
+        notes: [
+          "Call worker.terminate() when a component unmounts or a job finishes so unused worker threads do not keep consuming resources.",
+          "Reject and clear pending promises during cleanup so callers do not wait forever after a worker stops."
+        ],
+        exercise: {
+          question: "Which worker method immediately stops the worker thread?",
+          codeSnippet: "worker.___();",
+          correctAnswer: "terminate",
+          hint: "It ends the worker and releases its resources."
+        }
+      }
+    ]
   })
 ];
